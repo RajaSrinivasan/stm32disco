@@ -17,6 +17,7 @@ cd
 mkdir Projects/stm32f4disco                               # all the projects here are related to STM32F4 discovery board
 cd Projects/stm32f4disco
 alr init --bin blinker                                    # create the projects
+cd blinker
 alr with gnat_arm_elf                                     # setup the toolchain
 alr pin stm32f407_discovery --use=$HOME/Imports/Ada_Drivers_Library/boards/stm32f407_discovery
                                                           # ensure we can access the board specific code 
