@@ -18,9 +18,34 @@ mkdir Projects/stm32f4disco                               # all the projects her
 cd Projects/stm32f4disco
 alr init --bin blinker                                    # create the projects
 cd blinker
+
 alr with gnat_arm_elf                                     # setup the toolchain
+Requested changes:                                                       
+
+   ✓ gnat_arm_elf ^15.2.1 (add)
+                            
+Changes to dependency solution:
+
+   +📦 gnat_arm_elf 15.2.1 (new,binary)
+
+Do you want to proceed?
+[Y] Yes  [N] No  (default is Yes) y
+
 alr pin stm32f407_discovery --use=$HOME/Imports/Ada_Drivers_Library/boards/stm32f407_discovery
                                                           # ensure we can access the board specific code 
+                                                          alr pin stm32f407_discovery --use=$HOME/Imports/Ada_Drivers_Library/boards/stm32f407_discovery
+warn: No crate detected at destination; using it as a raw GNAT project.     
+Requested changes:
+
+   ✓ stm32f407_discovery * (add)
+                            
+Changes to dependency solution:
+
+   +📌 stm32f407_discovery unknown (new,path=../../../Imports/Ada_Drivers_Library/boards/stm32f407_discovery)
+
+Do you want to proceed?
+[Y] Yes  [N] No  (default is Yes) y
+
 ```
 
 At this stage, we can start composing our project:
