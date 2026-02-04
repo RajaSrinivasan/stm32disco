@@ -2,6 +2,7 @@
 with STM32.Board;  -- HAL for board-specific features (like LEDs)
 with STM32.GPIO;   -- HAL for General-Purpose Input/Output pins
 
+with support ;
 procedure Blinker is
    use stm32.board ;
 begin
@@ -16,8 +17,8 @@ begin
       delay 0.5 ;
       stm32.board.Turn_Off(Blue_LED);
       delay 0.5 ;
-      stm32.board.Turn_Off(Orange_LED) ;
-      delay 0.5 ;
-      stm32.board.All_LEDs_On ;
+      stm32.board.Turn_On(Green_LED);
+      stm32.board.Turn_On(Red_LED);
+      stm32.board.Turn_On(Blue_LED);
    end loop;
 end Blinker;
