@@ -27,10 +27,6 @@ package body support is
       end loop ;
     end LED_Blinker ;
 
-
-   green : support.spec_ptr_type := new support.spec_type '( led => Green_LED , offtime =>1.0 );
-   green_task : support.LED_Blinker ( green );
-
    red : support.spec_ptr_type := new support.spec_type '( led => Red_LED , offtime =>1.0 );
    red_task : support.LED_Blinker ( red );
 
