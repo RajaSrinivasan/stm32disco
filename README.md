@@ -77,3 +77,7 @@ EraseFlash - Sector:0x5 Size:0x20000 -> Flash page at 0x8020000 erased (size: 0x
 
 ```
 
+## Notes
+
+- This project uses the ADL by including *stm32f407_discovery_full.gpr*. However the config file gets regenerated at build time ie *alr build* and gets overwritten. Till that issue gets resolved, the config gpr file needs to be edited upon checkout.
+- The compiler and the releated dependencies are typically installed in *$HOME/.alire/bin* if you used the *alr install gnat_arm_elf* command. This may need to be explicitly added to the PATH.
