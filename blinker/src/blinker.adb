@@ -1,4 +1,4 @@
--- src/blinky_demo.adb
+-- src/blinker.adb
 
 with STM32.Board;  -- HAL for board-specific features (like LEDs)
 with STM32.GPIO;   -- HAL for General-Purpose Input/Output pins

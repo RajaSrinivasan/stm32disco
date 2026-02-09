@@ -1,12 +1,6 @@
 
 with STM32.GPIO;              use STM32.GPIO;
 package support is
-
-   -- Simple task to flash an LED every 1 second
-   -- Purely to illustrate basic tasking
-    task type aux_timer ;
-    t1 : aux_timer ;
-
    type spec_type is
    record
       led : GPIO_Point ;
