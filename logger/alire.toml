@@ -1,0 +1,21 @@
+name = "logger"
+description = ""
+version = "0.1.0-dev"
+
+authors = ["R Srinivasan"]
+maintainers = ["R Srinivasan <rajasrinivasan@hotmail.com>"]
+maintainers-logins = ["rajasrinivasan"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["logger"]
+
+[[depends-on]]
+gnat_arm_elf = "^14.2.1"
+
+[[depends-on]]
+stm32f407_discovery = "*"
+
+[[pins]]
+stm32f407_discovery = { path='../../../Imports/Ada_Drivers_Library/boards/stm32f407_discovery' }
