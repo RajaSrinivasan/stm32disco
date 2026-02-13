@@ -1,10 +1,10 @@
-
 with STM32_SVD.RCC;  use STM32_SVD.RCC;
 with STM32_SVD.PWR;  use STM32_SVD.PWR;
 with STM32_SVD.RTC;  use STM32_SVD.RTC;
 
 
-package body support is
+package body support.rtclsi is
+
 function BCD_To_Binary (Value : UInt8) return UInt8 is
    begin
       return ((Value / 16) * 10) + (Value mod 16);
@@ -15,7 +15,7 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
       return ((Value / 10) * 16) + (Value mod 10);
    end Binary_To_BCD;
 
-   procedure Initialize_RTC is
+   procedure Initialize is
    begin
       -- Step 1: Enable PWR clock
       RCC_Periph.APB1ENR.PWREN := True;
@@ -33,8 +33,8 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
       end loop;
       
       
-      -- Step 5: Select LSE as RTC clock source
-      -- RTCSEL = 01 for LSE
+      -- Step 5: Select LSI as RTC clock source
+      -- RTCSEL = 01 for LSE 02 for LSI
       RCC_Periph.BDCR.RTCSEL := (As_Array => false , Val => 16#02#)  ;
       
       -- Step 6: Enable RTC clock
@@ -74,7 +74,7 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
       -- Step 13: Re-enable write protection
       RTC_Periph.WPR.KEY := 16#FF#;
       
-   end Initialize_RTC;
+   end Initialize ;
 
    procedure Set_Time (Hour, Minute, Second : UInt8) is
       Hour_BCD   : UInt8 := Binary_To_BCD (Hour);
@@ -228,4 +228,4 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
         end case ;
     end Get_Day ;
 
-end support ;
+end support.rtclsi ;

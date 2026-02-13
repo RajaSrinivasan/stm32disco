@@ -9,7 +9,7 @@ with STM32.RNG.Interrupts;  use STM32.RNG.Interrupts;
 with STM32.Device;  use STM32.Device;
 with logs ;
 
-with support ;
+with support.rtclsi ; use support.rtclsi ;
 
 procedure logger is
    use stm32.board;
@@ -21,16 +21,16 @@ begin
    stm32.board.All_LEDs_Off;
    Initialize_RNG;
    Logs.Initialize ;
-   support.Initialize_RTC ;
-   support.Set_Date( 26 , 02 , 13 , 5 ) ;
-   support.Set_Time (Hour => 23 , Minute => 55 , Second => 0);
+   Initialize ;
+   Set_Date( 26 , 02 , 13 , 5 ) ;
+   Set_Time (Hour => 23 , Minute => 55 , Second => 0);
    loop
       stm32.gpio.Toggle (Green_LED);
       RI := STM32.RNG.Interrupts.Random ;
-      support.Get_Date( y, mo , d , wd ) ;
-      support.Get_Time( h , m , s ) ;
+      Get_Date( y, mo , d , wd ) ;
+      Get_Time( h , m , s ) ;
       logs.Put_Line( USART_1 , 
-                     support.Get_Day(wd) & " " & y'Image & "-" & mo'Image & "-" & d'Image & " " &
+                     Get_Day(wd) & " " & y'Image & "-" & mo'Image & "-" & d'Image & " " &
                      h'Image & ":" & m'Image & ":" & s'image & " " & RI'Image );
       if (Unsigned_32(RI) and Unsigned_32(1))= 0
       then
