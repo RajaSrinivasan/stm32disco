@@ -1,7 +1,7 @@
+
 with STM32_SVD.RCC;  use STM32_SVD.RCC;
 with STM32_SVD.PWR;  use STM32_SVD.PWR;
 with STM32_SVD.RTC;  use STM32_SVD.RTC;
-
 
 package body support.rtclsi is
 
@@ -213,19 +213,60 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
       Day     := UInt8 (Date_Reg.DT) * 10 + UInt8 (Date_Reg.DU);
       Weekday := UInt8 (Date_Reg.WDU);
    end Get_Date;
-
-    function Get_Day( weekday : UInt8 ) return String is
+    function ZeroPadImage( v : Uint16 ; len : Integer) return String is
+        vs : String := v'Image ;
     begin
-        case weekday is
-            when 1 => return "Monday" ;
-            when 2 => return "Tuesday" ;
-            when 3 => return "Wednesday" ;
-            when 4 => return "Thursday" ;
-            when 5 => return "Friday" ;
-            when 6 => return "Saturday" ;
-            when 7 => return "Sunday" ;
-            when others => return "Unknown" ;
-        end case ;
+        for c in vs'range
+        loop
+            if vs(c) = ' '
+            then 
+                vs(c) := '0' ;
+            end if ;
+        end loop ;
+        return vs( vs'length - len + 1 .. vs'last );
+    end ZeroPadImage ;
+
+    function ZeroPadImage( v : Uint8 ; len : Integer) return String is
+        vs : String := v'Image ;
+    begin
+        for c in vs'range
+        loop
+            if vs(c) = ' '
+            then 
+                vs(c) := '0' ;
+            end if ;
+        end loop ;
+        return vs( vs'length - len + 1 .. vs'last );
+    end ZeroPadImage ;
+    
+    function Get_Date return String is
+        Year, Month, Day, Weekday : UInt8 ;
+        FullYear : Uint16 ;
+    begin
+        Get_Date( Year, Month, Day, Weekday );
+        FullYear := Uint16(Year) + 2000 ;
+        return ZeroPadImage( FullYear , 4 ) & "-" &
+               ZeroPadImage( Month , 2 ) & "-" &
+               ZeroPadImage( Day ,2 ) ;
+    end Get_Date ;
+
+
+
+
+
+    function Get_Time return String is
+        Hour, Minute, Second : UInt8 ;        
+    begin
+        Get_Time( Hour, Minute, Second );
+        return ZeroPadImage(Hour,2) & ":" &
+               ZeroPadImage(Minute,2) & ":" &
+               ZeroPadImage(Second,2) ;
+    end Get_Time ;
+
+   function Get_Day( weekday : UInt8 ) return String is
+     day : day_name := day_name'Val( weekday );
+    begin
+        return day'Image ;
     end Get_Day ;
 
 end support.rtclsi ;

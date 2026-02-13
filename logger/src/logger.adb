@@ -1,6 +1,6 @@
 -- src/blinker.adb
 with Interfaces ; use Interfaces;
-with gnat.source_info ;
+
 
 with HAL; use HAL;
 with STM32.Board;  -- HAL for board-specific features (like LEDs)
@@ -14,8 +14,7 @@ with support.rtclsi ; use support.rtclsi ;
 procedure logger is
    use stm32.board;
    RI : UInt32 ;
-   h, m, S : Uint8 ;
-   y, mo, d, wd : Uint8 ;
+   seconds : Uint8 := 0 ;
 begin
    STM32.Board.Initialize_LEDs;
    stm32.board.All_LEDs_Off;
@@ -27,11 +26,14 @@ begin
    loop
       stm32.gpio.Toggle (Green_LED);
       RI := STM32.RNG.Interrupts.Random ;
-      Get_Date( y, mo , d , wd ) ;
-      Get_Time( h , m , s ) ;
       logs.Put_Line( USART_1 , 
-                     Get_Day(wd) & " " & y'Image & "-" & mo'Image & "-" & d'Image & " " &
-                     h'Image & ":" & m'Image & ":" & s'image & " " & RI'Image );
+                     RI'Image );
+      seconds := seconds + 1 ;
+      if seconds = 60
+      then
+         seconds := 0 ;
+         logs.Put_Line( USART_1 , "Minute Mark");
+      end if ;
       if (Unsigned_32(RI) and Unsigned_32(1))= 0
       then
          delay 1.0;

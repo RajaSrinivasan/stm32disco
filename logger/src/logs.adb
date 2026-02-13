@@ -2,7 +2,8 @@ with HAL;           use HAL;
 
 with STM32.Device;  use STM32.Device;
 with STM32.GPIO; use STM32.GPIO ;
-with logs;
+with support.rtclsi ; use support.rtclsi ;
+
 package body logs is
    protected body Message is
       entry Send( m : String ) when payloadlen = 0 is
@@ -78,10 +79,13 @@ package body logs is
    end Put_Blocking;
 
    procedure Put_Line(This : in out USART; text : String ) is
+      tstext : constant String := support.rtclsi.Get_Date & " " & support.rtclsi.Get_Time & "|" &
+                                  text ;
+
    begin
-      for c in text'range
+      for c in tstext'range
       loop
-         Put_Blocking (This, Character'Pos (text(c)));
+         Put_Blocking (This, Character'Pos (tstext(c)));
       end loop ;
       Put_Blocking (This, Character'Pos (ASCII.CR) );
       Put_Blocking (This, Character'Pos (ASCII.LF) );
