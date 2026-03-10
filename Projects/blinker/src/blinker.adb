@@ -7,6 +7,16 @@ begin
    stm32.board.All_LEDs_Off;
    loop
       stm32.gpio.Toggle (stm32.Board.Green_LED);
-      delay 1.0;
+      delay 0.5;
+      stm32.gpio.Toggle (stm32.Board.Green_LED);
+      stm32.gpio.Toggle (stm32.Board.Blue_LED);
+      delay 0.5;
+      stm32.gpio.Toggle (stm32.Board.Blue_LED);
+      stm32.gpio.Toggle (stm32.Board.Red_LED);
+      delay 0.5;
+      stm32.gpio.Toggle (stm32.Board.Red_LED);
+      stm32.gpio.Toggle (stm32.Board.Orange_LED);
+      delay 0.5;
+      stm32.gpio.Toggle (stm32.Board.Orange_LED);
    end loop;
 end Blinker;
