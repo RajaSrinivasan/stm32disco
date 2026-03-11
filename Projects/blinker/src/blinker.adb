@@ -1,7 +1,8 @@
 with STM32.Board;  
 with STM32.GPIO; 
-
+with STM32.Device;
 procedure Blinker is
+   External_LED : STM32.Board.User_LED renames STM32.Device.PC1 ;
 begin
    STM32.Board.Initialize_LEDs;
    stm32.board.All_LEDs_Off;
