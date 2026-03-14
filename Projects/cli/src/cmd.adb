@@ -1,5 +1,8 @@
 with GNAT.Source_Info ;
 with terminal ;
+with support ;
+with support.rng ;
+
 package body cmd is 
 
    version_string : constant String := "0.1.0 " ;
@@ -55,6 +58,9 @@ package body cmd is
       elsif cmdline( strfrom .. strto ) = "version" then
          Version ;
          return ;
+      elsif cmdline( strfrom .. strto ) = "random" then
+         Random ;
+         return ;
       elsif cmdline( strfrom .. strto  ) = "led" then
          led( cmdline , work) ;
       end if ;
@@ -80,7 +86,13 @@ package body cmd is
       terminal.Send( bd );
       New_Line ;
    end Version ;
-
+   procedure Random is 
+   begin
+      New_Line ;
+      terminal.Send("Next : " ) ;
+      terminal.Send( support.rng.Random'Image ) ;
+      New_Line ;   
+   end Random ;
    procedure led( cmdline : String ; work : in out SplitterType) is
    begin
       New_Line ;
