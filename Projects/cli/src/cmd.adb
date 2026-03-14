@@ -6,40 +6,60 @@ package body cmd is
    crlf : constant String := ASCII.CR & ASCII.LF ;
    bd : constant String := gnat.Source_Info.Compilation_Date & " " & gnat.Source_Info.Compilation_Time ;
 
+
+
+   procedure Split( cmd : String ;
+                    work : in out SplitterType ;
+                    from, to : out Integer ) is
+   begin
+      if work.ptr > cmd'last then
+         from := cmd'last + 1 ; to := -1 ; 
+         return ;
+      end if ;
+      for c in work.ptr .. cmd'last loop
+         if cmd(c) = ' ' then
+            from := work.ptr ; to := c - 1 ;
+            work.ptr := c + 1 ;
+            return ;
+         elsif c = cmd'last then
+            from := work.ptr ; to := c ;
+            work.ptr := c + 1 ;
+            return ;
+         end if ;
+      end loop ;
+      -- Should never get here
+      from := cmd'last + 1 ;
+      to := 0 ;
+   end Split ;                 
+
    procedure New_Line is
    begin
       terminal.Send( crlf );
    end New_Line ;
 
-   procedure Execute( cmd : String ) is
-      last : integer := cmd'first ;
+   procedure Execute( cmdline : String ) is
+      work : SplitterType ;
+      strfrom, strto : Integer := cmdline'last + 1;
    begin
-   
-      if cmd'Length < 1 or not (cmd(cmd'first) in 'a'..'z') then
-         Help ;
+      work.length := cmdline'length ;
+      work.ptr := cmdline'first ;
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom > cmdline'last 
+      then
          return ;
       end if ;
 
-      for ptr in cmd'Range loop
-         if cmd(ptr) = ' ' then
-            last := ptr - 1 ; exit ;
-         elsif ptr = cmd'last then
-            last := ptr ; exit ;
-         end if ;
-      end loop ;
-
-      if  cmd(cmd'first .. last) = "help" 
-      then
+      if cmdline( strfrom .. strto ) = "help" then
          Help ;
-      elsif cmd(cmd'first .. last) = "version" 
-      then            
+         return ;
+      elsif cmdline( strfrom .. strto ) = "version" then
          Version ;
-      elsif cmd(cmd'first .. last) = "led" 
-      then
-         led( cmd(last + 2 .. cmd'last) ) ;
-      else
-         Help ;
+         return ;
+      elsif cmdline( strfrom .. strto  ) = "led" then
+         led( cmdline , work) ;
       end if ;
+
+      Help ;
 
    end Execute ;
 
@@ -61,7 +81,7 @@ package body cmd is
       New_Line ;
    end Version ;
 
-   procedure led( arg : String) is
+   procedure led( cmdline : String ; work : in out SplitterType) is
    begin
       New_Line ;
       terminal.Send("Not Implemented" ) ;
