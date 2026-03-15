@@ -19,6 +19,11 @@ package body cmd is
          from := cmd'last + 1 ; to := -1 ; 
          return ;
       end if ;
+
+      while work.ptr <= cmd'last and then cmd(work.ptr) = ' ' loop
+         work.ptr := work.ptr + 1 ;
+      end loop ;
+   
       for c in work.ptr .. cmd'last loop
          if cmd(c) = ' ' then
             from := work.ptr ; to := c - 1 ;
@@ -76,6 +81,8 @@ package body cmd is
       New_Line ;
       terminal.Send("version - Display version information");
       New_Line ;
+      terminal.Send("random  - Display a random number");
+      New_Line ;      
    end Help ;
 
    procedure Version is
