@@ -2,6 +2,7 @@ with GNAT.Source_Info ;
 with terminal ;
 with support ;
 with support.rng ;
+with support.led ;
 
 package body cmd is 
 

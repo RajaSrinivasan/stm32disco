@@ -1,6 +1,6 @@
 package terminal is
-
-   procedure Initialize ;
+   pragma Elaborate_Body;
+   --procedure Initialize ;
    function  Receive return String ;
    procedure Send (This : String);
 

@@ -5,6 +5,7 @@ with Serial_IO.Blocking;    use Serial_IO.Blocking;
 with Peripherals_Blocking;  use Peripherals_Blocking; -- for COM
 
 with Message_Buffers ;
+
 package body terminal is
 
   Incoming : aliased message_buffers.Message (Physical_Size => 1024);
@@ -33,4 +34,7 @@ package body terminal is
       --  Send won't return until the entire message has been sent
    end Send;
 
+
+begin
+   Initialize ;
 end terminal ;

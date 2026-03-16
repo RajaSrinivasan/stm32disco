@@ -7,23 +7,19 @@ with Serial_IO.Blocking;    use Serial_IO.Blocking;
 with Peripherals_Blocking;  use Peripherals_Blocking; -- for COM
 
 with Message_Buffers ;
-with terminal;
+
 with cmd ;
 
+with support.led; use support.led;
+pragma Elaborate (support.led);
+
+with terminal.serve ; use terminal.serve;
+pragma Elaborate (terminal.serve);
+
 procedure cli is
-   External_LED : STM32.Board.User_LED renames STM32.Device.PC1 ;
-
 begin
-   STM32.Board.Initialize_LEDs;
-   stm32.board.All_LEDs_Off;
-
-   terminal.Initialize ;
+   support.led.LED_Bank.Register( support.led.support_led_spec ) ;
    loop
-      declare
-         req : String := terminal.Receive ;
-      begin
-         cmd.Execute( req ); 
-      end ;
-   end loop;
-
-end cli;
+      delay 60.0 ;
+   end loop;   
+end cli ;
