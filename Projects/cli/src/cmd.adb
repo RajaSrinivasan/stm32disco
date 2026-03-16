@@ -1,3 +1,5 @@
+with STM32.Board ;
+with STM32.GPIO ;
 with GNAT.Source_Info ;
 with terminal ;
 with support ;
@@ -6,11 +8,11 @@ with support.led ;
 
 package body cmd is 
 
+   use STM32.board ; 
+
    version_string : constant String := "0.1.0 " ;
    crlf : constant String := ASCII.CR & ASCII.LF ;
    bd : constant String := gnat.Source_Info.Compilation_Date & " " & gnat.Source_Info.Compilation_Time ;
-
-
 
    procedure Split( cmd : String ;
                     work : in out SplitterType ;
@@ -84,6 +86,8 @@ package body cmd is
       New_Line ;
       terminal.Send("random  - Display a random number");
       New_Line ;      
+      terminal.Send("led     - [blue|green|red|orange|ext] toggles the led");
+      New_Line ;
    end Help ;
 
    procedure Version is
@@ -102,10 +106,33 @@ package body cmd is
       New_Line ;   
    end Random ;
    procedure led( cmdline : String ; work : in out SplitterType) is
+      strfrom, strto : Integer := cmdline'last + 1;
    begin
-      New_Line ;
-      terminal.Send("Not Implemented" ) ;
-      New_Line ;
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom > cmdline'last 
+      then
+         New_Line ;
+         terminal.Send("which LED?");
+         New_Line ;
+         return ;
+      end if ;
+
+      if cmdline( strfrom .. strto ) = "blue" then
+         stm32.GPIO.Toggle( BLUE_LED ) ;
+      elsif cmdline( strfrom .. strto ) = "red" then
+         stm32.GPIO.Toggle( RED_LED ) ;
+      elsif cmdline( strfrom .. strto ) = "green" then 
+         stm32.GPIO.Toggle( GREEN_LED ) ;
+      elsif cmdline( strfrom .. strto ) = "orange" then
+         stm32.GPIO.Toggle( orange_LED ) ;
+      elsif cmdline( strfrom .. strto ) = "ext" then
+         stm32.GPIO.Toggle( support.led.status_led ) ;
+      else
+         New_Line ;
+         terminal.Send("LED not recognized");
+         New_Line ;
+      end if ;
+
    end led ;
 
 
