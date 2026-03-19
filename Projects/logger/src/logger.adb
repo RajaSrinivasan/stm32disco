@@ -2,7 +2,7 @@ with support.rtclsi ;
 
 with support.led ; use support.led;
 pragma Elaborate(support.led) ;
-with support.crc ;
+
 with support.cli ;
 with cmd ;
 pragma Elaborate(support.cli) ;
