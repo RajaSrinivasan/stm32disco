@@ -12,7 +12,7 @@ package support.rtclsi is
    function Get_Day( weekday : UInt8 ) return String ;
    function Get_Date return String ;
    function Get_Time return String ;
-
+   function TodayName return String ;
 private
    procedure  Initialize ;
 end support.rtclsi ;

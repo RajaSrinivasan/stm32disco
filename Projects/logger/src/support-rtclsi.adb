@@ -250,10 +250,6 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
                ZeroPadImage( Day ,2 ) ;
     end Get_Date ;
 
-
-
-
-
     function Get_Time return String is
         Hour, Minute, Second : UInt8 ;        
     begin
@@ -268,6 +264,14 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
     begin
         return day'Image ;
     end Get_Day ;
+
+   function TodayName return String is
+      yy,mm,dd,wd : UInt8 ;
+   begin
+      Get_Date( yy, mm, dd, wd ) ;
+      return Get_Day(wd) ;
+   end TodayName ;
+
 begin
    Initialize ;
 end support.rtclsi ;

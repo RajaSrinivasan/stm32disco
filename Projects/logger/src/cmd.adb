@@ -1,10 +1,11 @@
+with HAL ;
 with STM32.Board ;
 with STM32.GPIO ;
 with GNAT.Source_Info ;
 
 with support.rng ;
 with support.cli ;
-
+with support.rtclsi ;
 package body cmd is 
 
    use STM32.board ; 
@@ -47,34 +48,7 @@ package body cmd is
       support.cli.Send( crlf );
    end New_Line ;
 
-   procedure Execute( cmdline : String ) is
-      work : SplitterType ;
-      strfrom, strto : Integer := cmdline'last + 1;
-   begin
-      work.length := cmdline'length ;
-      work.ptr := cmdline'first ;
-      Split ( cmdline , work , strfrom , strto ) ;      
-      if strfrom > cmdline'last 
-      then
-         return ;
-      end if ;
 
-      if cmdline( strfrom .. strto ) = "help" then
-         Help ;
-         return ;
-      elsif cmdline( strfrom .. strto ) = "version" then
-         Version ;
-         return ;
-      elsif cmdline( strfrom .. strto ) = "random" then
-         Random ;
-         return ;
-      elsif cmdline( strfrom .. strto  ) = "led" then
-         led( cmdline , work) ;
-      end if ;
-
-      Help ;
-
-   end Execute ;
 
    procedure Help is
    begin
@@ -85,6 +59,10 @@ package body cmd is
       New_Line ;
       support.cli.Send("random  - Display a random number");
       New_Line ;      
+      support.cli.Send("date    - Display the date or set it with args: yy mm dd dayname. use . to indicate same");
+      New_Line ;         
+      support.cli.Send("time    - Display the time or set it with args: hh mm ss. use . to indicate same");
+      New_Line ;       
       support.cli.Send("led     - [blue|green|red|orange|ext] toggles the led");
       New_Line ;
    end Help ;
@@ -114,5 +92,109 @@ package body cmd is
       New_Line ;
    end led ;
 
+   procedure date( cmdline : String ; work : in out SplitterType) is
+      use HAL ;
+      strfrom, strto : Integer := cmdline'last + 1;
+      yy, mm, dd, wd : hal.UInt8 ;
+   begin
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom <= cmdline'last then
+         New_Line ;
+         support.rtclsi.Get_Date( yy, mm, dd, wd ) ;
+         if cmdline(strfrom .. strto) /= "." then
+            yy := UInt8'Value( cmdline(strfrom .. strto) ) ;
+         end if ;
+         Split ( cmdline , work , strfrom , strto ) ;      
+         if strfrom <= cmdline'last then
+            if cmdline(strfrom .. strto) /= "." then
+               mm := UInt8'Value( cmdline(strfrom .. strto) ) ;
+            end if ;         
+            Split ( cmdline , work , strfrom , strto ) ;     
+            if strfrom <= cmdline'last then
+               if cmdline(strfrom .. strto) /= "." then
+                  dd := UInt8'Value( cmdline(strfrom .. strto) ) ;
+               end if ;
+               Split ( cmdline , work , strfrom , strto ) ;     
+               if strfrom <= cmdline'last then
+                  if cmdline(strfrom .. strto) /= "." then
+                     wd := UInt8'Value( cmdline(strfrom .. strto) ) ;
+                  end if ;
+               end if ;
+            end if ;
+         end if ;
+      else
+         New_Line ;
+         support.cli.Send( support.rtclsi.Get_Date ); support.cli.Send(" ");
+         support.cli.Send( support.rtclsi.Get_Time ); support.cli.Send(" ");
+         support.cli.Send( support.rtclsi.TodayName );
+         New_Line ;
+         return ;
+      end if ;
+      support.rtclsi.Set_Date( Year => yy, Month => mm, Day => dd, Weekday => wd ) ;
+
+   end date ;
+
+   procedure time( cmdline : String ; work : in out SplitterType) is
+      use HAL ;
+      strfrom, strto : Integer := cmdline'last + 1;
+      hh, mm, ss : hal.UInt8 ;
+   begin
+
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom <= cmdline'last then
+         New_Line ;
+         support.rtclsi.Get_Time( hh, mm, ss ) ;
+         if cmdline(strfrom .. strto) /= "." then
+            hh := UInt8'Value( cmdline(strfrom .. strto) ) ;
+         end if ;
+         Split ( cmdline , work , strfrom , strto ) ;      
+         if strfrom <= cmdline'last then
+            if cmdline(strfrom .. strto) /= "." then
+               mm := UInt8'Value( cmdline(strfrom .. strto) ) ;
+            end if ;         
+            Split ( cmdline , work , strfrom , strto ) ;     
+            if strfrom <= cmdline'last then
+               if cmdline(strfrom .. strto) /= "." then
+                  ss := UInt8'Value( cmdline(strfrom .. strto) ) ;
+               end if ;
+            end if ;
+         end if ;
+      else
+         New_Line ;
+         support.cli.Send( support.rtclsi.Get_Time ); support.cli.Send(" ");
+         support.cli.Send( support.rtclsi.TodayName );
+         New_Line ;
+         return ;
+      end if ;
+      support.rtclsi.Set_Time( Hour => hh, Minute => mm, Second => ss ) ;
+   end time ;
+
+   procedure Execute( cmdline : String ) is
+      work : SplitterType ;
+      strfrom, strto : Integer := cmdline'last + 1;
+   begin
+      work.length := cmdline'length ;
+      work.ptr := cmdline'first ;
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom > cmdline'last 
+      then
+         return ;
+      end if ;
+      if cmdline( strfrom .. strto ) = "help" then
+         Help ;
+      elsif cmdline( strfrom .. strto ) = "version" then
+         Version ;
+      elsif cmdline( strfrom .. strto ) = "random" then
+         Random ;
+      elsif cmdline( strfrom .. strto ) = "date" then
+         Date ( cmdline , work) ;
+      elsif cmdline( strfrom .. strto ) = "time" then
+         Time ( cmdline , work) ;
+      elsif cmdline( strfrom .. strto  ) = "led" then
+         led( cmdline , work) ;
+      else
+         Help ;      
+      end if ;
+   end Execute ;
 
 end cmd ;

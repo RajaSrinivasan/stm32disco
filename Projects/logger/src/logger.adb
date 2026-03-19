@@ -19,7 +19,8 @@ procedure Logger is
       end if ;
    end Increment_Ptr ;
 begin
-   support.rtclsi.Set_Date (Year => 26, Month => 03, Day => 18, Weekday => 2) ;
+   support.rtclsi.Set_Date (Year => 26, Month => 03, Day => 19, Weekday => 3) ;
+   support.rtclsi.Set_Time (Hour => 10, Minute => 50 , Second => 0) ;
 
    support.led.LED_Parameters.Set_Pattern( green_led_id , 'G' ,  0.5 ) ; Increment_Ptr ;
    support.led.LED_Parameters.Set_Pattern( red_led_id , 'R' ,  1.5 ) ; Increment_Ptr ;
