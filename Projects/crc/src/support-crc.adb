@@ -1,53 +1,59 @@
-with HAL ; use HAL ;
-with STM32.RCC ;
+with HAL; use HAL ;
+with stm32_svd.crc ;
+with stm32.rcc ;
+with STM32_SVD.CRC; use STM32_SVD.CRC;
 
-with STM32.CRC ;
-with System.Storage_Elements ; use System.Storage_Elements;
+package body Support.CRC is
 
-package body support.crc is
-   
-   function Calculate ( Data : in Interfaces.Unsigned_32  ) return Interfaces.Unsigned_32 is
-      Crc : STM32.CRC.CRC_32 ;
-      Result : UInt32 ;
+   procedure Reset_Calculator is
+      Old : CR_Register := CRC_Periph.CR;
    begin
-      STM32.CRC.Reset_Calculator(crc) ;
-      STM32.CRC.Update_CRC( Crc, HAL.UInt32( Data ), Result ) ;
-      return Interfaces.Unsigned_32(STM32.CRC.Value( Crc )) ;
-   end Calculate ;
-   function Calculate ( Data : in System.Storage_Elements.Storage_Array ) return Interfaces.Unsigned_32 is
-      Crc : STM32.CRC.CRC_32 ;
-      Result : UInt32 ;
-   begin
-      STM32.CRC.Reset_Calculator(crc) ;
-      return Interfaces.Unsigned_32(STM32.CRC.Value( Crc )) ;
-   end Calculate ;
+      Old.CR := True;
+      CRC_Periph.CR := Old;
+   end Reset_Calculator;
 
-     function Calculate ( Block_Ptr : System.Address ; Block_Len : Positive ) return Interfaces.Unsigned_32 is
-      Crc : STM32.CRC.CRC_32 ;
-      Result : UInt32 := 0 ;
-      Word_Count : Integer := Block_Len / 4 ;
+   --  Read current CRC value directly from hardware
+   function Current_Value return Interfaces.Unsigned_32 is
    begin
-      STM32.CRC.Reset_Calculator(crc) ;
-      if 4 * Word_Count = block_len then
-         declare
-            words : STM32.CRC.Block_32(1 .. Word_Count) ;
-            for words'Address use Block_Ptr ;
-         begin
-            STM32.CRC.Update_CRC( crc , Words , Result ) ; 
-         end ;
-      else
-         declare
-            words : STM32.CRC.Block_32(1..Word_Count) ;
-            for words'Address use Block_Ptr ;
-            bytes : STM32.CRC.Block_8(1 .. Block_Len - 4*Word_Count) ;
-            for bytes'Address use Block_Ptr + Storage_Offset(4*Word_Count) ;
-         begin
-            STM32.CRC.Update_CRC( crc , Words , Result ) ; 
-            STM32.CRC.Update_CRC( crc , bytes , Result ) ;
-         end ;
-      end if ;
-      return Interfaces.Unsigned_32(STM32.CRC.Value( Crc )) ;
-   end Calculate ;
+      return Interfaces.Unsigned_32 (CRC_Periph.DR);
+   end Current_Value;
+
+   --  Feed one word directly to hardware DR
+   procedure Feed_Word (Data : Interfaces.Unsigned_32) is
+   begin
+      CRC_Periph.DR := HAL.UInt32 (Data);
+   end Feed_Word;
+
+   --  Single word
+   function Calculate (Data : in Interfaces.Unsigned_32)
+      return Interfaces.Unsigned_32
+   is
+   begin
+      Reset_Calculator;
+      Feed_Word (Data);
+      return Current_Value;
+   end Calculate;
+
+   --  Block of words
+   function Calculate (Data : in STM32.CRC.Block_32)
+      return Interfaces.Unsigned_32
+   is
+   begin
+      Reset_Calculator;
+      for Word of Data loop
+         Feed_Word (Interfaces.Unsigned_32 (Word));
+      end loop;
+      return Current_Value;
+   end Calculate;
+
+   --  Elaboration
 begin
-   STM32.rcc.CRC_Clock_Enable ;
-end support.crc;
+   STM32.RCC.CRC_Clock_Enable;
+   declare
+      Sync : HAL.UInt32 := CRC_Periph.DR with Volatile;
+      pragma Unreferenced (Sync);
+   begin
+      null;
+   end;
+   Reset_Calculator;
+end Support.CRC;
