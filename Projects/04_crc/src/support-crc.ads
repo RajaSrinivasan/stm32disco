@@ -1,11 +1,14 @@
-with HAL ;
-with Interfaces ;
+with Interfaces ; use Interfaces;
 with System.Storage_Elements ;
-with STM32.crc ; 
 package support.crc is
+
    pragma Elaborate_Body(support.crc) ;
  
-   function Calculate ( Data : in Interfaces.Unsigned_32  ) return Interfaces.Unsigned_32 ;
-   function Calculate ( Data : in STM32.crc.Block_32 ) return Interfaces.Unsigned_32 ;
+   function Calculate ( Data : in Unsigned_32  ) return Unsigned_32 ;
+   function Calculate ( Data : in Block_32 ) return Unsigned_32 ;
+   function Calculate ( Data : in Block_16 ) return Unsigned_32 ;
+   function Calculate ( Data : in Block_8 ) return Unsigned_32 ;
+   function Calculate ( Data : in System.Storage_Elements.Storage_Array ) return Unsigned_32 ;
+   function Calculate ( DataPtr : System.Address ; Length : System.Storage_Elements.Storage_Offset ) return Unsigned_32 ;
 
 end support.crc ;

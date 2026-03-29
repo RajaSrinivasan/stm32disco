@@ -1,13 +1,14 @@
+with System ; use System;
+with System.Storage_Elements ;
 with Interfaces; 
 with HAL ;
 with STM32.Board ;
 with STM32.GPIO ;
-with STM32.CRC ;
 
 with GNAT.Source_Info ;
 
 with hex ; use hex ;
-
+with support ; use support;
 with support.rng ;
 with support.cli ;
 with support.rtclsi ;
@@ -177,11 +178,36 @@ package body cmd is
    end time ;
 
    procedure crc( cmdline : String ; work : in out SplitterType) is
-      acc : stm32.crc.CRC_32 ;
-      testvector : stm32.crc.Block_32 (1..2) := (1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
-      testvector2 : constant stm32.crc.Block_32 := (1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
+      use support.crc ;
+      use type System.Storage_Elements.Storage_Offset ;
+      testvector : aliased constant Block_32 (1..2) := (1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
+      testvector2 : aliased constant Block_32 := (1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
       for testvector'Alignment use 4 ;
+      for testvector2'Alignment use 4 ;
       result : Interfaces.Unsigned_32 ;
+
+--  Little-Endian (right-justified) — [0x01,0x02,0x03] → 0x00030201
+--  Bytes   Input                        CRC
+--  ────────────────────────────────────────────────
+--  1       [0x01]                       0xC3C5C0CC  ← same as word input 0x00000001
+--  2       [0x01,0x02]                  0x63375EC3
+--  3       [0x01,0x02,0x03]             0x615EAB4A
+--  4       [0x01,0x02,0x03,0x04]        0x1DABE74F
+--  5       [0x01..0x05]                 0xBA237BE3
+--  6       [0x01..0x06]                 0x5FF5C445
+--  7       [0x01..0x07]                 0x5AFE83D0
+--  8       [0x01..0x08]                 0xA3141BDA
+
+
+   vector1 : aliased constant Block_8 := (1 => 16#01# ) ;
+   vector2 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# ) ;
+   vector3 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# ) ;
+   vector4 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# ) ;
+   vector5 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# ) ;
+   vector6 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# ) ;
+   vector7 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# ) ;
+   vector8 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# , 8 => 16#08# ) ;
+   
    begin
       result := support.crc.Calculate (testvector) ;
       New_Line ;
@@ -195,6 +221,46 @@ package body cmd is
       support.cli.Send( testVector2'Image ) ;
       support.cli.Send(" is ");
       support.cli.Send( hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.calculate ( testvector'Address , testvector'Length * 4 ) ;
+      support.cli.Send( hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.calculate ( testvector2'Address , testvector2'Length * 4 ) ;
+      support.cli.Send( hex.Image(result) ) ;         
+      New_Line ;
+      support.cli.Send("Test Vectors");
+      New_Line;
+      result := support.crc.Calculate (vector1) ;
+      support.cli.Send(" 1 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector2) ;
+      support.cli.Send(" 2 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector3) ;
+      support.cli.Send(" 3 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector4) ;
+      support.cli.Send(" 4 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector5) ;
+      support.cli.Send(" 5 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector6) ;
+      support.cli.Send(" 6 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector7) ;
+      support.cli.Send(" 7 => ");
+      support.cli.Send(hex.Image(result) ) ;
+      New_Line ;
+      result := support.crc.Calculate (vector8) ;
+      support.cli.Send(" 8 => ");
+      support.cli.Send(hex.Image(result) ) ;
       New_Line ;
    end crc ;
 
