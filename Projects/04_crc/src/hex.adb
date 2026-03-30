@@ -1,11 +1,17 @@
 -- with Ada.Text_IO; -- use Ada.Text_IO;
-
+with support.cli ;
 package body Hex is
 
    use System;
 
    Nibble_Hex_UC : constant String := "0123456789ABCDEF";
    Nibble_Hex    : constant String := "0123456789abcdef";
+
+   crlf : constant String := ASCII.LF & ASCII.CR ;
+   procedure New_Line is
+   begin
+      pragma Debug(support.cli.Send( crlf ));
+   end New_Line ;
 
    function Value (Hex : Character) return Interfaces.Unsigned_8 is
    begin
@@ -65,24 +71,34 @@ package body Hex is
 
    function Value
      (Hex : Hexstring) return System.Storage_Elements.Storage_Element
-   is
+   is 
+      use Interfaces ;
       u8 : Interfaces.Unsigned_8;
+      Vhigh, Vlow : Interfaces.Unsigned_8;
    begin
-      u8 := Value (Hex);
-      return System.Storage_Elements.Storage_Element (u8);
+      Vhigh := Value (Hex (1));
+      Vlow := Value (Hex (2));
+      return System.Storage_Elements.Storage_Element(Unsigned_8(Vhigh) * 16 + Vlow);
    end Value;
 
    -- codemd: begin segment=StrBlock caption=String to a memory block
    function Value (Hex : String) return System.Storage_Elements.Storage_Array
    is
       use System.Storage_Elements;
+      use Interfaces ;
       result : System.Storage_Elements.Storage_Array (1 .. Hex'Length / 2);
+      h,l : Unsigned_8 ;
    begin
+      pragma Debug(New_Line) ;
+      pragma Debug(support.cli.Send( hex )); 
+      pragma Debug(New_Line) ;
       for rptr in result'Range loop
-         result (rptr) :=
-           Value (Hex (2 * Integer (rptr) - 1 .. 2 * Integer (rptr)));
+         pragma Debug( support.cli.Send( rptr'Image )) ; 
+         pragma Debug(New_Line);
+         h := Value (Hex (Hex'First + 2 * Integer (rptr) - 1 - 1 ));
+         l := Value (Hex (Hex'First +2 * Integer (rptr) - 1));
+         result (rptr) := Storage_Element(h * 16 + l) ;
       end loop;
-      --Put_Line (Hex);
       return result;
    end Value;
    -- codemd: end

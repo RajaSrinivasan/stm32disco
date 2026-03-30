@@ -36,6 +36,17 @@ package body cmd is
       end loop ;
    
       for c in work.ptr .. cmd'last loop
+
+         if cmd(c) = '"' then
+            for cc in c+1 .. cmd'last loop
+               if cmd(cc) = '"' then
+                  from := c ; to := cc - 1 ;
+                  work.ptr := cc + 1 ;
+                  return ;
+               end if ;
+            end loop ;
+         end if ;
+
          if cmd(c) = ' ' then
             from := work.ptr ; to := c - 1 ;
             work.ptr := c + 1 ;
@@ -55,8 +66,6 @@ package body cmd is
    begin
       support.cli.Send( crlf );
    end New_Line ;
-
-
 
    procedure Help is
    begin
@@ -179,12 +188,16 @@ package body cmd is
 
    procedure crc( cmdline : String ; work : in out SplitterType) is
       use support.crc ;
+      use System.Storage_Elements ;
       use type System.Storage_Elements.Storage_Offset ;
-      testvector : aliased constant Block_32 (1..2) := (1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
-      testvector2 : aliased constant Block_32 := (1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
+      testvector : aliased constant Block_32 (1..2) := [1 => 16#1234_5678# , 2 => 16#dead_beef#] ;
+      testvector2 : aliased constant Block_32 := [1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#] ;
       for testvector'Alignment use 4 ;
       for testvector2'Alignment use 4 ;
       result : Interfaces.Unsigned_32 ;
+
+      strfrom, strto : Integer := cmdline'last + 1;
+
 
 --  Little-Endian (right-justified) — [0x01,0x02,0x03] → 0x00030201
 --  Bytes   Input                        CRC
@@ -199,16 +212,40 @@ package body cmd is
 --  8       [0x01..0x08]                 0xA3141BDA
 
 
-   vector1 : aliased constant Block_8 := (1 => 16#01# ) ;
-   vector2 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# ) ;
-   vector3 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# ) ;
-   vector4 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# ) ;
-   vector5 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# ) ;
-   vector6 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# ) ;
-   vector7 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# ) ;
-   vector8 : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# , 8 => 16#08# ) ;
+   vector1 : aliased constant Block_8 := [1 => 16#01# ] ;
+   vector2 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# ] ;
+   vector3 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# ] ;
+   vector4 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# ] ;
+   vector5 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# ] ;
+   vector6 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# ] ;
+   vector7 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# ] ;
+   vector8 : aliased constant Block_8 := [1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# , 8 => 16#08# ];
    
    begin
+
+      Split ( cmdline , work , strfrom , strto ) ;      
+      if strfrom < cmdline'last then
+         if cmdline(strfrom) = '"' then
+            result := support.crc.Calculate (cmdline(strfrom+1)'Address , Storage_Offset( strto - strfrom ) ) ;
+            New_Line ;
+            support.cli.Send(hex.Image(result));
+            New_Line ;
+         else
+            New_Line ;
+            declare
+               valuestr : aliased String := cmdline(strfrom .. strto)  ;
+               value : aliased System.Storage_Elements.Storage_Array(1..Storage_Offset(valuestr'length/2)) := hex.Value (valuestr) ;
+            begin
+               pragma Debug(support.cli.Send( valuestr )); 
+               pragma Debug(New_Line);                
+               result := support.crc.Calculate (value'Address , value'Length ) ;
+               support.cli.Send(hex.Image(result));
+               New_Line ;
+            end ;          
+         end if ;
+         return ;
+      end if ; 
+
       result := support.crc.Calculate (testvector) ;
       New_Line ;
       support.cli.Send("CRC of ");
