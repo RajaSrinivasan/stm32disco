@@ -33,7 +33,7 @@ package body Hex is
    end Value;
 
    -- codemd: begin segment=StrBin caption=String to binary
-   function Value (Hex : Hexstring) return Interfaces.Unsigned_8 is
+   function Value (Hex : String) return Interfaces.Unsigned_8 is
       use Interfaces;
       Vhigh, Vlow : Interfaces.Unsigned_8;
    begin
@@ -43,22 +43,6 @@ package body Hex is
    end Value;
    -- codemd: end
 
-   function Value (Str : String) return Interfaces.Unsigned_16 is
-      use Interfaces;
-      Result   : Interfaces.Unsigned_16 := 0;
-      Numbytes : Integer;
-      Nextbyte : Interfaces.Unsigned_8;
-   begin
-      if Str'Length /= 4 then
-         raise format_error with "HexWord";
-      end if;
-      Numbytes := Str'Length / 2;
-      for B in 1 .. Numbytes loop
-         Nextbyte := Value (Str ((B - 1) * 2 + 1 .. B * 2));
-         Result := Shift_Left (Result, 8) + Interfaces.Unsigned_16 (Nextbyte);
-      end loop;
-      return Result;
-   end Value;
 
    function Value
      (Hex : Character) return System.Storage_Elements.Storage_Element
@@ -67,18 +51,6 @@ package body Hex is
    begin
       u8 := Value (Hex);
       return System.Storage_Elements.Storage_Element (u8);
-   end Value;
-
-   function Value
-     (Hex : Hexstring) return System.Storage_Elements.Storage_Element
-   is 
-      use Interfaces ;
-      u8 : Interfaces.Unsigned_8;
-      Vhigh, Vlow : Interfaces.Unsigned_8;
-   begin
-      Vhigh := Value (Hex (1));
-      Vlow := Value (Hex (2));
-      return System.Storage_Elements.Storage_Element(Unsigned_8(Vhigh) * 16 + Vlow);
    end Value;
 
    -- codemd: begin segment=StrBlock caption=String to a memory block
@@ -104,9 +76,9 @@ package body Hex is
    -- codemd: end
 
    -- codemd: begin segment=BinHex caption=Binary to hex string
-   function Image (bin : Interfaces.Unsigned_8) return Hexstring is
+   function Image (bin : Interfaces.Unsigned_8) return String is
       use Interfaces;
-      img     : Hexstring;
+      img     : string(1..2);
       Lnibble : constant Interfaces.Unsigned_8 := bin and 16#0f#;
       Hnibble : constant Interfaces.Unsigned_8 :=
         Interfaces.Shift_Right (bin and 16#f0#, 4);
@@ -116,16 +88,6 @@ package body Hex is
       return img;
    end Image;
    -- codemd: end
-
-   function Image (bin : Interfaces.Unsigned_16) return String is
-      use Interfaces;
-      img : String (1 .. 4);
-   begin
-      img (1 .. 2) :=
-        Image (Interfaces.Unsigned_8 (Shift_Right (bin and 16#ff00#, 8)));
-      img (3 .. 4) := Image (Interfaces.Unsigned_8 (bin and 16#00ff#));
-      return img;
-   end Image;
 
    function Image (bin : Interfaces.Unsigned_32) return String is
       use Interfaces;
@@ -149,7 +111,7 @@ package body Hex is
       img    : String (1 .. 2 * Length);
       bytes  : array (1 .. Length) of Interfaces.Unsigned_8;
       for bytes'Address use binptr;
-      hexstr : Hexstring;
+      hexstr : String (1 .. 2);
    begin
       for binptr in 1 .. Length loop
          hexstr := Image (bytes (binptr));
@@ -158,11 +120,5 @@ package body Hex is
       return img;
    end Image;
    --codemd: end
-
-   function Image
-     (bin : System.Storage_Elements.Storage_Element) return Hexstring is
-   begin
-      return Image (Interfaces.Unsigned_8 (bin));
-   end Image;
 
 end Hex;
