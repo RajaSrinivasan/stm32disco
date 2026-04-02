@@ -1,10 +1,24 @@
+pragma Ada_2022;
 with System ;
 with gnat.Source_Info ;
-package Toolkit is
-    bd : constant String := gnat.source_info.Compilation_Date ;
-    bt : constant String := gnat.source_info.Compilation_Time ;
+with Interfaces ;
 
-    flash_start : System.Address ;
+package Toolkit is
+
+   version_string : constant String := "0.1.0 " ;
+   bd : constant String := gnat.source_info.Compilation_Date ;
+   bt : constant String := gnat.source_info.Compilation_Time ;
+
+   crlf : constant String := ASCII.CR & ASCII.LF ;
+   tab : constant String := ASCII.HT & " - ";
+
+   type block_32 is array (integer range <>) of Interfaces.Unsigned_32 ;
+   type Block_32_Ptr is access all Block_32 ;
+
+   type block_8 is array (integer range <>) of Interfaces.Unsigned_8 ;
+   type Block_8_Ptr is access all Block_8 ;
+
+   flash_start : System.Address ;
     pragma Import ( Asm  , flash_start , "__flash_start" ); 
 
     flash_end : System.Address ;

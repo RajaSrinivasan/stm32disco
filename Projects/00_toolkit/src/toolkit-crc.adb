@@ -36,6 +36,15 @@ package body toolkit.crc is
       return Current_Value;
    end Calculate;
 
+   function Calculate ( Data : Block_32_Ptr ) return Unsigned_32 is
+   begin
+      Reset_Calculator;
+      for i in Data'Range loop
+         Feed_Word (Data(i));
+      end loop;
+      return Current_Value;
+   end Calculate ;
+
    function Calculate ( DataPtr : System.Address ; Length : Positive ) return Unsigned_32 is
       use System.Storage_Elements ;
       Data : Storage_Array (1..Storage_Offset(Length)) ;

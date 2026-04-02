@@ -19,7 +19,12 @@ project Toolkit is
    for Library_Kind use Library_Type;
 
    package Compiler is
-      for Default_Switches ("Ada") use Toolkit_Config.Ada_Compiler_Switches;
+       for Default_Switches ("Ada") use      
+            ("-Og" -- Optimize for debug
+           ,"-ffunction-sections" -- Separate ELF section for each function
+           ,"-fdata-sections" -- Separate ELF section for each variable
+           ,"-g" -- Generate debug info
+           ,"-gnat2022" , "-gnatws" );
    end Compiler;
 
    package Binder is
