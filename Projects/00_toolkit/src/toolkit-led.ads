@@ -14,7 +14,6 @@ package toolkit.led is
    type spec_ptr_type is access spec_type;
 
    task type LED_Blinker (spec : spec_ptr_type);
-   type led_blinker_ptr is access LED_Blinker;
 
    procedure Initialize( dev : in out STM32.Board.User_LED) ;
 

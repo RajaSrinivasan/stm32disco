@@ -45,11 +45,9 @@ package body toolkit.cli is
       return Incoming.Content;
    end Receive;
 
-
-
-   Service : Service_Type ;
    task body Service_Type is
    begin
+      Initialize ;
       loop
          declare
             Req : String := Receive;
@@ -59,6 +57,4 @@ package body toolkit.cli is
       end loop ;
    end Service_Type;
 
-begin
-   Initialize ;
 end toolkit.cli ;

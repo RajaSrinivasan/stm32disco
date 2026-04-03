@@ -8,7 +8,7 @@ with Serial_IO.Nonblocking;
 
 with Serial_Io ;
 package toolkit.cli is
-   pragma Elaborate_Body;
+   -- pragma Elaborate_Body;
     --  the USART selection is arbitrary but the AF number and the pins must
    --  be those required by that USART
    Peripheral_cli : constant Serial_IO.Peripheral_Descriptor :=
@@ -23,5 +23,9 @@ package toolkit.cli is
    procedure New_Line ;     
    procedure Put (This : String) ;                                                                 
    procedure Put_Line( This : String ) ;
+
+   procedure Initialize ;
    task type Service_Type ;
+
+
 end toolkit.cli ;

@@ -1,0 +1,33 @@
+with "../00_toolkit/toolkit.gpr";
+with "config/crc_config.gpr";
+project Crc is
+
+   for Target use "arm-eabi" ;
+   for Runtime ("Ada") use "embedded-stm32f4" ;
+
+   for Source_Dirs use ("src/", "config/");
+   for Object_Dir use "obj/" & Crc_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("crc.adb");
+
+   package Compiler is
+       for Default_Switches ("Ada") use      
+            ("-Og" -- Optimize for debug
+           ,"-ffunction-sections" -- Separate ELF section for each function
+           ,"-fdata-sections" -- Separate ELF section for each variable
+           ,"-g" -- Generate debug info
+           ,"-gnat2022" 
+           ,"-gnatws" );
+           --,"-gnatE");
+   end Compiler;
+
+   package Binder is
+      for Switches ("Ada") use ("-Es"); --  Symbolic traceback
+   end Binder;
+
+   package Install is
+      for Artifacts (".") use ("share");
+   end Install;
+
+end Crc;
