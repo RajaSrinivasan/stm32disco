@@ -1,5 +1,7 @@
 with Interfaces ; use Interfaces ;
 with System.Storage_Elements ; use System.Storage_Elements ;
+with Ada.Strings.Fixed ; use Ada.Strings.Fixed ;
+
 with GNAT.Source_Info ; use GNAT.Source_Info ;
 
 with hex ;
@@ -15,7 +17,7 @@ with toolkit.crc ;
 
 
 procedure Crc is
-   myname : constant String := "......" ;
+   myname : toolkit.logs.Source_Name_Type := "......" ;
    test : aliased constant  String := "The quick brown fox jumps over the lazy dog" ;
 
    wordbegin : Integer := test'First ;
@@ -28,7 +30,10 @@ begin
    toolkit.rtclsi.Set_Date (Year => 26, Month => 03, Day => 27 , Weekday => 5 ) ;
    toolkit.rtclsi.Set_Time (Hour => 17, Minute => 50 , Second => 0) ;
    --toolkit.logs.Put_Line(  toolkit.rtclsi.Get_Date & " " & toolkit.rtclsi.Get_Time );
-
+   Ada.Strings.Fixed.Move (Source => GNAT.Source_Info.Enclosing_Entity 
+                          , Target => myname
+                          , drop => Ada.Strings.Right 
+                          , pad => '.' ) ;
    loop
 
       while wordend < test'Last and test(wordend) /= ' ' loop
@@ -36,16 +41,19 @@ begin
       end loop ;
       crc_value := toolkit.crc.Calculate( test(wordbegin)'Address , wordend - wordbegin ) ;
       if wordend = test'Last then
-         --toolkit.logs.Put_Line ( test(wordbegin .. wordend) & " is: " & hex.Image(crc_value)); 
-         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend) & " is: " & hex.Image(crc_value)); 
+         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend) & " is: " & hex.Image(crc_value)
+                                     , source => myname ) ; 
       else
          --toolkit.logs.Put_Line( test(wordbegin .. wordend - 1) & " is: " & hex.Image(crc_value) );
-         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend - 1) & " is: " & hex.Image(crc_value)); 
+         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend - 1) & " is: " & hex.Image(crc_value)
+                                     , source => myname ) ; 
       end if ;
 
       if wordend >= test'Last then
          crc_value := toolkit.crc.Calculate( test(test'First)'Address , test'Length ) ;
-         toolkit.logs.logger.Put_Line ( test & " is: " & hex.Image(crc_value) );
+         toolkit.logs.logger.Put_Line ( "CRC(" & test & ") is: " & hex.Image(crc_value) 
+                                      , level => toolkit.logs.WARNING 
+                                      , source => myname ) ; 
          wordbegin := test'First ;
       else
          wordbegin := wordend + 1 ;
