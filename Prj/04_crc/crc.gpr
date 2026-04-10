@@ -13,7 +13,13 @@ project Crc is
    for Main use ("crc.adb");
 
    package Compiler is
-      for Default_Switches ("Ada") use Crc_Config.Ada_Compiler_Switches;
+       for Default_Switches ("Ada") use      
+            ("-Og" -- Optimize for debug
+           ,"-ffunction-sections" -- Separate ELF section for each function
+           ,"-fdata-sections" -- Separate ELF section for each variable
+           ,"-g" -- Generate debug info
+           ,"-gnat2022" 
+           ,"-gnatws" );
    end Compiler;
 
    package Binder is
