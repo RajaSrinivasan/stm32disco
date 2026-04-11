@@ -3,7 +3,6 @@ with STM32.GPIO;
 with STM32.Device;
 
 package status is
-
    LED : STM32.Board.User_LED renames STM32.Device.PC1 ;
    procedure Initialize( dev : in out STM32.Board.User_LED);
    procedure Toggle( dev : in out STM32.Board.User_LED) ;
