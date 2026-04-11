@@ -1,5 +1,6 @@
 package body status is
    use stm32.Device;
+   -- codemd: begin segment=statimpl caption="Initialization of the external LED"
    procedure Initialize( dev : in out STM32.Board.User_LED) is
    begin
       Enable_Clock (dev) ;
@@ -9,9 +10,9 @@ package body status is
           Resistors   => stm32.gpio.Floating,
           Output_Type => stm32.gpio.Push_Pull,
           Speed       => stm32.gpio.Speed_100MHz));
-
       stm32.GPIO.Clear(dev) ;
    end Initialize;
+   -- codemd: end
 
    procedure Toggle( dev : in out STM32.Board.User_LED) is
    begin

@@ -3,6 +3,7 @@ with STM32.GPIO;
 with status ;
 with Morsecode ;
 
+-- codemd: begin segment=blinkermorse caption="Potential application"
 procedure Blinker_morse is
    message : constant String := "A" ;
 begin
@@ -11,3 +12,4 @@ begin
       Morsecode.Generate (c, status.LED);
    end loop;
 end Blinker_morse ;
+-- codemd: end
