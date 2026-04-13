@@ -20,11 +20,9 @@ Three variations on this theme are provided for illustration:
 
 Standard environment created by **alire** is modified a little for this project. The pattern is used in all the projects in this group.
 
-<<{ doc/projsetup.md }>>
+{{< include ../.codemd/projsetup.md >}}
 
 ### Building the project
 ### Flashing the binrary to the board
-
-
 
 
