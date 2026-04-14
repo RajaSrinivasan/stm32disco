@@ -1,5 +1,4 @@
 -- codemd: begin segment=env caption="Basic environment"
-
 --   The packages referenced here are part of the Ada Driver Library. 
 --   Only the STM32 relevant packages will be pulled in by the build system 
 --   though the library itself is quite large and supports quite a few microcontroller families. 
@@ -15,9 +14,9 @@ with STM32.Device;
 
 procedure Blinker is
 begin
+   -- codemd: begin segment=mainloop caption="Primary function loop"
    STM32.Board.Initialize_LEDs;                    -- Onboard LEDs are initialized.
    stm32.board.All_LEDs_Off;                  
-   -- codemd: begin segment=mainloop caption="Primary function loop"
    loop
       -- Toogle the state of one LED and after a delay, toggle it again and then
       -- onto the next LED.
