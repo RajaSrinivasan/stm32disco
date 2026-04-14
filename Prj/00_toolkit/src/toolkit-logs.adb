@@ -56,13 +56,13 @@ package body toolkit.logs is
    begin
       case level is
          when CRITICAL =>
-            return "CRITICAL";
+            return "-E-";
          when ERROR =>
-            return "ERROR";
+            return "-E-";
          when WARNING =>
-            return "WARNING";
+            return "-W-";
          when INFORMATIONAL =>
-            return "INFORMATIONAL";
+            return "-I-";
          when others =>
             return "Level " & level'Image ;
       end case;
@@ -104,7 +104,7 @@ package body toolkit.logs is
    begin
       loop  
          Logger.Get( msg , ml , src);
-         Put_Line( Image(ml) & " [" & src & "] : " & msg.Content );
+         Put_Line( rtclsi.Get_Time & " " & Image(ml) & " [" & src & "] : " & msg.Content );
       end loop ;
    end Service_Type;
    service : Service_Type ;
