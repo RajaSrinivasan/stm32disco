@@ -9,7 +9,10 @@ with cmd ;
 
 with support.led; use support.led;
 pragma Elaborate (support.led);
-with terminal;
+
+-- codemd: begin segment=interaction caption="Main Loop of interactions"
+
+with terminal;                           -- fundamental operations are abstracted in this package
 
 procedure cli is
 begin
@@ -20,5 +23,7 @@ begin
          cmd.Execute( Req );
       end ;
    end loop ;
+-- codemd: end
 
 end cli ;
+
