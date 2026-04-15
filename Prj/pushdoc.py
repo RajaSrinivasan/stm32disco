@@ -15,8 +15,8 @@ def push_docs(project_dir):
     for f in mdfiles:
         print("Pushing " , f , " to " , args.builddocdir)
         destfilename = os.path.splitext(os.path.basename(f))[0]
-        os.system( "cp -v " + f + " " + args.builddocdir + "/doc/" + destfilename + ".qmd")
-        os.system( "cp -v " + ".codemd/*.md " + args.builddocdir + "/.codemd" )
+        os.system( "cp -v " + f + " " + args.builddocdir + "/doc/src/" + destfilename + ".qmd")
+        os.system( "cp -v " + ".codemd/*.md " + args.builddocdir + "/.codemd/" )
     os.chdir("..")
     
 projects = glob.glob("*/alire.toml")
