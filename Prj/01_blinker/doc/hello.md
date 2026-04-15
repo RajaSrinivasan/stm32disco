@@ -1,4 +1,4 @@
-# Introduction
+# Hello World - Blinker
 
 The equivalent of the well known "Hello World" program in the embedded world is the "blinker" - essentially a demonstration of how to manipulate the GPIO pins - specifically to blink an LED. Leaving the hardware details aside, the software simply needs to set the output of the GPIO pin to High and Low to turn the LED on and off. Blinking then is achieved by adding a delay between the High and Low states.
 

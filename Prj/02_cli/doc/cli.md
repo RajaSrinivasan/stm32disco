@@ -1,84 +1,19 @@
-# Introduction
+# Diagnostic Interactions - command language interface
 
-The equivalent of the well known "Hello World" program in the embedded world is the "blinker" - essentially a demonstration of how to manipulate the GPIO pins - specifically to blink an LED. Leaving the hardware details aside, the software simply needs to set the output of the GPIO pin to High and Low to turn the LED on and off. Blinking then is achieved by adding a delay between the High and Low states.
+In this project, consideration of debugging of practical real applications is the focus. All embedded applications need a way to communicate statuses, ability to parametrize operations and so on. During development it is critical to make it easy and convenient to add diagnostic features. A command language interface support is developed.
 
-In this project, we apply the Ada Driver Library [adl](https://github.com/AdaCore/Ada_Drivers_Library/blob/master/README.md) to this problem. The library itself supports many microcontroller families and boards, and we focus in this project on the **STM32F4 Discovery** board. The git repository is setup as a submodule of this [repository](https://gitlab.com/ada23/embedded/stm32f4disco/projects.git) for easy access.
+## Essential needs
 
-Three variations on this theme are provided for illustration:
+A **cli** support needs to be somewhat similar to a **shell** in a richer environment like **Linux**. User enters a command and the system responds with an answer. In the embedded world, the hardware support utilized is a pair of **GPIO** pins - one to transmit and another to receive using a simple serial interface protocol.
 
-- **blinker** - the basic blinker application dealing with the LEDs on the board itself.
-- **blinker_ext** - essentiall the same as above except the LED itself is external to the board
-- **blinker_morse** - adds a different blinking pattern to the mix - in this case a *Morse code* pattern. Such an application is used in the real world to signal different challenges faced by the application.
+The **adl** has provided some examples of implementing such a serial interaction. For simplicity we adopt a ***blocking*** protocol for this communication. The choice of using interrupts to avoid blocking will be illustrated in a later project.
 
-## Code walkthrough
+## Import of the support
 
-### Basic Blinker
+The support for the basic Serial Communication is not in theory part of the **adl** but more of the **examples** component of the adl. Hence we copy the relevant code into a directory called **imports** thus affording us the opportunity to adapt the code to our needs. This pattern is used in other projects as a practise.
 
-The environmetal setup for this simple application - including the necessary parts of the **adl** are specified:
+## Interaction
 
-{{< include ../.codemd/env.md >}}
+Once the basic support for serial communication is available, the application can then implement the interaction:
 
-In particular the package **STM32.Board** indicates LEDs available on the board - ie
-the 4 LEDS - blue, green, red and orange. In this example, the LEDs are lit in turns forming an anticlockwise pattern as we view the board:
-
-{{< include ../.codemd/mainloop.md >}}
-
-The library **STM32.GPIO** supports manipulating the *GPIO pins*.
-
-### External LED Blinker
-
-Tbe board provides numerous GPIO pins and many (if not most) of them can be used to connect other devices. In this example we use an external LED and attempt to blink the LED. Of course in this case, we need to tell the system the specific pins where the LED is connected and initialize those explicitly:
-
-{{< include ../.codemd/extledspec.md >}}
-
-In this and related projects, the moniker **status** is used to refer to the external LED. The initialization similar to the OnBoard LEDs :
-
-{{< include ../.codemd/statimpl.md >}}
-
-Once initialized, the external LED is dealt with in the same way as any other LED.
-
-{{< include ../.codemd/extmainloop.md >}}
-
-### Morse Code Blinker
-
-Introducing some variations, given a character, its representation in morse code is signaled in this project. The key parameter for this application is the duration of **On** and **Off** patterns:
-
-{{< include ../.codemd/morsegen.md >}}
-
-A simple application signals just one character :
-
-{{< include ../.codemd/blinkermorse.md >}}
-
-In real life examples, particularly when there is a lack of convenient output, this can be used to signal an internal condition.
-
-## Project Setup
-
-Standard environment created by **alire** is modified a little for this project. The pattern is used in all the projects in this group.
-
-{{< include ../.codemd/project.md >}}
-
-Only a subset of the entire ADL is referenced here - the parts relevant to **STM32F4 Discovery** boards. 
-
-In addition, all the projects in this group will use standard compiler settings which are specified in the **common.gpr** file included here.
-
-### Building the project
-
-With the setup outlined above, building the project is straightforward:
-
-```
-alr build
-```
-
-which produces the **elf** images for all the 3 applications.
-
-### Flashing the binary to the board
-
-In this group of projects, **openocd** is the tool used for flashing the binary. In the case of STM32 boards, **st-link** is also a possibility.
-
-```
-openocd -f interface/stlink.cfg \
-        -f target/stm32f4x.cfg \
-        -c 'init; reset halt; program bin/blinker verify reset exit'
-```
-
-In the example above, the **elf** file generated by the linker is the input for openocd. The elf file contains all the information such as the load address that is needed to flash. In addition the debug symbols are also embedded in the elf file and can be used for debugging.
+{{< include ../.codemd/interaction.md >}}
