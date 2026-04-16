@@ -33,8 +33,10 @@ with STM32;         use STM32;
 with STM32.GPIO;    use STM32.GPIO;
 with STM32.USARTs;  use STM32.USARTs;
 
+
 package Serial_IO is
 
+   -- codemd: begin segment=termstruct caption="Specification for the interface"
    type Peripheral_Descriptor is record
       Transceiver    : not null access USART;
       Transceiver_AF : GPIO_Alternate_Function;
@@ -42,16 +44,22 @@ package Serial_IO is
       Rx_Pin         : GPIO_Point;
    end record;
 
-   procedure Initialize_Hardware (Device : Peripheral_Descriptor);
-   --  enable clocks, configure GPIO pins, etc.
-
-   procedure Configure
+   -- Configuration for the Serial port
+   -- Typical - 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control
+    procedure Configure
      (Device    : access USART;
       Baud_Rate : Baud_Rates;
       Parity    : Parities     := No_Parity;
       Data_Bits : Word_Lengths := Word_Length_8;
       End_Bits  : Stop_Bits    := Stopbits_1;
-      Control   : Flow_Control := No_Flow_Control);
+      Control   : Flow_Control := No_Flow_Control);  
+
+   -- codemd: end
+
+   procedure Initialize_Hardware (Device : Peripheral_Descriptor);
+   --  enable clocks, configure GPIO pins, etc.
+
+
 
    type Error_Conditions is mod 256;
 

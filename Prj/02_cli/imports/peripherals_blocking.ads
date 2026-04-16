@@ -37,6 +37,7 @@ use Serial_IO;
 
 package Peripherals_Blocking is
 
+   -- codemd: begin segment=gpiopins caption="GPIO pins for interaction"
    --  the USART selection is arbitrary but the AF number and the pins must
    --  be those required by that USART
    Peripheral : constant Serial_IO.Peripheral_Descriptor :=
@@ -46,5 +47,6 @@ package Peripherals_Blocking is
                    Rx_Pin         => PB7);
 
    COM : Blocking.Serial_Port (Peripheral.Transceiver);
-
+   -- codemd: end
+   
 end Peripherals_Blocking;

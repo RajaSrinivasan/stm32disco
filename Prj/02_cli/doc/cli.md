@@ -44,3 +44,20 @@ This implementation suffers from the limitation that it is "simplex" in that the
 
 ## Serial communication using GPIO pins
 
+The serial communication channel is specified with a number of parameters. Thereafter they can be configured as needed:
+
+{{< include ../.codemd/termstruct.md >}}
+
+The specifications are very similar for most microcontrollers though some may require additional specifications or may be simpler. This arises out of the convenience that most GPIO pins can be applied for different functions depending on the peripheral device attached. A GPIO pin may be TX for one setup but independently may serve as a member of an I2C bus in another. In this project the specifications are:
+
+{{< include ../.codemd/gpiopins.md >}}
+
+### USART interactions
+
+Since the communication is designed to be **Simplex** the state of the peripheral should be monitored to know when the transmitter or the receiver is **idle** so the next step can be performed. The monitoring of the peripheral is achieved thus:
+
+{{< include ../.codemd/usartmon.md >}}
+
+The state of the peripheral **USART** is utilized in achieving transmission and reception of data:
+
+{{< include ../.codemd/xmitrecv.md >}}

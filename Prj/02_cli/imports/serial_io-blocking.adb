@@ -33,10 +33,7 @@ with HAL;
 
 package body Serial_IO.Blocking is
 
-   ----------
-   -- Send --
-   ----------
-
+   -- codemd: begin segment=xmitrecv caption="Low level transmit and receive operations"
    procedure Send (This : in out Serial_Port;  Msg : not null access Message) is
    begin
       for Next in 1 .. Msg.Length loop
@@ -45,10 +42,6 @@ package body Serial_IO.Blocking is
            (Character'Pos (Msg.Content_At (Next)));
       end loop;
    end Send;
-
-   -------------
-   -- Receive --
-   -------------
 
    procedure Receive (This : in out Serial_Port;  Msg : not null access Message) is
       Received_Char : Character;
@@ -66,11 +59,10 @@ package body Serial_IO.Blocking is
          Msg.Append (Received_Char);
       end loop Receiving;
    end Receive;
+   -- codemd: end
 
-   ----------------------
-   -- Await_Send_Ready --
-   ----------------------
 
+   -- codemd: begin segment=usartmon caption="Monitoring the USART for availability"
    procedure Await_Send_Ready (This : access USART) is
    begin
       loop
@@ -78,15 +70,12 @@ package body Serial_IO.Blocking is
       end loop;
    end Await_Send_Ready;
 
-   --------------------------
-   -- Await_Data_Available --
-   --------------------------
-
    procedure Await_Data_Available (This : access USART) is
    begin
       loop
          exit when This.Rx_Ready;
       end loop;
    end Await_Data_Available;
-
+   -- codemd: end
+   
 end Serial_IO.Blocking;
