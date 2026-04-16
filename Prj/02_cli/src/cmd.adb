@@ -48,6 +48,15 @@ package body cmd is
       terminal.Send( crlf );
    end New_Line ;
 
+   -- Command executors
+
+   procedure Help;
+   procedure Version ;
+   procedure Random ;
+   procedure led( cmdline : String ; work : in out SplitterType ) ;     
+
+   --
+
    procedure Execute( cmdline : String ) is
       work : SplitterType ;
       strfrom, strto : Integer := cmdline'last + 1;
@@ -60,6 +69,7 @@ package body cmd is
          return ;
       end if ;
 
+-- codemd: begin segment=cmdanalysis caption="Dispatch based on the command"
       if cmdline( strfrom .. strto ) = "help" then
          Help ;
          return ;
@@ -69,6 +79,8 @@ package body cmd is
       elsif cmdline( strfrom .. strto ) = "random" then
          Random ;
          return ;
+-- codemd: end
+
       elsif cmdline( strfrom .. strto  ) = "led" then
          led( cmdline , work) ;
       end if ;
@@ -98,6 +110,8 @@ package body cmd is
       terminal.Send( bd );
       New_Line ;
    end Version ;
+
+   -- codemd: begin segment=cmdrandom caption="Generate the next random number"   
    procedure Random is 
    begin
       New_Line ;
@@ -105,9 +119,12 @@ package body cmd is
       terminal.Send( support.rng.Random'Image ) ;
       New_Line ;   
    end Random ;
+   -- codemd: end
+
    procedure led( cmdline : String ; work : in out SplitterType) is
       strfrom, strto : Integer := cmdline'last + 1;
    begin
+      -- codemd: begin segment=multiword caption="Multiword commands and dispatch"
       Split ( cmdline , work , strfrom , strto ) ;      
       if strfrom > cmdline'last 
       then
@@ -127,6 +144,8 @@ package body cmd is
          stm32.GPIO.Toggle( orange_LED ) ;
       elsif cmdline( strfrom .. strto ) = "ext" then
          stm32.GPIO.Toggle( support.led.status_led ) ;
+      -- codemd: end
+      
       else
          New_Line ;
          terminal.Send("LED not recognized");

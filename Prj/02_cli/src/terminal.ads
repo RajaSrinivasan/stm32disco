@@ -1,7 +1,9 @@
 package terminal is
    pragma Elaborate_Body;
-   --procedure Initialize ;
+
+   -- codemd: begin segment=termio caption="Command Line I/O support"
    function  Receive return String ;
    procedure Send (This : String);
-
+   -- codemd: end
+   
 end terminal ;

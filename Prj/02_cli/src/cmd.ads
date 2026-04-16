@@ -1,4 +1,7 @@
 package cmd is
+
+   -- Support for simplistic command line parsing - just split the line into individual
+   -- tokens
    type SplitterType is
    record
       length : Integer := 0 ;
@@ -6,8 +9,5 @@ package cmd is
    end record ;
 
    procedure Execute( cmdline : String );
-   procedure Help;
-   procedure Version ;
-   procedure Random ;
-   procedure led( cmdline : String ; work : in out SplitterType ) ;     
+
 end cmd ;
