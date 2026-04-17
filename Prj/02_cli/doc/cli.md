@@ -42,6 +42,10 @@ To summarize, a REPL module can be added to the application and will be extremel
 
 This implementation suffers from the limitation that it is "simplex" in that the primary logic is single threaded and when the system is awaiting user input, no other operations can go on. In later improvements this restriction will be lifted.
 
+Following is an example of an interactive session with the **cli**:
+
+![Putty session](clisession.png "Sample cli session")
+
 ## Serial communication using GPIO pins
 
 The serial communication channel is specified with a number of parameters. Thereafter they can be configured as needed:
