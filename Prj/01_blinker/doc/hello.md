@@ -39,6 +39,10 @@ Once initialized, the external LED is dealt with in the same way as any other LE
 
 {{< include ../.codemd/extmainloop.md >}}
 
+During development of course, a **proto board** is a flexible testing solution:
+
+![External LED](extled.png "External LED on a proto board")
+
 ### Morse Code Blinker
 
 Introducing some variations, given a character, its representation in morse code is signaled in this project. The key parameter for this application is the duration of **On** and **Off** patterns:
