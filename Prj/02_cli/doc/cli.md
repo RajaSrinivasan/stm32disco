@@ -8,6 +8,10 @@ A **cli** support needs to be somewhat similar to a **shell** in a richer enviro
 
 The **adl** has provided some examples of implementing such a serial interaction. For simplicity we adopt a ***blocking*** protocol for this communication. The choice of using interrupts to avoid blocking will be illustrated in a later project.
 
+### Incremental development
+
+This project and other subsequent projects will also build upon the previous project the **blinker** to ensure the architecture being evolved is flexible.
+
 ## Import of the support
 
 The support for the basic Serial Communication is not in theory part of the **adl** but more of the **examples** component of the adl. Hence we copy the relevant code into a directory called **imports** thus affording us the opportunity to adapt the code to our needs. This pattern is used in other projects as a practise.

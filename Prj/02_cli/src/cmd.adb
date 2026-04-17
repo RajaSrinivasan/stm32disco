@@ -83,9 +83,9 @@ package body cmd is
 
       elsif cmdline( strfrom .. strto  ) = "led" then
          led( cmdline , work) ;
+      else
+         Help ;
       end if ;
-
-      Help ;
 
    end Execute ;
 
@@ -145,13 +145,11 @@ package body cmd is
       elsif cmdline( strfrom .. strto ) = "ext" then
          stm32.GPIO.Toggle( support.led.status_led ) ;
       -- codemd: end
-      
       else
          New_Line ;
          terminal.Send("LED not recognized");
-         New_Line ;
       end if ;
-
+      New_Line ;
    end led ;
 
 
