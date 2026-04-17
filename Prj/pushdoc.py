@@ -16,8 +16,8 @@ def push_docs(project_dir):
         print("Pushing " , f , " to " , args.builddocdir)
         destfilename = os.path.splitext(os.path.basename(f))[0]
         os.system( "cp -v " + f + " " + args.builddocdir + "/src/" + destfilename + ".qmd")
-        if len(glob.glob("*.png")) > 0:
-            os.system( "cp -v " + "*.png " + args.builddocdir + "/src/" )
+        if len(glob.glob("doc/*.png")) > 0:
+            os.system( "cp -v " + "doc/*.png " + args.builddocdir + "/src/" )
         os.system( "cp -v " + ".codemd/*.md " + args.builddocdir + "/.codemd/" )
     os.chdir("..")
     
