@@ -1,1 +1,48 @@
-# Logging
+# Logging clock time
+
+As the design of an embedded application evolves and we begin to tackle diagnostic needs with tools such as a cli as the first step. The next most critical need is annunciating states and measurements. Proper diagnostics will need a timestamp, events and data in a predictable order from any of the applications implemented in the system. Enumerating the requirements then:
+
+- A clock function is needed that maintains a **real time** clock ie matching the external clock time. The controllers provide **tick**s which is an indication of the progression but is of questionable value in system diagnostics.
+
+- A logging channel that is used by the application. Different functions within the application may be operating independently eg as threads (**task**s in **Ada** terminology). Thus the logging facility must be inherently ***thread safe***.
+
+- The functions implemented in earlier projects - the blinker and the cli were not **multithreaded** and thus only those functions could operate at any time. The terminal (in the cli project) has to wait for user input but cannot hold up a motor control thread (**task**) for instance. Similarly blinking an LED should not hold up other application functions.
+
+In this project, some of the above requirements are addressed - on an experimental basis while the main logging function itself does not benefit from the parallelizing effort. The logging function is simplistic in this project - just logging the clock periodically in its main thread/task.
+
+## Real time Clock
+
+The STM32F4 discovery board incorporates an **RTC** (real time clock) that maintains a **calendar**. This is not extremely accurate and most real applications will probably utilizing a higher accuracy chip and connect an accurate high frequency clock signal in order to maintain the clock. However the onboard RTC (using LSI clocking) will be sufficient for experimentation.
+
+### Initialization
+
+In embedded applications that rely on a clock, it is essential to design in a nonvolatile storage of the clock ie across a power cycle, the clock shall be maintained instead of having to be reinitialized. However in the STM32F4 discovery board, the clock needs initialization with a date, time and day of the week. Once initialized the clock is maintained and can be queried as needed.
+
+{{< include ../.codemd/rtcintf.md >}}
+
+with that the clock is initialized:
+
+{{< include ../.codemd/rtcinit.md >}}
+
+### Adjustment of the clock
+
+It is to be noted that the rtc's accuracy spec will lead to a **drift** in the clock over a period of time. If a **system** has multiple clocks, each drifting at a different rate then a system mechanism will have to be implemented to ensure period synchronization. In this project we provide a cli command to set the date and time which will suffice for experimentation.
+
+By necessity, the initialization above uses a hardcoded date and time and in experimentation, one of the first user actions will be to use the cli to set the clock.
+
+### Consuming the clock
+
+With the above initializations, the clock can be polled periodically and **logged**.
+
+{{< include ../.codemd/loggingmain.md >}}
+
+## Annunciation with the LED
+
+In the previous projects, the LED blinking would end up blocking the entire controller. In this project, each LED is operated by an independent **task** with its own parameters. In a simplistic implementation, only the period of **On** and **Off** are used for illustration. The key learning point of this exercise is to make the operation independent - a **task** and provide a mechanism - messaging - to communicate with the task. 
+
+{{< include ../.codemd/ledtask.md >}}
+
+The above segment parameterizes the led tasks referred to by their **id**s. Each line targets a specific LED and the appropriate task can retrieve the appropriate parameter in its operation.
+
+In conventional platforms, the above **message**ing will be achieved by a combination of **entry**, **accept** and other such features. In the **runtime** that is used in these projects namely **embedded-stm32f4**, they are not supported and an alternative is needed. We use a **protected** intermediary object for this purpose.
+

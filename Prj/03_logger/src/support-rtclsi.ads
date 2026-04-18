@@ -2,6 +2,7 @@ with HAL; use HAL;
 package support.rtclsi is
    pragma Elaborate_Body(support.rtclsi) ;
 
+   -- codemd: begin segment=rtcintf caption="Interface to the RTC calendar and clock"
    type day_name is (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday );
    pragma Ordered( day_name );
 
@@ -13,6 +14,7 @@ package support.rtclsi is
    function Get_Date return String ;
    function Get_Time return String ;
    function TodayName return String ;
+   -- codemd: end
 private
    procedure  Initialize ;
 end support.rtclsi ;
