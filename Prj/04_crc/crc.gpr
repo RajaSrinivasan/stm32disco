@@ -5,7 +5,9 @@ project Crc is
    for Target use "arm-eabi" ;
    for Runtime ("Ada") use "embedded-stm32f4" ;
 
+   -- codemd: begin segment=srcinclude caption="Include parts of the previous project"
    for Source_Dirs use ("src/", "config/", "../03_logger/src/", "../03_logger/imports/");
+   -- codemd: end
    
    for Object_Dir use "obj/" & Crc_Config.Build_Profile;
    for Create_Missing_Dirs use "True";

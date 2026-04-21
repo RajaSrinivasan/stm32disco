@@ -82,6 +82,8 @@ package body cmd is
       New_Line ;       
       support.cli.Send("led     - [blue|green|red|orange|ext] toggles the led");
       New_Line ;
+      support.cli.Send("crc     - calculate the crc of test vectors or supplied string");
+      New_Line ;      
    end Help ;
 
    procedure Version is

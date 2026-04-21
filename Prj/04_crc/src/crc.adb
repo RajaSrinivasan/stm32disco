@@ -30,6 +30,7 @@ procedure Crc is
 begin
    support.rtclsi.Set_Date (Year => 26, Month => 03, Day => 27 , Weekday => 5 ) ;
    support.rtclsi.Set_Time (Hour => 17, Minute => 50 , Second => 0) ;
+   -- codemd: begin segment=crcmain caption="Main loop repeating for ever"
    loop
       support.logs.Put( support.rtclsi.Get_Time & " ") ;
       while wordend < test'Last and test(wordend) /= ' ' loop
@@ -53,5 +54,6 @@ begin
       wordend := wordbegin ;
       delay 2.0 ;      
    end loop ;
-
+   -- codemd: end
+   
 end Crc;

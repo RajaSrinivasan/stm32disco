@@ -62,6 +62,7 @@ package body Support.CRC is
       return Calculate ( Data'Address , Data'Length ) ;
    end Calculate ;   
 
+   -- codemd: begin segment=blockcrc caption="CRC calculation of an arbitrary length memory block"
    function Calculate ( DataPtr : System.Address ; Length : System.Storage_Elements.Storage_Offset ) return Unsigned_32 is
       use System.Storage_Elements ;
       Data : Storage_Array (1..Length) ;
@@ -95,7 +96,8 @@ package body Support.CRC is
 
       return Current_Value;      
    end Calculate ;
-
+   -- codemd: end
+   
 begin
    STM32.RCC.CRC_Clock_Enable;
    declare
