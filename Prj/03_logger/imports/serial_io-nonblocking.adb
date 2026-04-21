@@ -60,7 +60,7 @@ package body Serial_IO.Nonblocking is
       -------------------------
       -- Handle_Transmission --
       -------------------------
-
+      -- codemd: begin segment=nbxmit caption="Non Blocking - transmission"
       procedure Handle_Transmission is
       begin
          --  if Word_Lenth = 9 then
@@ -75,6 +75,7 @@ package body Serial_IO.Nonblocking is
             Outgoing_Msg := null;
          end if;
       end Handle_Transmission;
+      -- codemd: end
 
       ----------------------
       -- Handle_Reception --
@@ -104,7 +105,7 @@ package body Serial_IO.Nonblocking is
       ---------
       -- ISR --
       ---------
-
+      -- codemd: begin segment=nbisr caption="Non Blocking Interrupt Handling"
       procedure ISR is
       begin
          --  check for data arrival
@@ -125,11 +126,12 @@ package body Serial_IO.Nonblocking is
             Device.Clear_Status (Transmission_Complete_Indicated);
          end if;
       end ISR;
+      -- codemd: end
 
       ----------
       -- Send --
       ----------
-
+      -- codemd: begin segment=nbsend caption="Non blocking transmission"
       procedure Start_Sending (Msg : not null access Message) is
       begin
          Outgoing_Msg := Msg;
@@ -139,6 +141,7 @@ package body Serial_IO.Nonblocking is
          Device.Enable_Interrupts (Error);
          Device.Enable_Interrupts (Transmission_Complete);
       end Start_Sending;
+      -- codemd: end
 
       -------------
       -- Receive --

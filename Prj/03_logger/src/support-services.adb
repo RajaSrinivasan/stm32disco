@@ -5,6 +5,7 @@ package body support.services is
 
    cli_Service : cli_Service_Type ;
 
+   -- codemd: begin segment=clitask caption="Convert cli to a task"
    task body cli_Service_Type is
    begin
       loop
@@ -15,5 +16,6 @@ package body support.services is
          end ;
       end loop ;
    end cli_Service_Type;
-
+   -- codemd: end
+   
 end support.services ;

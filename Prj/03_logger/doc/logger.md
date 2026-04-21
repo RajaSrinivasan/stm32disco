@@ -1,4 +1,4 @@
-# Logging clock time
+# Logging time
 
 As the design of an embedded application evolves and we begin to tackle diagnostic needs with tools such as a cli as the first step. The next most critical need is annunciating states and measurements. Proper diagnostics will need a timestamp, events and data in a predictable order from any of the applications implemented in the system. Enumerating the requirements then:
 
@@ -61,3 +61,56 @@ Agail the adl provides examples of such non blocking serial io operations which 
 From a user's perspective, a channel is defined as a combination of USART and the pins for TX and RX operation. The alternative to polling for operation completion is to connect to an appropriate interrupt - thus enabling other operatings to continue. The specifications for such an interface are:
 
 {{< include ../.codemd/nbserialio.md >}}
+
+Though the specificiation details above are public, behind the scenes, the access to the port has to be exclusive implemented using the **protected** construct:
+
+{{< include ../.codemd/exclusive.md >}}
+
+### Orchestration of IO with interrupts
+
+Since blocking on the IO operations is not desired, **interrupt**s are leveraged to achieve a non blocking transmission. The application connects to the appropriate Interrupt and the processor delivers the interrupt to the specified **interrupt service routine** (ISR).
+
+{{< include ../.codemd/nbisr.md >}}
+
+Once setup transmission of a message proceeds:
+
+
+{{< include ../.codemd/nbsend.md >}}
+
+In the above, setting up ***Next_Out*** initiates the transmissions - one character at a time starting with the first. Every ***Transmission_Complete*** interrupt should initiate the transmission of the next character and so on:
+
+{{< include ../.codemd/nbxmit.md >}}
+
+The operations continue and when all the required octet's are transmitted, the application is informed by means of the ***Message*** object.
+
+Message transmission proceeds in a similar fashion. In this application, a line terminator is designated and when the terminator is received, the message reception is considered complete. In this application, the logger channel does not handle inputs though an **RX** pin is designated. In the case of the **cli** which leverages the same features will utilize both - transmission and reception by means of the non blocking discipline.
+
+The pattern above is pretty common at the low level of most embedded applications.
+
+## Command Language Interface
+
+With the non blocking serial IO capabilities implemented, the main loop of the **cli** project is easily converted into a **task** functioning in parallel with the application - which is simple logging in this application :
+
+{{< include ../.codemd/clitask.md >}}
+
+### Design constraints
+
+The design implemented and outlined above has imposed certain constraints such as a line terminator for receptions and handling of overflow conditions when the line terminator is not received. Later projects will illustrate how to handle arbitrary length messages with no line terminator designated.
+
+Integrity requirements may also lead to adding a **CRC** based error checking to account for the inevitable glitches.
+
+## Support library
+
+As we are expanding the footprint of the applications, we can see a library evolving. A family of packages under the moniker **support** is part of this project:
+
+```
+support.ads
+support-cli.ads
+support-led.ads
+support-logs.ads
+support-rng.ads
+support-rtclsi.ads
+support-services.ads
+```
+
+A later project will utilize these directly - illustrating a technique for reuse.
