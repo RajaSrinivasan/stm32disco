@@ -44,5 +44,20 @@ In the previous projects, the LED blinking would end up blocking the entire cont
 
 The above segment parameterizes the led tasks referred to by their **id**s. Each line targets a specific LED and the appropriate task can retrieve the appropriate parameter in its operation.
 
-In conventional platforms, the above **message**ing will be achieved by a combination of **entry**, **accept** and other such features. In the **runtime** that is used in these projects namely **embedded-stm32f4**, they are not supported and an alternative is needed. We use a **protected** intermediary object for this purpose.
+In conventional platforms, the above **message**ing will be achieved by a combination of **entry**, **accept** and other such features. In the **runtime** that is used in these projects namely **embedded-stm32f4**, they are not supported and an alternative is needed. We use a **protected** intermediary object for this purpose. 
 
+The project file provides the following specifications :
+
+{{< include ../.codemd/tgtenv.md >}}
+
+## Logs transmission
+
+For transmission of the logs, we can utilize one of the **USART** or **UART** peripherals with the **GPIO** pins. Beyond the low level interface, the synchronous discipline adopted for the earlier project **cli** is no longer suitable. The need is to be non blocking so multiple operations can be in progress simultariously. At this level, the logging operation and cli operation are independent consumers of the USART/UART peripherals.
+
+Agail the adl provides examples of such non blocking serial io operations which is replicated in this project, affording us the option to adopt as necessary.
+
+### Non-blocking IO with Serial Ports
+
+From a user's perspective, a channel is defined as a combination of USART and the pins for TX and RX operation. The alternative to polling for operation completion is to connect to an appropriate interrupt - thus enabling other operatings to continue. The specifications for such an interface are:
+
+{{< include ../.codemd/nbserialio.md >}}

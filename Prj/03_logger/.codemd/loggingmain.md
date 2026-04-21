@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Simple and boring logging"}
-
 File : logger.adb
 
 0033 |    loop

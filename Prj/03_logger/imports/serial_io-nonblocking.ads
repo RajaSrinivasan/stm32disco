@@ -46,6 +46,7 @@ with Message_Buffers; use Message_Buffers;
 with Ada.Interrupts;  use Ada.Interrupts;
 with System;          use System;
 
+-- codemd: begin segment=nbserialio caption="Non-Blocking Serial I/O interface"
 package Serial_IO.Nonblocking is
    pragma Elaborate_Body;
 
@@ -70,9 +71,10 @@ package Serial_IO.Nonblocking is
    --  Start receiving Msg.all content, ending when the specified
    --  Msg.Terminator character is received or the physical capacity
    --  of Msg.all is reached. The terminator character is not stored.
+-- codemd: end
 
 private
-
+-- codemd: begin segment=exclusive caption="Exclusive access to each serial port"
    protected type Serial_Port
      (Device       : not null access USART;
       IRQ          : Interrupt_ID;
@@ -98,5 +100,8 @@ private
       procedure ISR with Attach_Handler => IRQ;
 
    end Serial_Port;
+-- codemd: end
+
 
 end Serial_IO.Nonblocking;
+

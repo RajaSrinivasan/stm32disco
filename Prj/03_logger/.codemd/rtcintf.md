@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Interface to the RTC calendar and clock"}
-
 File : support-rtclsi.ads
 
 0006 |    type day_name is (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday );

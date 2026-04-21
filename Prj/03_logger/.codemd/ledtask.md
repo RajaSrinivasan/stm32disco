@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Independent parallel operation of the LEDs"}
-
 File : logger.adb
 
 0025 |    support.led.LED_Parameters.Set_Pattern( green_led_id , 'G' ,  0.5 ) ; 
