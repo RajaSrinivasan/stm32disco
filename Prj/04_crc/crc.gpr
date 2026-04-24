@@ -1,4 +1,5 @@
 with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";
+with "../common.gpr" ;
 with "config/crc_config.gpr";
 project Crc is
 
@@ -15,13 +16,7 @@ project Crc is
    for Main use ("crc.adb");
 
    package Compiler is
-       for Default_Switches ("Ada") use      
-            ("-Og" -- Optimize for debug
-           ,"-ffunction-sections" -- Separate ELF section for each function
-           ,"-fdata-sections" -- Separate ELF section for each variable
-           ,"-g" -- Generate debug info
-           ,"-gnat2022" 
-           ,"-gnatws" );
+       for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
 
    package Binder is
