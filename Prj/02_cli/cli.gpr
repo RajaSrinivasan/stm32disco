@@ -1,4 +1,5 @@
 with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";
+with "../common.gpr" ;
 with "config/cli_config.gpr";
 project Cli is
 
@@ -12,7 +13,7 @@ project Cli is
    for Main use ("cli.adb");
 
    package Compiler is
-      for Default_Switches ("Ada") use Cli_Config.Ada_Compiler_Switches ;
+      for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
 
    package Binder is
