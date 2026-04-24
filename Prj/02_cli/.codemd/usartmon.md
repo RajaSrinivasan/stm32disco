@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Monitoring the USART for availability"}
-
 File : serial_io-blocking.adb
 
 0066 |    procedure Await_Send_Ready (This : access USART) is

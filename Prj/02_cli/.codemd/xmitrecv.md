@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Low level transmit and receive operations"}
-
 File : serial_io-blocking.adb
 
 0037 |    procedure Send (This : in out Serial_Port;  Msg : not null access Message) is

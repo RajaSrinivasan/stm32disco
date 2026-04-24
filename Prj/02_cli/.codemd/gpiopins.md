@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="GPIO pins for interaction"}
-
 File : peripherals_blocking.ads
 
 0041 |    --  the USART selection is arbitrary but the AF number and the pins must

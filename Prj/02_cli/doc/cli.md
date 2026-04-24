@@ -1,6 +1,13 @@
-# Diagnostic Interactions - command language interface
+# Terminal - command language interface
 
-In this project, consideration of debugging of practical real applications is the focus. All embedded applications need a way to communicate statuses, ability to parametrize operations and so on. During development it is critical to make it easy and convenient to add diagnostic features. A command language interface support is developed.
+```
+This chapter is based on the projectlet:
+02_cli
+```
+
+## Goals of this project
+
+In this projectlet, consideration of debugging of practical real applications is the focus. All embedded applications need a way to communicate statuses, ability to parametrize operations and so on. During development it is critical to make it easy and convenient to add diagnostic features. A command language interface support is developed.
 
 ## Essential needs
 
@@ -42,7 +49,7 @@ Slightly more involved might be multiword commands eg. :
 
 {{< include ../.codemd/multiword.md >}}
 
-To summarize, a REPL module can be added to the application and will be extremely useful as a diagnostic tool during development. It is not anticipated that such support will be released to production - except with extreme precautions.
+To summarize, a **REPL** module can be added to the application and will be extremely useful as a diagnostic tool during development. It is not anticipated that such support will be released to production - except with extreme precautions.
 
 This implementation suffers from the limitation that it is "simplex" in that the primary logic is single threaded and when the system is awaiting user input, no other operations can go on. In later improvements this restriction will be lifted.
 

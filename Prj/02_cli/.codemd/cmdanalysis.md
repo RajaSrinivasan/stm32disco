@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Dispatch based on the command"}
-
 File : cmd.adb
 
 0073 |       if cmdline( strfrom .. strto ) = "help" then

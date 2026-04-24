@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Multiword commands and dispatch"}
-
 File : cmd.adb
 
 0128 |       Split ( cmdline , work , strfrom , strto ) ;      

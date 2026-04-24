@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Main Loop of interactions"}
-
 File : cli.adb
 
 0014 | 

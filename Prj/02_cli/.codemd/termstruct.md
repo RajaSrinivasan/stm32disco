@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Specification for the interface"}
-
 File : serial_io.ads
 
 0040 |    type Peripheral_Descriptor is record
