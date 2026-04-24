@@ -1,9 +1,13 @@
+-- codemd: begin segment=inctoolkit caption="Include our library (toolkit)"
 with "../00_toolkit/toolkit.gpr";
 with "config/crc_config.gpr";
+with "../common.gpr" ;
+
 project Crc is
 
    for Target use "arm-eabi" ;
    for Runtime ("Ada") use "embedded-stm32f4" ;
+-- codemd: end
 
    for Source_Dirs use ("src/", "config/");
    for Object_Dir use "obj/" & Crc_Config.Build_Profile;
@@ -11,17 +15,11 @@ project Crc is
    for Exec_Dir use "bin";
    for Main use ("crc.adb");
 
+   -- codemd: begin segment=comswitch caption="Common switches and definitions for all projects"
    package Compiler is
-       for Default_Switches ("Ada") use      
-            ("-Og" -- Optimize for debug
-           ,"-ffunction-sections" -- Separate ELF section for each function
-           ,"-fdata-sections" -- Separate ELF section for each variable
-           ,"-g" -- Generate debug info
-           ,"-gnat2022" 
-           ,"-gnatws" );
-           --,"-gnatE");
+      for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
-
+   -- codemd: end
    package Binder is
       for Switches ("Ada") use ("-Es"); --  Symbolic traceback
    end Binder;

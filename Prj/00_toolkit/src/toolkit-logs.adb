@@ -97,6 +97,7 @@ package body toolkit.logs is
       end Get;
 
    end Logger;
+   -- codemd: begin segment=logtask caption="Task to generate the log text"
    task body Service_Type is
       msg : Message_Buffers.Message (Physical_Size => 160);  -- arbitrary size
       ml : message_level_type ;
@@ -107,6 +108,7 @@ package body toolkit.logs is
          Put_Line( rtclsi.Get_Time & " " & Image(ml) & " [" & src & "] : " & msg.Content );
       end loop ;
    end Service_Type;
+   --codemd: end
    service : Service_Type ;
 begin
    --Initialize ;

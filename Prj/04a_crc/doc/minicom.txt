@@ -1,0 +1,24 @@
+random   - Display a random number
+date     - Display the date or set it with args: yy mm dd dayname. use . to inde
+time     - Display the time or set it with args: hh mm ss. use . to indicate sae
+led      - [blue|green|red|orange|ext] toggles the led
+crc      - hex string or quoted string to compute and display CRC
+cli> crc aabbccdd
+19354eb8
+eb863705 "AdaCore"
+
+CRC of c 
+       [ 305419896,  3735928559] is: d92b271b
+Calculated as a block is: d92b271b
+CRC of 
+       [ 1,  2,  3,  4] is: 955ae3fd
+Calculated as a block is: 955ae3fd
+CRC of  1 bytes is: c3c5c0cc
+CRC of  2 bytes is: 63375ec3
+CRC of  3 bytes is: 615eab4a
+CRC of  4 bytes is: 1dabe74f
+CRC of  5 bytes is: ba237be3
+CRC of  6 bytes is: 5ff5c445
+CRC of  7 bytes is: 5afe83d0
+CRC of  8 bytes is: a3141bda
+cli> 

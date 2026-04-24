@@ -12,6 +12,7 @@ package Toolkit.Logs is
    subtype Source_Name_Type is String (1 .. 6);
    Default_Source_Name : Source_Name_Type := (others => '.');
 
+-- codemd: begin segment=logintf caption="Logging interface"
    procedure Put_Line (This : String) ;
 
    protected Logger 
@@ -28,6 +29,7 @@ package Toolkit.Logs is
 
    private
       initialized : Boolean := False ;
+-- codemd: end
 
       ml : message_level_type := message_level_type'last ;
       buffer : String (1 .. 128) ;

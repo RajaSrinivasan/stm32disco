@@ -1,5 +1,7 @@
+-- codemd: begin segment=libgpr caption="Project specification for the library"
 with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";
 with "config/toolkit_config.gpr";
+with "../common.gpr" ;
 project Toolkit is
 
    for Target use "arm-eabi" ;
@@ -8,23 +10,17 @@ project Toolkit is
    for Library_Name use "Toolkit";
    for Library_Version use Project'Library_Name & ".so." & Toolkit_Config.Crate_Version;
 
-   for Source_Dirs use ("src/", "config/");
-   for Object_Dir use "obj/" & Toolkit_Config.Build_Profile;
-   for Create_Missing_Dirs use "True";
-   for Library_Dir use "lib";
-
    type Library_Type_Type is ("relocatable", "static", "static-pic");
    Library_Type : Library_Type_Type :=
      external ("TOOLKIT_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
    for Library_Kind use Library_Type;
-
+   -- codemd: end
+   for Source_Dirs use ("src/", "config/");
+   for Object_Dir use "obj/" & Toolkit_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Library_Dir use "lib";
    package Compiler is
-       for Default_Switches ("Ada") use      
-            ("-Og" -- Optimize for debug
-           ,"-ffunction-sections" -- Separate ELF section for each function
-           ,"-fdata-sections" -- Separate ELF section for each variable
-           ,"-g" -- Generate debug info
-           ,"-gnat2022" , "-gnatws" );
+       for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
 
    package Binder is

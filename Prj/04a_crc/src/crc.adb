@@ -4,6 +4,7 @@ with Ada.Strings.Fixed ; use Ada.Strings.Fixed ;
 
 with GNAT.Source_Info ; use GNAT.Source_Info ;
 
+-- codemd: begin segment=toolkitwith caption="Application usage of the library"
 with hex ;
 with toolkit.led ;
 pragma Elaborate( toolkit.led ) ;
@@ -14,7 +15,7 @@ pragma Elaborate( toolkit.services ) ;
 with toolkit.rtclsi ;
 with toolkit.logs ;
 with toolkit.crc ;
-
+--codemd: end
 
 procedure Crc is
    myname : toolkit.logs.Source_Name_Type := "......" ;
@@ -29,23 +30,24 @@ procedure Crc is
 begin
    toolkit.rtclsi.Set_Date (Year => 26, Month => 03, Day => 27 , Weekday => 5 ) ;
    toolkit.rtclsi.Set_Time (Hour => 17, Minute => 50 , Second => 0) ;
-   --toolkit.logs.Put_Line(  toolkit.rtclsi.Get_Date & " " & toolkit.rtclsi.Get_Time );
+
    Ada.Strings.Fixed.Move (Source => GNAT.Source_Info.Enclosing_Entity 
                           , Target => myname
                           , drop => Ada.Strings.Right 
                           , pad => '.' ) ;
+   -- codemd: begin segment=toolkituse caption="Leveraging the toolkit"
    loop
-
       while wordend < test'Last and test(wordend) /= ' ' loop
          wordend := wordend + 1 ;
       end loop ;
       crc_value := toolkit.crc.Calculate( test(wordbegin)'Address , wordend - wordbegin ) ;
       if wordend = test'Last then
-         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend) & " is: " & hex.Image(crc_value)
-                                     , source => myname ) ; 
+         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend) &
+                                       " is: " & hex.Image(crc_value)
+                                       , source => myname ) ; 
       else
-         --toolkit.logs.Put_Line( test(wordbegin .. wordend - 1) & " is: " & hex.Image(crc_value) );
-         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend - 1) & " is: " & hex.Image(crc_value)
+         toolkit.logs.logger.Put_Line( test(wordbegin .. wordend - 1) & 
+                                       " is: " & hex.Image(crc_value)
                                      , source => myname ) ; 
       end if ;
 
@@ -61,4 +63,5 @@ begin
       wordend := wordbegin ;
       delay 2.0 ;      
    end loop ;
+   -- codemd: end
 end Crc;
