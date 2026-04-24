@@ -5,6 +5,7 @@ pragma Elaborate(toolkit.led.health) ;
 with stm32.board ; use stm32.board ;
 with stm32.gpio ; use stm32.gpio ;
 
+-- codemd: begin segment=extbtn caption="External button application"
 procedure Button_ext is
 begin
    stm32.gpio.Clear( stm32.board.Red_LED ) ;
@@ -18,3 +19,5 @@ begin
       delay 0.1 ;
    end loop ;
 end Button_ext;
+-- codemd: end
+
