@@ -1,6 +1,6 @@
 ```
 File : logger.gpr
 
-0007 |    for Target use "arm-eabi" ;
-0008 |    for Runtime ("Ada") use "embedded-stm32f4" ;
+0008 |    for Target use "arm-eabi" ;
+0009 |    for Runtime ("Ada") use "embedded-stm32f4" ;
 ```

@@ -1,4 +1,9 @@
 # Logging time
+```
+This chapter is based on the projectlet 03_logger
+```
+
+## Goals of the project
 
 As the design of an embedded application evolves and we begin to tackle diagnostic needs with tools such as a cli as the first step. The next most critical need is annunciating states and measurements. Proper diagnostics will need a timestamp, events and data in a predictable order from any of the applications implemented in the system. Enumerating the requirements then:
 
