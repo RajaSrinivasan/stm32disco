@@ -3,18 +3,30 @@ import os
 from argparse import ArgumentParser
 
 parser = ArgumentParser()
-parser.add_argument("-d", "--documentation",
-                    action="store_true", dest="builddoc", default=False,
-                    help="generate doc with codemd")
-args = parser.parse_args()
+parser.add_argument("-c", "--clean",
+                    action="store_true", dest="clean" , default=False,
+                    help="perform alr clean")
+parser.add_argument("-n", "--no-build",
+                    action="store_true", dest="nobuild" , default=False,
+                    help="perform alr build")
+parser.add_argument("-s", "--setup",
+                    action="store_true", dest="setup" , default=False,
+                    help="perform project setup.")
 
+args = parser.parse_args()
+ 
 def build_project(project_dir):
     print("Building " , project_dir)
     os.chdir(project_dir)
-    if args.builddoc == True:
-        os.system( "codemd -Ddoc src/*")
-    else:
+    if args.clean == True:
+        os.system("alr clean")
+    if args.setup == True:
+        os.system("mkdir .codemd")
+    if args.nobuild == False:
         os.system("alr build")
+    else:
+        print("Not building")
+
     os.chdir("..")
 
     

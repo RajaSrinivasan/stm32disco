@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Morse code using an LED"}
-
 File : morsecode.adb
 
 0143 |    procedure Generate (C : Character; led : in out STM32.Board.User_LED)

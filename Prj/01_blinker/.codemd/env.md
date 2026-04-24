@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Basic environment"}
-
 File : blinker.adb
 
 0002 | --   The packages referenced here are part of the Ada Driver Library. 

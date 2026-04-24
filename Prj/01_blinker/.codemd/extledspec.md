@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="External LED specification"}
-
 File : status.ads
 
 0006 | package status is

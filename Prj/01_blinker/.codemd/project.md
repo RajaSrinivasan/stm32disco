@@ -1,5 +1,4 @@
-```{.ada .bg-beige #lst-patterns lst-cap="Project File for Blinker applications"}
-
+```
 File : blinker.gpr
 
 0002 | with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";

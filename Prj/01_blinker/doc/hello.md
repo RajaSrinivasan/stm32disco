@@ -1,6 +1,20 @@
 # Hello World - Blinker
 
-The equivalent of the well known "Hello World" program in the embedded world is the "blinker" - essentially a demonstration of how to manipulate the GPIO pins - specifically to blink an LED. Leaving the hardware details aside, the software simply needs to set the output of the GPIO pin to High and Low to turn the LED on and off. Blinking then is achieved by adding a delay between the High and Low states.
+```
+This chapter is based on the projectlet:
+
+- 01_button
+
+```
+
+## Projectlet Goals
+
+- Setup the development environment targeting the chosen hardware namely the STM32F4 Discovery board. The ultimate resource for this is of course the **AdaCore** documentation and we will not address these here. For convenience there are **Docker** containers that are available from a companion repository [devops](https://www.gitlab.com/RajaSrinivasan/devops.git) which has been used extensively in developing this book. The appendix provides an overview of the approach.
+- Experiment with the basic toolset for building, flashing the application and testing.
+
+## Applications
+
+The equivalent of the well known "Hello World" program in the embedded world is the "blinker" - essentially a demonstration of how to interact with the **GPIO pins** - specifically to blink an LED. Leaving the hardware details aside, the software simply needs to set the output of the GPIO pin to High and Low to turn the LED on and off. Blinking then is achieved by adding a delay between the High and Low states.
 
 In this project, we apply the Ada Driver Library [adl](https://github.com/AdaCore/Ada_Drivers_Library/blob/master/README.md) to this problem. The library itself supports many microcontroller families and boards, and we focus in this project on the **STM32F4 Discovery** board. The git repository is setup as a submodule of this [repository](https://gitlab.com/ada23/embedded/stm32f4disco/projects.git) for easy access.
 
@@ -57,7 +71,7 @@ In real life examples, particularly when there is a lack of convenient output, t
 
 ## Project Setup
 
-Standard environment created by **alire** is modified a little for this project. The pattern is used in all the projects in this group.
+Standard environment created by **alire** is modified a little for this project. The pattern is used in the initial set of projects in this group till a more flexible approach is evolved.
 
 {{< include ../.codemd/project.md >}}
 

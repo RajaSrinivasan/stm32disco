@@ -1,5 +1,4 @@
 ```{.ada .bg-beige #lst-patterns lst-cap="Primary function loop"}
-
 File : blinker.adb
 
 0018 |    STM32.Board.Initialize_LEDs;                    -- Onboard LEDs are initialized.
