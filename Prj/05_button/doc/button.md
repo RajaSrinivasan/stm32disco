@@ -1,7 +1,7 @@
 # Pushbutton
 
 ```
-This chapter is based on the projects:
+This chapter is based on the projectlet:
 
 - 05_button
 
