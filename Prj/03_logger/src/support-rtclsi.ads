@@ -3,7 +3,8 @@ package support.rtclsi is
    pragma Elaborate_Body(support.rtclsi) ;
 
    -- codemd: begin segment=rtcintf caption="Interface to the RTC calendar and clock"
-   type day_name is (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday );
+   type day_name is (Monday, Tuesday, Wednesday, Thursday, Friday, 
+                     Saturday, Sunday );
    pragma Ordered( day_name );
 
    procedure Set_Date (Year, Month, Day, Weekday : UInt8) ;

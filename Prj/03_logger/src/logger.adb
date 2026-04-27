@@ -17,7 +17,8 @@ procedure Logger is
 begin
 
    -- codemd: begin segment=rtcinit caption="Simple calendar using onboard RTC"
-   support.rtclsi.Set_Date (Year => 26, Month => 03, Day => 19, Weekday => 3) ;
+   support.rtclsi.Set_Date (Year => 26, Month => 03, Day => 19, 
+                            Weekday => 3) ;
    support.rtclsi.Set_Time (Hour => 10, Minute => 50 , Second => 0) ;
    -- codemd: end
 
@@ -31,7 +32,8 @@ begin
    
    -- codemd: begin segment=loggingmain caption="Simple and boring logging"
    loop
-      support.logs.Put_Line( "Current time is: " & support.rtclsi.Get_Time ) ;
+      support.logs.Put_Line( "Current time is: " & 
+                             support.rtclsi.Get_Time ) ;
       delay 2.0 ;
    end loop ;
    -- codemd: end

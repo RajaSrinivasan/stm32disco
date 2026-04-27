@@ -67,7 +67,8 @@ package Serial_IO.Nonblocking is
       Msg  : not null access Message)
    with
       Post => Msg.Length <= Msg.Physical_Size and
-              (if Msg.Length > 0 then Msg.Content_At (Msg.Length) /= Msg.Terminator);
+              (if Msg.Length > 0 then 
+                  Msg.Content_At (Msg.Length) /= Msg.Terminator);
    --  Start receiving Msg.all content, ending when the specified
    --  Msg.Terminator character is received or the physical capacity
    --  of Msg.all is reached. The terminator character is not stored.

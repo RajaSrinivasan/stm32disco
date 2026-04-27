@@ -66,7 +66,8 @@ package body Serial_IO.Nonblocking is
          --  if Word_Lenth = 9 then
          --    -- handle the extra byte required for the 9th bit
          --  else  -- 8 data bits so no extra byte involved
-         Device.Transmit (Character'Pos (Outgoing_Msg.Content_At (Next_Out)));
+         Device.Transmit(Character'Pos
+                              (Outgoing_Msg.Content_At(Next_Out)));
          Next_Out := Next_Out + 1;
          --  end if;
          if Next_Out > Outgoing_Msg.Length then
