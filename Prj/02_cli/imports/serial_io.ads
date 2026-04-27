@@ -45,7 +45,9 @@ package Serial_IO is
    end record;
 
    -- Configuration for the Serial port
-   -- Typical - 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control
+   -- Typical:
+   --   115200 baud, 8 data bits,  1 stop bit, no parity
+   --   no flow control
     procedure Configure
      (Device    : access USART;
       Baud_Rate : Baud_Rates;

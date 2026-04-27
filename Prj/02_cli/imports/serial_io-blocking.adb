@@ -34,7 +34,8 @@ with HAL;
 package body Serial_IO.Blocking is
 
    -- codemd: begin segment=xmitrecv caption="Low level transmit and receive operations"
-   procedure Send (This : in out Serial_Port;  Msg : not null access Message) is
+   procedure Send (This : in out Serial_Port;  
+                   Msg : not null access Message) is
    begin
       for Next in 1 .. Msg.Length loop
          Await_Send_Ready (This.Device);
@@ -43,7 +44,8 @@ package body Serial_IO.Blocking is
       end loop;
    end Send;
 
-   procedure Receive (This : in out Serial_Port;  Msg : not null access Message) is
+   procedure Receive (This : in out Serial_Port;  
+                      Msg : not null access Message) is
       Received_Char : Character;
       Raw           : HAL.UInt9;
    begin
