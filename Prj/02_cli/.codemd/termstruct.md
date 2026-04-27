@@ -9,13 +9,15 @@ File : serial_io.ads
 0045 |    end record;
 0046 | 
 0047 |    -- Configuration for the Serial port
-0048 |    -- Typical - 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control
-0049 |     procedure Configure
-0050 |      (Device    : access USART;
-0051 |       Baud_Rate : Baud_Rates;
-0052 |       Parity    : Parities     := No_Parity;
-0053 |       Data_Bits : Word_Lengths := Word_Length_8;
-0054 |       End_Bits  : Stop_Bits    := Stopbits_1;
-0055 |       Control   : Flow_Control := No_Flow_Control);  
-0056 | 
+0048 |    -- Typical:
+0049 |    --   115200 baud, 8 data bits,  1 stop bit, no parity
+0050 |    --   no flow control
+0051 |     procedure Configure
+0052 |      (Device    : access USART;
+0053 |       Baud_Rate : Baud_Rates;
+0054 |       Parity    : Parities     := No_Parity;
+0055 |       Data_Bits : Word_Lengths := Word_Length_8;
+0056 |       End_Bits  : Stop_Bits    := Stopbits_1;
+0057 |       Control   : Flow_Control := No_Flow_Control);  
+0058 | 
 ```

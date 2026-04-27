@@ -8,7 +8,10 @@ File : toolkit-logs.adb
 0105 |    begin
 0106 |       loop  
 0107 |          Logger.Get( msg , ml , src);
-0108 |          Put_Line( rtclsi.Get_Time & " " & Image(ml) & " [" & src & "] : " & msg.Content );
-0109 |       end loop ;
-0110 |    end Service_Type;
+0108 |          Put_Line( rtclsi.Get_Time & " " 
+0109 |                  & Image(ml) 
+0110 |                  & " [" & src & "] : " 
+0111 |                  & msg.Content );
+0112 |       end loop ;
+0113 |    end Service_Type;
 ```

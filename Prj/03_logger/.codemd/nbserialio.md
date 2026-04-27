@@ -21,8 +21,9 @@ File : serial_io-nonblocking.ads
 0067 |       Msg  : not null access Message)
 0068 |    with
 0069 |       Post => Msg.Length <= Msg.Physical_Size and
-0070 |               (if Msg.Length > 0 then Msg.Content_At (Msg.Length) /= Msg.Terminator);
-0071 |    --  Start receiving Msg.all content, ending when the specified
-0072 |    --  Msg.Terminator character is received or the physical capacity
-0073 |    --  of Msg.all is reached. The terminator character is not stored.
+0070 |               (if Msg.Length > 0 then 
+0071 |                   Msg.Content_At (Msg.Length) /= Msg.Terminator);
+0072 |    --  Start receiving Msg.all content, ending when the specified
+0073 |    --  Msg.Terminator character is received or the physical capacity
+0074 |    --  of Msg.all is reached. The terminator character is not stored.
 ```

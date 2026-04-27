@@ -5,6 +5,9 @@ File : support-crc.ads
 0009 |    function Calculate ( Data : in Block_32 ) return Unsigned_32 ;
 0010 |    function Calculate ( Data : in Block_16 ) return Unsigned_32 ;
 0011 |    function Calculate ( Data : in Block_8 ) return Unsigned_32 ;
-0012 |    function Calculate ( Data : in System.Storage_Elements.Storage_Array ) return Unsigned_32 ;
-0013 |    function Calculate ( DataPtr : System.Address ; Length : System.Storage_Elements.Storage_Offset ) return Unsigned_32 ;
+0012 |    function Calculate ( Data : in System.Storage_Elements.Storage_Array )
+0013 |                       return Unsigned_32 ;
+0014 |    function Calculate ( DataPtr : System.Address ; 
+0015 |                         Length : System.Storage_Elements.Storage_Offset )
+0016 |                       return Unsigned_32 ;
 ```
