@@ -148,8 +148,9 @@ package body Morsecode is
    begin
       for a in code'Range loop
          case code (a) is
-         -- Each symbol dot and dash are distinguished by the duration when an LED is set
-         -- and after each symbol is a delay when the LED is cleared.
+         -- Each symbol dot and dash are distinguished by the duration 
+         --  when an LED is set and after each symbol is a delay 
+         --  when the LED is cleared.
             when Dot =>
                Set (led) ;
                delay Span (Dot);
@@ -164,8 +165,8 @@ package body Morsecode is
                null;
          end case;
       end loop;
-      -- Once all the symbols of a letter are generated, there is an inter letter gap 
-      -- before the next letter is generated.
+      -- Once all the symbols of a letter are generated, 
+      --  there is an inter letter gap before the next letter is generated.
       delay Span (gap);
    end Generate;
 -- codemd: end

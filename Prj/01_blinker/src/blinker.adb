@@ -1,7 +1,8 @@
 -- codemd: begin segment=env caption="Basic environment"
 --   The packages referenced here are part of the Ada Driver Library. 
 --   Only the STM32 relevant packages will be pulled in by the build system 
---   though the library itself is quite large and supports quite a few microcontroller families. 
+--   though the library itself is quite large and 
+--   supports quite a few microcontroller families. 
 with STM32.Board;  
 with STM32.GPIO; 
 with STM32.Device;
@@ -18,8 +19,8 @@ begin
    STM32.Board.Initialize_LEDs;                    -- Onboard LEDs are initialized.
    stm32.board.All_LEDs_Off;                  
    loop
-      -- Toogle the state of one LED and after a delay, toggle it again and then
-      -- onto the next LED.
+      -- Toogle the state of one LED and after a delay, toggle it again 
+      --  and then onto the next LED.
       stm32.gpio.Toggle (stm32.Board.Green_LED);
       delay 0.5;
       stm32.gpio.Toggle (stm32.Board.Green_LED);
