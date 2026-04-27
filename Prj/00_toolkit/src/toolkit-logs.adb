@@ -105,7 +105,10 @@ package body toolkit.logs is
    begin
       loop  
          Logger.Get( msg , ml , src);
-         Put_Line( rtclsi.Get_Time & " " & Image(ml) & " [" & src & "] : " & msg.Content );
+         Put_Line( rtclsi.Get_Time & " " 
+                 & Image(ml) 
+                 & " [" & src & "] : " 
+                 & msg.Content );
       end loop ;
    end Service_Type;
    --codemd: end

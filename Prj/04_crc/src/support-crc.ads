@@ -9,8 +9,11 @@ package support.crc is
    function Calculate ( Data : in Block_32 ) return Unsigned_32 ;
    function Calculate ( Data : in Block_16 ) return Unsigned_32 ;
    function Calculate ( Data : in Block_8 ) return Unsigned_32 ;
-   function Calculate ( Data : in System.Storage_Elements.Storage_Array ) return Unsigned_32 ;
-   function Calculate ( DataPtr : System.Address ; Length : System.Storage_Elements.Storage_Offset ) return Unsigned_32 ;
+   function Calculate ( Data : in System.Storage_Elements.Storage_Array )
+                      return Unsigned_32 ;
+   function Calculate ( DataPtr : System.Address ; 
+                        Length : System.Storage_Elements.Storage_Offset )
+                      return Unsigned_32 ;
    -- codemd: end
 
 end support.crc ;

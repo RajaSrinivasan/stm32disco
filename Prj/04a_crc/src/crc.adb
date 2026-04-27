@@ -40,7 +40,8 @@ begin
       while wordend < test'Last and test(wordend) /= ' ' loop
          wordend := wordend + 1 ;
       end loop ;
-      crc_value := toolkit.crc.Calculate( test(wordbegin)'Address , wordend - wordbegin ) ;
+      crc_value := toolkit.crc.Calculate( test(wordbegin)'Address 
+                                        , wordend - wordbegin ) ;
       if wordend = test'Last then
          toolkit.logs.logger.Put_Line( test(wordbegin .. wordend) &
                                        " is: " & hex.Image(crc_value)
@@ -52,8 +53,10 @@ begin
       end if ;
 
       if wordend >= test'Last then
-         crc_value := toolkit.crc.Calculate( test(test'First)'Address , test'Length ) ;
-         toolkit.logs.logger.Put_Line ( "CRC(" & test & ") is: " & hex.Image(crc_value) 
+         crc_value := toolkit.crc.Calculate( test(test'First)'Address 
+                                           , test'Length ) ;
+         toolkit.logs.logger.Put_Line ( "CRC(" & test & ") is: " 
+                                         & hex.Image(crc_value) 
                                       , level => toolkit.logs.WARNING 
                                       , source => myname ) ; 
          wordbegin := test'First ;

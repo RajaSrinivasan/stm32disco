@@ -63,7 +63,9 @@ package body Support.CRC is
    end Calculate ;   
 
    -- codemd: begin segment=blockcrc caption="CRC calculation of an arbitrary length memory block"
-   function Calculate ( DataPtr : System.Address ; Length : System.Storage_Elements.Storage_Offset ) return Unsigned_32 is
+   function Calculate ( DataPtr : System.Address ; 
+                        Length : System.Storage_Elements.Storage_Offset ) 
+                        return Unsigned_32 is
       use System.Storage_Elements ;
       Data : Storage_Array (1..Length) ;
       for Data'Address use DataPtr ;
@@ -85,7 +87,9 @@ package body Support.CRC is
       if longwords * 4 < Data'Length then
          for i in  longwords*4 + 1 .. Data'Last loop
             if Shift_Count > 0 then
-               lastword := Shift_Left( Unsigned_32(Data(i)) , Shift_Count ) + lastword ;
+               lastword := Shift_Left( Unsigned_32(Data(i)) , 
+                                       Shift_Count ) 
+                                       + lastword ;
             else
                lastword := Unsigned_32(Data(i)) ;
             end if ;
