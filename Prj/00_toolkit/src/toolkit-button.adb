@@ -1,7 +1,8 @@
 package body toolkit.button is   
 
    -- codemd: begin segment=btnconn caption="Connect and initialize external pushbutton"
-   procedure Connect_Ext_Button (point : GPIO_Point := Ext_Button_Point ) is
+   procedure Connect_Ext_Button (point : GPIO_Point 
+                                       := Ext_Button_Point ) is
    begin
       Enable_Clock (point);
       Configure_IO (point, (Mode_In, Resistors => Pull_Up));
