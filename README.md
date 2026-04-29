@@ -11,5 +11,5 @@
 | 03_logger | Text Log output | USART_2 , AF_USART2_7
 | | | TX = PA2 |
 | | (input not consumed) | RX = PA3 |
-| 04_crc | Crc computation | CRC_Periph |
+| 04_crc, 04a_crc | Crc computation | CRC_Periph |
 | 05_button | External push button | PD0 |
