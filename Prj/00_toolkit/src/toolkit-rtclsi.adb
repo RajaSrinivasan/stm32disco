@@ -74,6 +74,9 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
       -- Step 13: Re-enable write protection
       RTC_Periph.WPR.KEY := 16#FF#;
       
+      Set_Date (Year => 26, Month => 05, Day => 01 , Weekday => Day_Name'Pos(Friday) ) ;
+      Set_Time (Hour => 00 , Minute => 00 , Second => 00 ) ;
+
    end Initialize ;
 
    procedure Set_Time (Hour, Minute, Second : UInt8) is
@@ -196,6 +199,7 @@ function BCD_To_Binary (Value : UInt8) return UInt8 is
    end Get_Time;
 
   procedure Get_Date (Year, Month, Day, Weekday : out UInt8) is
+      Time_Reg : constant TR_Register := RTC_Periph.TR;
       Date_Reg : constant DR_Register := RTC_Periph.DR;
       Month_Tens : UInt8;
    begin

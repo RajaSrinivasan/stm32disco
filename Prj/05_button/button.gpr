@@ -1,5 +1,6 @@
 --with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";
 with "../00_toolkit/toolkit.gpr";
+with "../common.gpr" ;
 with "config/button_config.gpr";
 
 project Button is
@@ -14,7 +15,7 @@ project Button is
    for Main use ("button.adb","button_ext.adb");
 
    package Compiler is
-      for Default_Switches ("Ada") use Button_Config.Ada_Compiler_Switches;
+      for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
 
    package Binder is

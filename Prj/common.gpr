@@ -1,11 +1,15 @@
 abstract project common is
    -- This file is used to share common project settings across all the individual projects. 
 
+   Target := "arm-eabi" ;
+   Runtime := "embedded-stm32f4" ;
+
    Compiler_Switches :=      
             ("-Og" -- Optimize for debug
            ,"-ffunction-sections" -- Separate ELF section for each function
            ,"-fdata-sections" -- Separate ELF section for each variable
            ,"-g" -- Generate debug info
            ,"-gnat2022" , "-gnatws" );
+
            
 end common;

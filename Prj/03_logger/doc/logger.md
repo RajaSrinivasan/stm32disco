@@ -1,6 +1,8 @@
 # Logging time
+
 ```
-This chapter is based on the projectlet 03_logger
+This chapter is based on the projectlet 
+03_logger
 ```
 
 ## Goals of the project
