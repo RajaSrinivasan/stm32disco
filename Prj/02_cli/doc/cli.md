@@ -76,3 +76,17 @@ Since the communication is designed to be **Simplex** the state of the periphera
 The state of the peripheral **USART** is utilized in achieving transmission and reception of data:
 
 {{< include ../.codemd/xmitrecv.md >}}
+
+## Development Insights
+
+Using a ***blocking*** discipline for serial communications implies that at any instant, the app is:
+
+- waiting for transmission of the prompt to complete
+- waiting for the reception of the user input to complete
+- executing the command
+
+Thus the LEDs are not able to <u>blink</u> independently. LEDs can be toggled as part of the command execution.
+
+Real applications will have to look at ***non blocking*** approaches to enable parallel operations.
+
+In this projectlet the random number generator onboard has been utilized for <u>illustrative purposes</u>. The performance of this should be evaluated for suitability in any application.
