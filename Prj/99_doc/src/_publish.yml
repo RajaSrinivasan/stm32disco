@@ -1,0 +1,4 @@
+- source: project
+  quarto-pub:
+    - id: b90aa1f3-3ed4-4119-8c9f-0592a06c1cbd
+      url: https://rsrinivasan.quarto.pub/ada-embedded

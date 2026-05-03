@@ -1,0 +1,44 @@
+project:
+  type: book
+  output-dir: public
+
+
+book:
+  title: "Ada Embedded"
+  subtitle: "STM32F4 Discovery Kit edition"
+  date: today
+  description: "Projectlets for Ada Embedded Systems with examples targeting the STM32F4 Discovery board"
+  author: 
+    - name: "Raja Srinivasan"
+      email: "rsrinivasan@alumni.iitm.ac.in"
+  chapters:
+    - index.qmd
+    - hello.qmd
+    - cli.qmd   
+    - logger.qmd
+    - crc.qmd
+    - liborg.qmd
+    - button.qmd
+  appendices:
+    - appendix-a.qmd
+
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/embedded.scss]
+      dark: [darkly, theme/embedded-dark.scss]
+    code-copy: true
+    code-overflow: wrap
+    code-line-numbers: false
+
+  pdf:
+    pdf-engine: xelatex
+    include-in-header: listings.tex
+
+execute:
+  echo: false
+  warning: false
+
+crossref:
+  lst-title: "Listing"

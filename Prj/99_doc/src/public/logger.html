@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Projectlets for Ada Embedded Systems with examples targeting the STM32F4 Discovery board">
+
+<title>4&nbsp; Logging time – Ada Embedded</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./crc.html" rel="next">
+<link href="./cli.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1e1a7fa39d3d1ac382b544523d346b86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-f9ab6064b074f31dc45485ed02120720.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1e1a7fa39d3d1ac382b544523d346b86.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f5bb7158ff92cc1cc364018afe497f22.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8028a266d8236b17235c399d0779ad22.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-f5bb7158ff92cc1cc364018afe497f22.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./logger.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Logging time</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Ada Embedded</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Motivation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hello.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Hello World - Blinker</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cli.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Terminal - command language interface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./logger.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Logging time</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./crc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data Integrity</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./liborg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Library Organization</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./button.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pushbutton</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appendix-a.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Development Environment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#goals-of-the-project" id="toc-goals-of-the-project" class="nav-link active" data-scroll-target="#goals-of-the-project"><span class="header-section-number">4.1</span> Goals of the project</a></li>
+  <li><a href="#real-time-clock" id="toc-real-time-clock" class="nav-link" data-scroll-target="#real-time-clock"><span class="header-section-number">4.2</span> Real time Clock</a>
+  <ul class="collapse">
+  <li><a href="#initialization" id="toc-initialization" class="nav-link" data-scroll-target="#initialization"><span class="header-section-number">4.2.1</span> Initialization</a></li>
+  <li><a href="#adjustment-of-the-clock" id="toc-adjustment-of-the-clock" class="nav-link" data-scroll-target="#adjustment-of-the-clock"><span class="header-section-number">4.2.2</span> Adjustment of the clock</a></li>
+  <li><a href="#consuming-the-clock" id="toc-consuming-the-clock" class="nav-link" data-scroll-target="#consuming-the-clock"><span class="header-section-number">4.2.3</span> Consuming the clock</a></li>
+  </ul></li>
+  <li><a href="#annunciation-with-the-led" id="toc-annunciation-with-the-led" class="nav-link" data-scroll-target="#annunciation-with-the-led"><span class="header-section-number">4.3</span> Annunciation with the LED</a></li>
+  <li><a href="#logs-transmission" id="toc-logs-transmission" class="nav-link" data-scroll-target="#logs-transmission"><span class="header-section-number">4.4</span> Logs transmission</a>
+  <ul class="collapse">
+  <li><a href="#non-blocking-io-with-serial-ports" id="toc-non-blocking-io-with-serial-ports" class="nav-link" data-scroll-target="#non-blocking-io-with-serial-ports"><span class="header-section-number">4.4.1</span> Non-blocking IO with Serial Ports</a></li>
+  <li><a href="#orchestration-of-io-with-interrupts" id="toc-orchestration-of-io-with-interrupts" class="nav-link" data-scroll-target="#orchestration-of-io-with-interrupts"><span class="header-section-number">4.4.2</span> Orchestration of IO with interrupts</a></li>
+  </ul></li>
+  <li><a href="#command-language-interface" id="toc-command-language-interface" class="nav-link" data-scroll-target="#command-language-interface"><span class="header-section-number">4.5</span> Command Language Interface</a>
+  <ul class="collapse">
+  <li><a href="#design-constraints" id="toc-design-constraints" class="nav-link" data-scroll-target="#design-constraints"><span class="header-section-number">4.5.1</span> Design constraints</a></li>
+  </ul></li>
+  <li><a href="#support-library" id="toc-support-library" class="nav-link" data-scroll-target="#support-library"><span class="header-section-number">4.6</span> Support library</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Logging time</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<pre><code>This chapter is based on the projectlet 03_logger</code></pre>
+<section id="goals-of-the-project" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="goals-of-the-project"><span class="header-section-number">4.1</span> Goals of the project</h2>
+<p>As the design of an embedded application evolves and we begin to tackle diagnostic needs with tools such as a cli as the first step. The next most critical need is annunciating states and measurements. Proper diagnostics will need a timestamp, events and data in a predictable order from any of the applications implemented in the system. Enumerating the requirements then:</p>
+<ul>
+<li><p>A clock function is needed that maintains a <strong>real time</strong> clock ie matching the external clock time. The controllers provide <strong>tick</strong>s which is an indication of the progression but is of questionable value in system diagnostics.</p></li>
+<li><p>A logging channel that is used by the application. Different functions within the application may be operating independently eg as threads (<strong>task</strong>s in <strong>Ada</strong> terminology). Thus the logging facility must be inherently <strong><em>thread safe</em></strong>.</p></li>
+<li><p>The functions implemented in earlier projects - the blinker and the cli were not <strong>multithreaded</strong> and thus only those functions could operate at any time. The terminal (in the cli project) has to wait for user input but cannot hold up a motor control thread (<strong>task</strong>) for instance. Similarly blinking an LED should not hold up other application functions.</p></li>
+</ul>
+<p>In this project, some of the above requirements are addressed - on an experimental basis while the main logging function itself does not benefit from the parallelizing effort. The logging function is simplistic in this project - just logging the clock periodically in its main thread/task.</p>
+</section>
+<section id="real-time-clock" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="real-time-clock"><span class="header-section-number">4.2</span> Real time Clock</h2>
+<p>The STM32F4 discovery board incorporates an <strong>RTC</strong> (real time clock) that maintains a <strong>calendar</strong>. This is not extremely accurate and most real applications will probably utilizing a higher accuracy chip and connect an accurate high frequency clock signal in order to maintain the clock. However the onboard RTC (using LSI clocking) will be sufficient for experimentation.</p>
+<section id="initialization" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="initialization"><span class="header-section-number">4.2.1</span> Initialization</h3>
+<p>In embedded applications that rely on a clock, it is essential to design in a nonvolatile storage of the clock ie across a power cycle, the clock shall be maintained instead of having to be reinitialized. However in the STM32F4 discovery board, the clock needs initialization with a date, time and day of the week. Once initialized the clock is maintained and can be queried as needed.</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.1: Interface to the RTC calendar and clock
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> support<span class="op">-</span>rtclsi<span class="op">.</span>ads</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0006</span> <span class="op">|</span>    <span class="kw">type</span> day_name <span class="kw">is</span> <span class="op">(</span>Monday<span class="op">,</span> Tuesday<span class="op">,</span> Wednesday<span class="op">,</span> Thursday<span class="op">,</span> Friday<span class="op">,</span> Saturday<span class="op">,</span> Sunday <span class="op">)</span>;</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0007</span> <span class="op">|</span>    <span class="kw">pragma</span> Ordered<span class="op">(</span> day_name <span class="op">)</span>;</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0008</span> <span class="op">|</span> </span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0009</span> <span class="op">|</span>    <span class="kw">procedure</span> Set_Date <span class="op">(</span>Year<span class="op">,</span> Month<span class="op">,</span> Day<span class="op">,</span> Weekday <span class="op">:</span> UInt8<span class="op">)</span> ;</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0010</span> <span class="op">|</span>    <span class="kw">procedure</span> Set_Time <span class="op">(</span>Hour<span class="op">,</span> Minute<span class="op">,</span> Second <span class="op">:</span> UInt8<span class="op">)</span> ;</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0011</span> <span class="op">|</span>    <span class="kw">procedure</span> Get_Time <span class="op">(</span>Hour<span class="op">,</span> Minute<span class="op">,</span> Second <span class="op">:</span> <span class="kw">out</span> UInt8<span class="op">)</span> ;</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0012</span> <span class="op">|</span>    <span class="kw">procedure</span> Get_Date <span class="op">(</span>Year<span class="op">,</span> Month<span class="op">,</span> Day<span class="op">,</span> Weekday <span class="op">:</span> <span class="kw">out</span> UInt8<span class="op">)</span>;</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0013</span> <span class="op">|</span>    <span class="kw">function</span> Get_Day<span class="op">(</span> weekday <span class="op">:</span> UInt8 <span class="op">)</span> <span class="kw">return</span> <span class="dt">String</span> ;</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0014</span> <span class="op">|</span>    <span class="kw">function</span> Get_Date <span class="kw">return</span> <span class="dt">String</span> ;</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0015</span> <span class="op">|</span>    <span class="kw">function</span> Get_Time <span class="kw">return</span> <span class="dt">String</span> ;</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dv">0016</span> <span class="op">|</span>    <span class="kw">function</span> TodayName <span class="kw">return</span> <span class="dt">String</span> ;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>with that the clock is initialized:</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.2: Simple calendar using onboard RTC
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> logger<span class="op">.</span>adb</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0020</span> <span class="op">|</span>    support<span class="op">.</span>rtclsi<span class="op">.</span>Set_Date <span class="op">(</span>Year <span class="op">=&gt;</span> <span class="dv">26</span><span class="op">,</span> Month <span class="op">=&gt;</span> <span class="dv">03</span><span class="op">,</span> Day <span class="op">=&gt;</span> <span class="dv">19</span><span class="op">,</span> Weekday <span class="op">=&gt;</span> <span class="dv">3</span><span class="op">)</span> ;</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0021</span> <span class="op">|</span>    support<span class="op">.</span>rtclsi<span class="op">.</span>Set_Time <span class="op">(</span>Hour <span class="op">=&gt;</span> <span class="dv">10</span><span class="op">,</span> Minute <span class="op">=&gt;</span> <span class="dv">50</span> <span class="op">,</span> Second <span class="op">=&gt;</span> <span class="dv">0</span><span class="op">)</span> ;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+</section>
+<section id="adjustment-of-the-clock" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="adjustment-of-the-clock"><span class="header-section-number">4.2.2</span> Adjustment of the clock</h3>
+<p>It is to be noted that the rtc’s accuracy spec will lead to a <strong>drift</strong> in the clock over a period of time. If a <strong>system</strong> has multiple clocks, each drifting at a different rate then a system mechanism will have to be implemented to ensure period synchronization. In this project we provide a cli command to set the date and time which will suffice for experimentation.</p>
+<p>By necessity, the initialization above uses a hardcoded date and time and in experimentation, one of the first user actions will be to use the cli to set the clock.</p>
+</section>
+<section id="consuming-the-clock" class="level3" data-number="4.2.3">
+<h3 data-number="4.2.3" class="anchored" data-anchor-id="consuming-the-clock"><span class="header-section-number">4.2.3</span> Consuming the clock</h3>
+<p>With the above initializations, the clock can be polled periodically and <strong>logged</strong>.</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.3: Simple and boring logging
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> logger<span class="op">.</span>adb</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0033</span> <span class="op">|</span>    <span class="kw">loop</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0034</span> <span class="op">|</span>       support<span class="op">.</span>logs<span class="op">.</span>Put_Line<span class="op">(</span> <span class="st">"Current time is: "</span> <span class="op">&amp;</span> support<span class="op">.</span>rtclsi<span class="op">.</span>Get_Time <span class="op">)</span> ;</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0035</span> <span class="op">|</span>       <span class="kw">delay</span> <span class="fl">2.0</span> ;</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0036</span> <span class="op">|</span>    <span class="kw">end loop</span> ;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="annunciation-with-the-led" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="annunciation-with-the-led"><span class="header-section-number">4.3</span> Annunciation with the LED</h2>
+<p>In the previous projects, the LED blinking would end up blocking the entire controller. In this project, each LED is operated by an independent <strong>task</strong> with its own parameters. In a simplistic implementation, only the period of <strong>On</strong> and <strong>Off</strong> are used for illustration. The key learning point of this exercise is to make the operation independent - a <strong>task</strong> and provide a mechanism - messaging - to communicate with the task.</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.4: Independent parallel operation of the LEDs
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> logger<span class="op">.</span>adb</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0025</span> <span class="op">|</span>    support<span class="op">.</span>led<span class="op">.</span>LED_Parameters<span class="op">.</span>Set_Pattern<span class="op">(</span> green_led_id <span class="op">,</span> <span class="ch">'G'</span> <span class="op">,</span>  <span class="fl">0.5</span> <span class="op">)</span> ; </span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0026</span> <span class="op">|</span>    support<span class="op">.</span>led<span class="op">.</span>LED_Parameters<span class="op">.</span>Set_Pattern<span class="op">(</span> red_led_id <span class="op">,</span> <span class="ch">'R'</span> <span class="op">,</span>  <span class="fl">1.5</span> <span class="op">)</span> ; </span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0027</span> <span class="op">|</span>    support<span class="op">.</span>led<span class="op">.</span>LED_Parameters<span class="op">.</span>Set_Pattern<span class="op">(</span> blue_led_id <span class="op">,</span> <span class="ch">'B'</span> <span class="op">,</span>  <span class="fl">2.5</span> <span class="op">)</span> ; </span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0028</span> <span class="op">|</span>    support<span class="op">.</span>led<span class="op">.</span>LED_Parameters<span class="op">.</span>Set_Pattern<span class="op">(</span> orange_led_id <span class="op">,</span> <span class="ch">'O'</span> <span class="op">,</span>  <span class="fl">3.5</span> <span class="op">)</span> ; </span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0029</span> <span class="op">|</span>    support<span class="op">.</span>led<span class="op">.</span>LED_Parameters<span class="op">.</span>Set_Pattern<span class="op">(</span> status_led_id <span class="op">,</span> <span class="ch">'S'</span> <span class="op">,</span>  <span class="fl">4.5</span> <span class="op">)</span> ; </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>The above segment parameterizes the led tasks referred to by their <strong>id</strong>s. Each line targets a specific LED and the appropriate task can retrieve the appropriate parameter in its operation.</p>
+<p>In conventional platforms, the above <strong>message</strong>ing will be achieved by a combination of <strong>entry</strong>, <strong>accept</strong> and other such features. In the <strong>runtime</strong> that is used in these projects namely <strong>embedded-stm32f4</strong>, they are not supported and an alternative is needed. We use a <strong>protected</strong> intermediary object for this purpose.</p>
+<p>The project file provides the following specifications :</p>
+<pre><code>File : logger.gpr
+
+0008 |    for Target use "arm-eabi" ;
+0009 |    for Runtime ("Ada") use "embedded-stm32f4" ;</code></pre>
+</section>
+<section id="logs-transmission" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="logs-transmission"><span class="header-section-number">4.4</span> Logs transmission</h2>
+<p>For transmission of the logs, we can utilize one of the <strong>USART</strong> or <strong>UART</strong> peripherals with the <strong>GPIO</strong> pins. Beyond the low level interface, the synchronous discipline adopted for the earlier project <strong>cli</strong> is no longer suitable. The need is to be non blocking so multiple operations can be in progress simultariously. At this level, the logging operation and cli operation are independent consumers of the USART/UART peripherals.</p>
+<p>Agail the adl provides examples of such non blocking serial io operations which is replicated in this project, affording us the option to adopt as necessary.</p>
+<section id="non-blocking-io-with-serial-ports" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="non-blocking-io-with-serial-ports"><span class="header-section-number">4.4.1</span> Non-blocking IO with Serial Ports</h3>
+<p>From a user’s perspective, a channel is defined as a combination of USART and the pins for TX and RX operation. The alternative to polling for operation completion is to connect to an appropriate interrupt - thus enabling other operatings to continue. The specifications for such an interface are:</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.5: Non-Blocking Serial I/O interface
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> serial_io<span class="op">-</span>nonblocking<span class="op">.</span>ads</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0050</span> <span class="op">|</span> <span class="kw">package</span> Serial_IO<span class="op">.</span>Nonblocking <span class="kw">is</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0051</span> <span class="op">|</span>    <span class="kw">pragma</span> <span class="ex">Elaborate_Body</span>;</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0052</span> <span class="op">|</span> </span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0053</span> <span class="op">|</span>    <span class="kw">type</span> Serial_Port</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0054</span> <span class="op">|</span>      <span class="op">(</span>Device       <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> USART;</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0055</span> <span class="op">|</span>       IRQ          <span class="op">:</span> Interrupt_ID;</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0056</span> <span class="op">|</span>       IRQ_Priority <span class="op">:</span> <span class="ex">Interrupt_Priority</span><span class="op">)</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0057</span> <span class="op">|</span>    <span class="kw">is</span> <span class="kw">limited</span> <span class="kw">private</span>;</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0058</span> <span class="op">|</span> </span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0059</span> <span class="op">|</span>    <span class="kw">procedure</span> Send</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="dv">0060</span> <span class="op">|</span>      <span class="op">(</span>This <span class="op">:</span> <span class="kw">in</span> <span class="kw">out</span> Serial_Port;</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="dv">0061</span> <span class="op">|</span>       Msg  <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> Message<span class="op">)</span>;</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="dv">0062</span> <span class="op">|</span>    <span class="co">--  Start sending the content of Msg.all, returning potentially</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="dv">0063</span> <span class="op">|</span>    <span class="co">--  prior to the completion of the message transmission</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="dv">0064</span> <span class="op">|</span> </span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="dv">0065</span> <span class="op">|</span>    <span class="kw">procedure</span> Receive</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="dv">0066</span> <span class="op">|</span>      <span class="op">(</span>This <span class="op">:</span> <span class="kw">in</span> <span class="kw">out</span> Serial_Port;</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="dv">0067</span> <span class="op">|</span>       Msg  <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> Message<span class="op">)</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="dv">0068</span> <span class="op">|</span>    <span class="kw">with</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="dv">0069</span> <span class="op">|</span>       Post <span class="op">=&gt;</span> Msg<span class="op">.</span>Length <span class="op">&lt;=</span> Msg<span class="op">.</span>Physical_Size <span class="kw">and</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="dv">0070</span> <span class="op">|</span>               <span class="op">(</span><span class="kw">if</span> Msg<span class="op">.</span>Length <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">then</span> Msg<span class="op">.</span>Content_At <span class="op">(</span>Msg<span class="op">.</span>Length<span class="op">)</span> <span class="op">/=</span> Msg<span class="op">.</span>Terminator<span class="op">)</span>;</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="dv">0071</span> <span class="op">|</span>    <span class="co">--  Start receiving Msg.all content, ending when the specified</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="dv">0072</span> <span class="op">|</span>    <span class="co">--  Msg.Terminator character is received or the physical capacity</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="dv">0073</span> <span class="op">|</span>    <span class="co">--  of Msg.all is reached. The terminator character is not stored.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>Though the specificiation details above are public, behind the scenes, the access to the port has to be exclusive implemented using the <strong>protected</strong> construct:</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.6: Exclusive access to each serial port
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> serial_io<span class="op">-</span>nonblocking<span class="op">.</span>ads</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0078</span> <span class="op">|</span>    <span class="kw">protected</span> <span class="kw">type</span> Serial_Port</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0079</span> <span class="op">|</span>      <span class="op">(</span>Device       <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> USART;</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0080</span> <span class="op">|</span>       IRQ          <span class="op">:</span> Interrupt_ID;</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0081</span> <span class="op">|</span>       IRQ_Priority <span class="op">:</span> <span class="ex">Interrupt_Priority</span><span class="op">)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0082</span> <span class="op">|</span>    <span class="kw">with</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0083</span> <span class="op">|</span>       <span class="ex">Interrupt_Priority</span> <span class="op">=&gt;</span> IRQ_Priority</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0084</span> <span class="op">|</span>    <span class="kw">is</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0085</span> <span class="op">|</span> </span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0086</span> <span class="op">|</span>       <span class="kw">procedure</span> Start_Sending <span class="op">(</span>Msg <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> Message<span class="op">)</span>;</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0087</span> <span class="op">|</span> </span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="dv">0088</span> <span class="op">|</span>       <span class="kw">procedure</span> Start_Receiving <span class="op">(</span>Msg <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> Message<span class="op">)</span>;</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="dv">0089</span> <span class="op">|</span> </span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="dv">0090</span> <span class="op">|</span>    <span class="kw">private</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="dv">0091</span> <span class="op">|</span> </span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="dv">0092</span> <span class="op">|</span>       Next_Out     <span class="op">:</span> Positive;</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="dv">0093</span> <span class="op">|</span>       Outgoing_Msg <span class="op">:</span> <span class="kw">access</span> Message;</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="dv">0094</span> <span class="op">|</span>       Incoming_Msg <span class="op">:</span> <span class="kw">access</span> Message;</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="dv">0095</span> <span class="op">|</span> </span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="dv">0096</span> <span class="op">|</span>       <span class="kw">procedure</span> Handle_Transmission <span class="kw">with</span> <span class="ex">Inline</span>;</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="dv">0097</span> <span class="op">|</span>       <span class="kw">procedure</span> Handle_Reception    <span class="kw">with</span> <span class="ex">Inline</span>;</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="dv">0098</span> <span class="op">|</span>       <span class="kw">procedure</span> Detect_Errors <span class="op">(</span>Is_Xmit_IRQ <span class="op">:</span> <span class="dt">Boolean</span><span class="op">)</span> <span class="kw">with</span> <span class="ex">Inline</span>;</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="dv">0099</span> <span class="op">|</span> </span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="dv">0100</span> <span class="op">|</span>       <span class="kw">procedure</span> ISR <span class="kw">with</span> <span class="ex">Attach_Handler</span> <span class="op">=&gt;</span> IRQ;</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="dv">0101</span> <span class="op">|</span> </span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="dv">0102</span> <span class="op">|</span>    <span class="kw">end</span> Serial_Port;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+</section>
+<section id="orchestration-of-io-with-interrupts" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="orchestration-of-io-with-interrupts"><span class="header-section-number">4.4.2</span> Orchestration of IO with interrupts</h3>
+<p>Since blocking on the IO operations is not desired, <strong>interrupt</strong>s are leveraged to achieve a non blocking transmission. The application connects to the appropriate Interrupt and the processor delivers the interrupt to the specified <strong>interrupt service routine</strong> (ISR).</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.7: Non Blocking Interrupt Handling
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> serial_io<span class="op">-</span>nonblocking<span class="op">.</span>adb</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0109</span> <span class="op">|</span>       <span class="kw">procedure</span> ISR <span class="kw">is</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0110</span> <span class="op">|</span>       <span class="kw">begin</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0111</span> <span class="op">|</span>          <span class="co">--  check for data arrival</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0112</span> <span class="op">|</span>          <span class="kw">if</span> Device<span class="op">.</span>Status <span class="op">(</span>Read_Data_Register_Not_Empty<span class="op">)</span> <span class="kw">and</span> <span class="kw">then</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0113</span> <span class="op">|</span>            Device<span class="op">.</span>Interrupt_Enabled <span class="op">(</span>Received_Data_Not_Empty<span class="op">)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0114</span> <span class="op">|</span>          <span class="kw">then</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0115</span> <span class="op">|</span>             Detect_Errors <span class="op">(</span>Is_Xmit_IRQ <span class="op">=&gt;</span> False<span class="op">)</span>;</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0116</span> <span class="op">|</span>             Handle_Reception;</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0117</span> <span class="op">|</span>             Device<span class="op">.</span>Clear_Status <span class="op">(</span>Read_Data_Register_Not_Empty<span class="op">)</span>;</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0118</span> <span class="op">|</span>          <span class="kw">end if</span>;</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="dv">0119</span> <span class="op">|</span> </span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="dv">0120</span> <span class="op">|</span>          <span class="co">--  check for transmission ready</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="dv">0121</span> <span class="op">|</span>          <span class="kw">if</span> Device<span class="op">.</span>Status <span class="op">(</span>Transmission_Complete_Indicated<span class="op">)</span> <span class="kw">and</span> <span class="kw">then</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="dv">0122</span> <span class="op">|</span>            Device<span class="op">.</span>Interrupt_Enabled <span class="op">(</span>Transmission_Complete<span class="op">)</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="dv">0123</span> <span class="op">|</span>          <span class="kw">then</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="dv">0124</span> <span class="op">|</span>             Detect_Errors <span class="op">(</span>Is_Xmit_IRQ <span class="op">=&gt;</span> True<span class="op">)</span>;</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="dv">0125</span> <span class="op">|</span>             Handle_Transmission;</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="dv">0126</span> <span class="op">|</span>             Device<span class="op">.</span>Clear_Status <span class="op">(</span>Transmission_Complete_Indicated<span class="op">)</span>;</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="dv">0127</span> <span class="op">|</span>          <span class="kw">end if</span>;</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="dv">0128</span> <span class="op">|</span>       <span class="kw">end</span> ISR;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>Once setup transmission of a message proceeds:</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.8: Non blocking transmission
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> serial_io<span class="op">-</span>nonblocking<span class="op">.</span>adb</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0135</span> <span class="op">|</span>       <span class="kw">procedure</span> Start_Sending <span class="op">(</span>Msg <span class="op">:</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">access</span> Message<span class="op">)</span> <span class="kw">is</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0136</span> <span class="op">|</span>       <span class="kw">begin</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0137</span> <span class="op">|</span>          Outgoing_Msg <span class="op">:=</span> Msg;</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0138</span> <span class="op">|</span>          Next_Out <span class="op">:=</span> <span class="dv">1</span>;</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0139</span> <span class="op">|</span> </span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0140</span> <span class="op">|</span>          Device<span class="op">.</span>Enable_Interrupts <span class="op">(</span>Parity_Error<span class="op">)</span>;</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0141</span> <span class="op">|</span>          Device<span class="op">.</span>Enable_Interrupts <span class="op">(</span>Error<span class="op">)</span>;</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0142</span> <span class="op">|</span>          Device<span class="op">.</span>Enable_Interrupts <span class="op">(</span>Transmission_Complete<span class="op">)</span>;</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0143</span> <span class="op">|</span>       <span class="kw">end</span> Start_Sending;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>In the above, setting up <strong><em>Next_Out</em></strong> initiates the transmissions - one character at a time starting with the first. Every <strong><em>Transmission_Complete</em></strong> interrupt should initiate the transmission of the next character and so on:</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.9: Non Blocking - transmission
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> serial_io<span class="op">-</span>nonblocking<span class="op">.</span>adb</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0064</span> <span class="op">|</span>       <span class="kw">procedure</span> Handle_Transmission <span class="kw">is</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0065</span> <span class="op">|</span>       <span class="kw">begin</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0066</span> <span class="op">|</span>          <span class="co">--  if Word_Lenth = 9 then</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0067</span> <span class="op">|</span>          <span class="co">--    -- handle the extra byte required for the 9th bit</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0068</span> <span class="op">|</span>          <span class="co">--  else  -- 8 data bits so no extra byte involved</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0069</span> <span class="op">|</span>          Device<span class="op">.</span>Transmit <span class="op">(</span>Character'Pos <span class="op">(</span>Outgoing_Msg<span class="op">.</span>Content_At <span class="op">(</span>Next_Out<span class="op">)))</span>;</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0070</span> <span class="op">|</span>          Next_Out <span class="op">:=</span> Next_Out <span class="op">+</span> <span class="dv">1</span>;</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0071</span> <span class="op">|</span>          <span class="co">--  end if;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0072</span> <span class="op">|</span>          <span class="kw">if</span> Next_Out <span class="op">&gt;</span> Outgoing_Msg<span class="op">.</span>Length <span class="kw">then</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0073</span> <span class="op">|</span>             Device<span class="op">.</span>Disable_Interrupts <span class="op">(</span>Source <span class="op">=&gt;</span> Transmission_Complete<span class="op">)</span>;</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="dv">0074</span> <span class="op">|</span>             Outgoing_Msg<span class="op">.</span>Signal_Transmission_Complete;</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="dv">0075</span> <span class="op">|</span>             Outgoing_Msg <span class="op">:=</span> <span class="kw">null</span>;</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="dv">0076</span> <span class="op">|</span>          <span class="kw">end if</span>;</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="dv">0077</span> <span class="op">|</span>       <span class="kw">end</span> Handle_Transmission;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<p>The operations continue and when all the required octet’s are transmitted, the application is informed by means of the <strong><em>Message</em></strong> object.</p>
+<p>Message transmission proceeds in a similar fashion. In this application, a line terminator is designated and when the terminator is received, the message reception is considered complete. In this application, the logger channel does not handle inputs though an <strong>RX</strong> pin is designated. In the case of the <strong>cli</strong> which leverages the same features will utilize both - transmission and reception by means of the non blocking discipline.</p>
+<p>The pattern above is pretty common at the low level of most embedded applications.</p>
+</section>
+</section>
+<section id="command-language-interface" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="command-language-interface"><span class="header-section-number">4.5</span> Command Language Interface</h2>
+<p>With the non blocking serial IO capabilities implemented, the main loop of the <strong>cli</strong> project is easily converted into a <strong>task</strong> functioning in parallel with the application - which is simple logging in this application :</p>
+<div id="lst-patterns" class="ada bg-beige listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;4.10: Convert cli to a task
+</figcaption>
+<div aria-describedby="lst-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode ada bg-beige code-with-copy"><code class="sourceCode ada"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>File <span class="op">:</span> support<span class="op">-</span>services<span class="op">.</span>adb</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dv">0009</span> <span class="op">|</span>    <span class="kw">task</span> <span class="kw">body</span> cli_Service_Type <span class="kw">is</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="dv">0010</span> <span class="op">|</span>    <span class="kw">begin</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="dv">0011</span> <span class="op">|</span>       <span class="kw">loop</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="dv">0012</span> <span class="op">|</span>          <span class="kw">declare</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="dv">0013</span> <span class="op">|</span>             Req <span class="op">:</span> <span class="dt">String</span> <span class="op">:=</span> Receive;</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="dv">0014</span> <span class="op">|</span>          <span class="kw">begin</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="dv">0015</span> <span class="op">|</span>             cmd<span class="op">.</span>Execute<span class="op">(</span> Req <span class="op">)</span>;</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="dv">0016</span> <span class="op">|</span>          <span class="kw">end</span> ;</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0017</span> <span class="op">|</span>       <span class="kw">end loop</span> ;</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="dv">0018</span> <span class="op">|</span>    <span class="kw">end</span> cli_Service_Type;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+<section id="design-constraints" class="level3" data-number="4.5.1">
+<h3 data-number="4.5.1" class="anchored" data-anchor-id="design-constraints"><span class="header-section-number">4.5.1</span> Design constraints</h3>
+<p>The design implemented and outlined above has imposed certain constraints such as a line terminator for receptions and handling of overflow conditions when the line terminator is not received. Later projects will illustrate how to handle arbitrary length messages with no line terminator designated.</p>
+<p>Integrity requirements may also lead to adding a <strong>CRC</strong> based error checking to account for the inevitable glitches.</p>
+</section>
+</section>
+<section id="support-library" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="support-library"><span class="header-section-number">4.6</span> Support library</h2>
+<p>As we are expanding the footprint of the applications, we can see a library evolving. A family of packages under the moniker <strong>support</strong> is part of this project:</p>
+<pre><code>support.ads
+support-cli.ads
+support-led.ads
+support-logs.ads
+support-rng.ads
+support-rtclsi.ads
+support-services.ads</code></pre>
+<p>A later project will utilize these directly - illustrating a technique for reuse.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./cli.html" class="pagination-link" aria-label="Terminal - command language interface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Terminal - command language interface</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./crc.html" class="pagination-link" aria-label="Data Integrity">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data Integrity</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
