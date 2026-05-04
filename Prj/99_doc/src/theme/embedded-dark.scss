@@ -1,0 +1,56 @@
+/*-- scss:defaults --*/
+
+$body-bg: #ffffff;
+$body-color: #1a1a1a;
+$link-color: #005f87;
+
+$font-family-sans-serif: "Inter", "Segoe UI", sans-serif;
+$font-family-monospace: "JetBrains Mono", "Fira Code", monospace;
+
+$code-bg: #f7f5ef;
+$code-color: #003b4f;
+
+
+/*-- scss:rules --*/
+
+/* Headings */
+h1, h2, h3 {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Code blocks */
+pre {
+  border-left: 4px solid #007acc;
+  padding: 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+/* Inline code */
+code {
+  background-color: #f0efe9;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+/* Line numbers */
+pre.numberSource code > span > a:first-child::before {
+  color: #888;
+}
+
+/* Captions */
+.quarto-figure-caption {
+  font-size: 0.9em;
+  color: #555;
+}
+
+/* Tables */
+table {
+  font-size: 0.95em;
+}
+
+/* Callouts */
+.callout {
+  border-left: 4px solid #007acc;
+}

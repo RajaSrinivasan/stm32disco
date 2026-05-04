@@ -121,3 +121,17 @@ support-services.ads
 ```
 
 A later project will utilize these directly - illustrating a technique for reuse.
+
+## Development Insights
+
+Software development for microcontrollers at the low level is all about interfacing with memory mapped features through interface registers. In most environments, a **Hardware Abstraction Layer** protects engineers from having to dig down too deep into the complications of register manipulation. Thus far the previous projectlets we were shielded by the ADL.
+
+In this projectlet, we utilize the **realtime clock** and build our own HAL. In this effort, the necessary definitions such as register components, bit fields, addresses etc are provided by the ADL in the form of the [SVD](https://open-cmsis-pack.github.io/svd-spec/latest/index.html) translations. Most ARM Cortex architecture microcontrollers provide a complete description in this form.
+
+```
+STM32_SVD.RCC
+STM32_SVD.PWR
+STM32_SVD.RTC
+```
+
+The above packages enable the proper initialization and setting the date and time and retrieving them from the registers.
