@@ -1,3 +1,4 @@
+
 with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Interfaces ; use Interfaces ;
 with GNAT.Source_Info ; use GNAT.Source_Info;
@@ -18,7 +19,7 @@ with toolkit.ADC ;
 procedure sensorsob is
    myname : toolkit.logs.Source_Name_Type := "......" ;
    VBat, Temp : Unsigned_16 ;
-   
+
    VBatF : toolkit.adc.Voltage_Type ;
    -- Result: around 4.57V
    -- On the STM32F4 Discovery, VBat is connected to the 5V USB rail via a diode 
@@ -30,6 +31,7 @@ procedure sensorsob is
    --  — ambient might be 25°C but the die runs hotter, 
    --  especially near voltage regulators on the Discovery board.
 
+
 begin
 
    Move (Source => Enclosing_Entity 
@@ -37,7 +39,9 @@ begin
          , drop => Ada.Strings.Right 
          , pad => ' ' ) ;
    toolkit.adc.Initialize_Onboard_Channels ;
+
    loop
+
       toolkit.adc.Read( VBat, Temp );
       VBatf := toolkit.adc.Raw_To_Volts( VBat );
       TempF := toolkit.adc.Raw_To_Celsius( Temp );
@@ -46,7 +50,8 @@ begin
                                   & " VBatF= " & VBatF'Image
                                   & " Temp= " & Temp'Image 
                                   & " TempF= " & TempF'Image 
-                                    , source => myname ) ; 
+                                  , source => myname ) ; 
+
       delay 10.0 ;
    end loop ;
 end sensorsob ;
