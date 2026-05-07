@@ -43,7 +43,7 @@ begin
    loop
 
       toolkit.adc.Read( VBat, Temp );
-      VBatf := toolkit.adc.Raw_To_Volts( VBat );
+      VBatf := toolkit.adc.Raw_To_Volts_Vbat( VBat );
       TempF := toolkit.adc.Raw_To_Celsius( Temp );
 
       toolkit.logs.logger.Put_Line( " VBat= " & VBat'Image 

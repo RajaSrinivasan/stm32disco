@@ -37,7 +37,7 @@ package body Serial_IO.Nonblocking is
    -- Send --
    ----------
 
-   procedure Send (This : in out Serial_Port;  Msg : not null access Message) is
+   procedure Send (This : in out Serial_Port; Msg : not null access Message) is
    begin
       This.Start_Sending (Msg);
    end Send;
@@ -46,7 +46,8 @@ package body Serial_IO.Nonblocking is
    -- Receive --
    -------------
 
-   procedure Receive (This : in out Serial_Port;  Msg : not null access Message) is
+   procedure Receive (This : in out Serial_Port; Msg : not null access Message)
+   is
    begin
       This.Start_Receiving (Msg);
    end Receive;
@@ -81,16 +82,18 @@ package body Serial_IO.Nonblocking is
       ----------------------
 
       procedure Handle_Reception is
-         Received_Char : constant Character := Character'Val (Device.Current_Input);
+         Received_Char : constant Character :=
+           Character'Val (Device.Current_Input);
       begin
          Device.Transmit (Device.Current_Input);
          if Received_Char /= Incoming_Msg.Terminator then
             Incoming_Msg.Append (Received_Char);
          end if;
 
-         if Received_Char = Incoming_Msg.Terminator or else
-            Incoming_Msg.Length = Incoming_Msg.Physical_Size
-         then -- reception complete
+         if Received_Char = Incoming_Msg.Terminator
+           or else Incoming_Msg.Length = Incoming_Msg.Physical_Size
+         then
+            -- reception complete
             loop
                --  wait for device to clear the status
                exit when not Device.Status (Read_Data_Register_Not_Empty);
@@ -108,8 +111,8 @@ package body Serial_IO.Nonblocking is
       procedure ISR is
       begin
          --  check for data arrival
-         if Device.Status (Read_Data_Register_Not_Empty) and then
-           Device.Interrupt_Enabled (Received_Data_Not_Empty)
+         if Device.Status (Read_Data_Register_Not_Empty)
+           and then Device.Interrupt_Enabled (Received_Data_Not_Empty)
          then
             Detect_Errors (Is_Xmit_IRQ => False);
             Handle_Reception;
@@ -117,8 +120,8 @@ package body Serial_IO.Nonblocking is
          end if;
 
          --  check for transmission ready
-         if Device.Status (Transmission_Complete_Indicated) and then
-           Device.Interrupt_Enabled (Transmission_Complete)
+         if Device.Status (Transmission_Complete_Indicated)
+           and then Device.Interrupt_Enabled (Transmission_Complete)
          then
             Detect_Errors (Is_Xmit_IRQ => True);
             Handle_Transmission;
@@ -160,8 +163,8 @@ package body Serial_IO.Nonblocking is
 
       procedure Detect_Errors (Is_Xmit_IRQ : Boolean) is
       begin
-         if Device.Status (Parity_Error_Indicated) and then
-            Device.Interrupt_Enabled (Parity_Error)
+         if Device.Status (Parity_Error_Indicated)
+           and then Device.Interrupt_Enabled (Parity_Error)
          then
             Device.Clear_Status (Parity_Error_Indicated);
             if Is_Xmit_IRQ then
@@ -171,8 +174,8 @@ package body Serial_IO.Nonblocking is
             end if;
          end if;
 
-         if Device.Status (Framing_Error_Indicated) and then
-            Device.Interrupt_Enabled (Error)
+         if Device.Status (Framing_Error_Indicated)
+           and then Device.Interrupt_Enabled (Error)
          then
             Device.Clear_Status (Framing_Error_Indicated);
             if Is_Xmit_IRQ then
@@ -182,8 +185,8 @@ package body Serial_IO.Nonblocking is
             end if;
          end if;
 
-         if Device.Status (USART_Noise_Error_Indicated) and then
-            Device.Interrupt_Enabled (Error)
+         if Device.Status (USART_Noise_Error_Indicated)
+           and then Device.Interrupt_Enabled (Error)
          then
             Device.Clear_Status (USART_Noise_Error_Indicated);
             if Is_Xmit_IRQ then
@@ -193,8 +196,8 @@ package body Serial_IO.Nonblocking is
             end if;
          end if;
 
-         if Device.Status (Overrun_Error_Indicated) and then
-            Device.Interrupt_Enabled (Error)
+         if Device.Status (Overrun_Error_Indicated)
+           and then Device.Interrupt_Enabled (Error)
          then
             Device.Clear_Status (Overrun_Error_Indicated);
             if Is_Xmit_IRQ then

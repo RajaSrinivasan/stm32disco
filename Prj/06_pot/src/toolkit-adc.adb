@@ -10,13 +10,7 @@ package body toolkit.adc is
                      , ( stm32.Device.Temperature_Channel , stm32.ADC.Sample_480_Cycles ) ) ;
 
    begin      
-      STM32.Device.Enable_Clock (stm32.Device.ADC_1) ;
-      STM32.ADC.Enable( stm32.Device.ADC_1 );
-      STM32.ADC.Configure_Unit( STM32.Device.ADC_1 ,
-                            stm32.ADC.ADC_Resolution_12_Bits ,
-                            stm32.ADC.Right_Aligned );
-      --  stm32_svd.adc.C_ADC_Periph.CCR.VBATE := True ;
-      --  stm32_svd.adc.C_ADC_Periph.CCR.TSVREFE := True ;
+
       STM32.ADC.Configure_Regular_Conversions( STM32.Device.ADC_1 
                                          , False
                                          , STM32.ADC.Software_Triggered
@@ -91,11 +85,17 @@ package body toolkit.adc is
 
    function Raw_To_Volts (Raw : Unsigned_16) return Voltage_Type is
       V_Ref        : constant Float := 3.3;
+   begin
+       return Voltage_Type((Float (Raw) / 4095.0) * V_Ref ) ;
+   end Raw_To_Volts;
+
+   function Raw_To_Volts_Vbat (Raw : Unsigned_16) return Voltage_Type is
+      V_Ref        : constant Float := 3.3;
       VBat_Divisor : constant Float := 4.0;  -- internal ÷4 divider
    begin
        return Voltage_Type((Float (Raw) / 4095.0) * V_Ref * VBat_Divisor) ;
-   end Raw_To_Volts;
-   
+   end Raw_To_Volts_VBat ;
+
    function Raw_To_Celsius_Calibrated (Raw : Unsigned_16) return Float is
       TS_CAL1 : Unsigned_16
          with Import, Address => System'To_Address (16#1FFF7A2C#);
@@ -119,6 +119,59 @@ package body toolkit.adc is
       return Temperature_Type(((V_Sense - V_25) / Avg_Slope) + 25.0);
    end Raw_To_Celsius;
 
+   function Connect( adc : access stm32.ADC.Analog_To_Digital_Converter ;
+                     channel : stm32.ADC.Analog_Input_Channel ;
+                     pin : STM32.GPIO.GPIO_Point ) 
+                     return stm32.ADC.ADC_Point is
+      result : stm32.ADC.ADC_Point ;
+      Config : STM32.GPIO.GPIO_Port_Configuration ;
+      conversions : stm32.ADC.Regular_Channel_Conversions 
+                  := ( 1 => ( channel , stm32.ADC.Sample_480_Cycles ) ) ;
+
+   begin
+
+      STM32.Device.Enable_Clock (pin);
+      Config := (Mode => STM32.GPIO.Mode_Analog,
+                 Resistors   => STM32.GPIO.Floating,
+                 others      => <>);
+      STM32.GPIO.Configure_IO (Pin, Config);
+      STM32.ADC.Configure_Regular_Conversions
+         (adc.all ,
+          Continuous  => False,
+          Trigger     => STM32.ADC.Software_Triggered,
+          Enable_EOC  => True,
+          Conversions => conversions ) ;
+
+      result.adc := adc ;
+      result.Channel := channel ;
+
+      return result ;
+   end Connect ;
+
+   function Read( adc : access stm32.ADC.Analog_To_Digital_Converter ) 
+            return Unsigned_16 is
+   begin
+      STM32.ADC.Clear_Status
+         (adc.all ,
+          STM32.ADC.Regular_Channel_Conversion_Complete);
+
+      --  Trigger conversion
+      STM32.ADC.Start_Conversion (adc.all);
+
+      --  Wait for completion
+      while not STM32.ADC.Status(adc.all ,
+                                 STM32.ADC.Regular_Channel_Conversion_Complete)
+      loop
+         null;
+      end loop;
+      return Unsigned_16 (STM32.ADC.Conversion_Value (adc.all));
+   end Read ;
+
 begin
    STM32.Device.Reset_All_ADC_Units ;
+   STM32.Device.Enable_Clock (stm32.Device.ADC_1) ;
+   STM32.ADC.Enable( stm32.Device.ADC_1 );
+   STM32.ADC.Configure_Unit( STM32.Device.ADC_1 ,
+                            stm32.ADC.ADC_Resolution_12_Bits ,
+                            stm32.ADC.Right_Aligned );
 end toolkit.adc ;

@@ -53,20 +53,19 @@ package Serial_IO.Nonblocking is
      (Device       : not null access USART;
       IRQ          : Interrupt_ID;
       IRQ_Priority : Interrupt_Priority)
-   is limited private;
+   is
+     limited private;
 
-   procedure Send
-     (This : in out Serial_Port;
-      Msg  : not null access Message);
+   procedure Send (This : in out Serial_Port; Msg : not null access Message);
    --  Start sending the content of Msg.all, returning potentially
    --  prior to the completion of the message transmission
 
-   procedure Receive
-     (This : in out Serial_Port;
-      Msg  : not null access Message)
+   procedure Receive (This : in out Serial_Port; Msg : not null access Message)
    with
-      Post => Msg.Length <= Msg.Physical_Size and
-              (if Msg.Length > 0 then Msg.Content_At (Msg.Length) /= Msg.Terminator);
+     Post =>
+       Msg.Length <= Msg.Physical_Size
+       and (if Msg.Length > 0
+            then Msg.Content_At (Msg.Length) /= Msg.Terminator);
    --  Start receiving Msg.all content, ending when the specified
    --  Msg.Terminator character is received or the physical capacity
    --  of Msg.all is reached. The terminator character is not stored.
@@ -77,8 +76,7 @@ private
      (Device       : not null access USART;
       IRQ          : Interrupt_ID;
       IRQ_Priority : Interrupt_Priority)
-   with
-      Interrupt_Priority => IRQ_Priority
+     with Interrupt_Priority => IRQ_Priority
    is
 
       procedure Start_Sending (Msg : not null access Message);
@@ -87,15 +85,19 @@ private
 
    private
 
-      Next_Out     : Positive;
+      Next_Out : Positive;
       Outgoing_Msg : access Message;
       Incoming_Msg : access Message;
 
-      procedure Handle_Transmission with Inline;
-      procedure Handle_Reception    with Inline;
-      procedure Detect_Errors (Is_Xmit_IRQ : Boolean) with Inline;
+      procedure Handle_Transmission
+      with Inline;
+      procedure Handle_Reception
+      with Inline;
+      procedure Detect_Errors (Is_Xmit_IRQ : Boolean)
+      with Inline;
 
-      procedure ISR with Attach_Handler => IRQ;
+      procedure ISR
+      with Attach_Handler => IRQ;
 
    end Serial_Port;
 

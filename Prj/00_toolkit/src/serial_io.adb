@@ -44,11 +44,12 @@ package body Serial_IO is
       Enable_Clock (Device_Pins);
       Enable_Clock (Device.Transceiver.all);
 
-      Configuration := (Mode           => Mode_AF,
-                        AF             => Device.Transceiver_AF,
-                        AF_Speed       => Speed_50MHz,
-                        AF_Output_Type => Push_Pull,
-                        Resistors      => Pull_Up);
+      Configuration :=
+        (Mode           => Mode_AF,
+         AF             => Device.Transceiver_AF,
+         AF_Speed       => Speed_50MHz,
+         AF_Output_Type => Push_Pull,
+         Resistors      => Pull_Up);
 
       Configure_IO (Device_Pins, Configuration);
    end Initialize_Hardware;
@@ -60,9 +61,9 @@ package body Serial_IO is
    procedure Configure
      (Device    : access USART;
       Baud_Rate : Baud_Rates;
-      Parity    : Parities     := No_Parity;
+      Parity    : Parities := No_Parity;
       Data_Bits : Word_Lengths := Word_Length_8;
-      End_Bits  : Stop_Bits    := Stopbits_1;
+      End_Bits  : Stop_Bits := Stopbits_1;
       Control   : Flow_Control := No_Flow_Control)
    is
       --  this is a convenience procedure, but the convenience includes
@@ -71,11 +72,11 @@ package body Serial_IO is
    begin
       Device.Disable;
 
-      Device.Set_Baud_Rate    (Baud_Rate);
-      Device.Set_Mode         (Tx_Rx_Mode);
-      Device.Set_Stop_Bits    (End_Bits);
-      Device.Set_Word_Length  (Data_Bits);
-      Device.Set_Parity       (Parity);
+      Device.Set_Baud_Rate (Baud_Rate);
+      Device.Set_Mode (Tx_Rx_Mode);
+      Device.Set_Stop_Bits (End_Bits);
+      Device.Set_Word_Length (Data_Bits);
+      Device.Set_Parity (Parity);
       Device.Set_Flow_Control (Control);
 
       Device.Enable;

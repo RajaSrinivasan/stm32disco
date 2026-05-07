@@ -29,9 +29,9 @@
 --                                                                          --
 ------------------------------------------------------------------------------
 
-with STM32;         use STM32;
-with STM32.GPIO;    use STM32.GPIO;
-with STM32.USARTs;  use STM32.USARTs;
+with STM32;        use STM32;
+with STM32.GPIO;   use STM32.GPIO;
+with STM32.USARTs; use STM32.USARTs;
 
 package Serial_IO is
 
@@ -48,9 +48,9 @@ package Serial_IO is
    procedure Configure
      (Device    : access USART;
       Baud_Rate : Baud_Rates;
-      Parity    : Parities     := No_Parity;
+      Parity    : Parities := No_Parity;
       Data_Bits : Word_Lengths := Word_Length_8;
-      End_Bits  : Stop_Bits    := Stopbits_1;
+      End_Bits  : Stop_Bits := Stopbits_1;
       Control   : Flow_Control := No_Flow_Control);
 
    type Error_Conditions is mod 256;

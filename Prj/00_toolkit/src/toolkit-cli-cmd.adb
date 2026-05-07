@@ -1,271 +1,302 @@
-
-with HAL; use HAL ;
-with System.Storage_Elements ;
-with hex ; use hex ;
-with toolkit.rng ;
-with toolkit.crc ;
-with toolkit.rtclsi ;
+with HAL; use HAL;
+with System.Storage_Elements;
+with hex; use hex;
+with toolkit.rng;
+with toolkit.crc;
+with toolkit.rtclsi;
 
 package body toolkit.cli.cmd is
-   
-  type SplitterType is
-   record
-      length : Integer := 0 ;
-      ptr    : Integer := 0 ;
-   end record ;
 
-   procedure Split( cmd : String ;
-                    work : in out SplitterType ;
-                    from, to : out Integer ) is
+   type SplitterType is record
+      length : Integer := 0;
+      ptr    : Integer := 0;
+   end record;
+
+   procedure Split
+     (cmd : String; work : in out SplitterType; from, to : out Integer) is
    begin
       if work.ptr > cmd'last then
-         from := cmd'last + 1 ; to := -1 ; 
-         return ;
-      end if ;
+         from := cmd'last + 1;
+         to := -1;
+         return;
+      end if;
 
-      while work.ptr <= cmd'last and then cmd(work.ptr) = ' ' loop
-         work.ptr := work.ptr + 1 ;
-      end loop ;
-   
+      while work.ptr <= cmd'last and then cmd (work.ptr) = ' ' loop
+         work.ptr := work.ptr + 1;
+      end loop;
+
       for c in work.ptr .. cmd'last loop
-         if cmd(c) = ' ' then
-            from := work.ptr ; to := c - 1 ;
-            work.ptr := c + 1 ;
-            return ;
+         if cmd (c) = ' ' then
+            from := work.ptr;
+            to := c - 1;
+            work.ptr := c + 1;
+            return;
          elsif c = cmd'last then
-            from := work.ptr ; to := c ;
-            work.ptr := c + 1 ;
-            return ;
-         end if ;
-      end loop ;
+            from := work.ptr;
+            to := c;
+            work.ptr := c + 1;
+            return;
+         end if;
+      end loop;
       -- Should never get here
-      from := cmd'last + 1 ;
-      to := 0 ;
-   end Split ;                 
+      from := cmd'last + 1;
+      to := 0;
+   end Split;
    -----------------------------------------
-      procedure Help( name : String ; full : String ) is
+   procedure Help (name : String; full : String) is
    begin
-      Put(name);
-      Put(tab);
-      Put_Line(full);
-   end Help ;
+      Put (name);
+      Put (tab);
+      Put_Line (full);
+   end Help;
 
    procedure Help is
    begin
-      Help("help" , "Display this help message" ) ;
-      Help("version" , "Display version information" ) ;
-      Help("random" , "Display a random number" ) ;
-      Help("date" , "Display the date or set it with args: yy mm dd dayname. use . to indicate same" ) ;
-      Help("time" , "Display the time or set it with args: hh mm ss. use . to indicate same" ) ;
-      Help("led" , "[blue|green|red|orange|ext] toggles the led" ) ;
-      Help("crc" , "hex string or quoted string to compute and display CRC") ;
-   end Help ;
+      Help ("help", "Display this help message");
+      Help ("version", "Display version information");
+      Help ("random", "Display a random number");
+      Help
+        ("date",
+         "Display the date or set it with args: yy mm dd dayname. use . to indicate same");
+      Help
+        ("time",
+         "Display the time or set it with args: hh mm ss. use . to indicate same");
+      Help ("led", "[blue|green|red|orange|ext] toggles the led");
+      Help ("crc", "hex string or quoted string to compute and display CRC");
+   end Help;
 
    procedure Version is
    begin
-      New_Line ;
-      Put("Version ");
-      Put( version_string );
-      Put( bd );
-      New_Line ;
-   end Version ;
+      New_Line;
+      Put ("Version ");
+      Put (version_string);
+      Put (bd);
+      New_Line;
+   end Version;
 
-   procedure Random is 
+   procedure Random is
    begin
-      New_Line ;
-      Put("Next : " ) ;
-      Put_Line( toolkit.rng.Random'Image ) ;   
-   end Random ;
+      New_Line;
+      Put ("Next : ");
+      Put_Line (toolkit.rng.Random'Image);
+   end Random;
 
-   procedure led( cmdline : String ; work : in out SplitterType) is
+   procedure led (cmdline : String; work : in out SplitterType) is
       strfrom, strto : Integer := cmdline'last + 1;
    begin
-      Split ( cmdline , work , strfrom , strto ) ;      
-      New_Line ;
-      Put_Line("Not implemented");
-      New_Line ;
-   end led ;
+      Split (cmdline, work, strfrom, strto);
+      New_Line;
+      Put_Line ("Not implemented");
+      New_Line;
+   end led;
 
-   procedure date( cmdline : String ; work : in out SplitterType) is
-      use HAL ;
+   procedure date (cmdline : String; work : in out SplitterType) is
+      use HAL;
       strfrom, strto : Integer := cmdline'last + 1;
-      yy, mm, dd, wd : hal.UInt8 ;
+      yy, mm, dd, wd : hal.UInt8;
    begin
-      Split ( cmdline , work , strfrom , strto ) ;      
+      Split (cmdline, work, strfrom, strto);
       if strfrom > cmdline'last then
-         New_Line ; 
-         Put( toolkit.rtclsi.Get_Date ); Put(" ");
-         Put( toolkit.rtclsi.Get_Time ); Put(" ");
-         Put_Line( toolkit.rtclsi.TodayName );
-         return ;
-      end if ;
-      New_Line ;
-      toolkit.rtclsi.Get_Date( yy, mm, dd, wd ) ;
-      if cmdline(strfrom .. strto) /= "." then
-         yy := UInt8'Value( cmdline(strfrom .. strto) ) ;
-      end if ;
-      Split ( cmdline , work , strfrom , strto ) ;      
+         New_Line;
+         Put (toolkit.rtclsi.Get_Date);
+         Put (" ");
+         Put (toolkit.rtclsi.Get_Time);
+         Put (" ");
+         Put_Line (toolkit.rtclsi.TodayName);
+         return;
+      end if;
+      New_Line;
+      toolkit.rtclsi.Get_Date (yy, mm, dd, wd);
+      if cmdline (strfrom .. strto) /= "." then
+         yy := UInt8'Value (cmdline (strfrom .. strto));
+      end if;
+      Split (cmdline, work, strfrom, strto);
       if strfrom <= cmdline'last then
-         if cmdline(strfrom .. strto) /= "." then
-            mm := UInt8'Value( cmdline(strfrom .. strto) ) ;
-         end if ;         
-         Split ( cmdline , work , strfrom , strto ) ;     
+         if cmdline (strfrom .. strto) /= "." then
+            mm := UInt8'Value (cmdline (strfrom .. strto));
+         end if;
+         Split (cmdline, work, strfrom, strto);
          if strfrom <= cmdline'last then
-            if cmdline(strfrom .. strto) /= "." then
-               dd := UInt8'Value( cmdline(strfrom .. strto) ) ;
-            end if ;
-            Split ( cmdline , work , strfrom , strto ) ;     
+            if cmdline (strfrom .. strto) /= "." then
+               dd := UInt8'Value (cmdline (strfrom .. strto));
+            end if;
+            Split (cmdline, work, strfrom, strto);
             if strfrom <= cmdline'last then
-               if cmdline(strfrom .. strto) /= "." then
-                  wd := UInt8'Value( cmdline(strfrom .. strto) ) ;
-               end if ;
-            end if ;
-         end if ;
-      end if ;
-      toolkit.rtclsi.Set_Date( Year => yy, Month => mm, Day => dd, Weekday => wd ) ;
-   end date ;
+               if cmdline (strfrom .. strto) /= "." then
+                  wd := UInt8'Value (cmdline (strfrom .. strto));
+               end if;
+            end if;
+         end if;
+      end if;
+      toolkit.rtclsi.Set_Date
+        (Year => yy, Month => mm, Day => dd, Weekday => wd);
+   end date;
 
-   procedure time( cmdline : String ; work : in out SplitterType) is
-      use HAL ;
+   procedure time (cmdline : String; work : in out SplitterType) is
+      use HAL;
       strfrom, strto : Integer := cmdline'last + 1;
-      hh, mm, ss : hal.UInt8 ;
+      hh, mm, ss     : hal.UInt8;
    begin
 
-      Split ( cmdline , work , strfrom , strto ) ;      
+      Split (cmdline, work, strfrom, strto);
       if strfrom > cmdline'last then
-         New_Line ;
-         Put( toolkit.rtclsi.Get_Time ); Put(" ");
-         Put_Line( toolkit.rtclsi.TodayName );
-         return ;
-      end if ;
-      New_Line ;
-      toolkit.rtclsi.Get_Time( hh, mm, ss ) ;
-      if cmdline(strfrom .. strto) /= "." then
-         hh := UInt8'Value( cmdline(strfrom .. strto) ) ;
-      end if ;
-      Split ( cmdline , work , strfrom , strto ) ;      
+         New_Line;
+         Put (toolkit.rtclsi.Get_Time);
+         Put (" ");
+         Put_Line (toolkit.rtclsi.TodayName);
+         return;
+      end if;
+      New_Line;
+      toolkit.rtclsi.Get_Time (hh, mm, ss);
+      if cmdline (strfrom .. strto) /= "." then
+         hh := UInt8'Value (cmdline (strfrom .. strto));
+      end if;
+      Split (cmdline, work, strfrom, strto);
       if strfrom <= cmdline'last then
-         if cmdline(strfrom .. strto) /= "." then
-            mm := UInt8'Value( cmdline(strfrom .. strto) ) ;
-         end if ;         
-         Split ( cmdline , work , strfrom , strto ) ;     
+         if cmdline (strfrom .. strto) /= "." then
+            mm := UInt8'Value (cmdline (strfrom .. strto));
+         end if;
+         Split (cmdline, work, strfrom, strto);
          if strfrom <= cmdline'last then
-            if cmdline(strfrom .. strto) /= "." then
-               ss := UInt8'Value( cmdline(strfrom .. strto) ) ;
-            end if ;
-         end if ;
-      end if ;
-      toolkit.rtclsi.Set_Time( Hour => hh, Minute => mm, Second => ss ) ;
-   end time ;
+            if cmdline (strfrom .. strto) /= "." then
+               ss := UInt8'Value (cmdline (strfrom .. strto));
+            end if;
+         end if;
+      end if;
+      toolkit.rtclsi.Set_Time (Hour => hh, Minute => mm, Second => ss);
+   end time;
 
-   procedure crc( cmdline : String ; work : in out SplitterType) is
-      use toolkit.crc ;
-      use System.Storage_Elements ;
-      use type System.Storage_Elements.Storage_Offset ;
-      testvector : aliased constant Block_32 (1..2) := (1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
-      testvector2 : aliased constant Block_32 := (1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
-      for testvector'Alignment use 4 ;
-      for testvector2'Alignment use 4 ;
-      result : Interfaces.Unsigned_32 ;
+   procedure crc (cmdline : String; work : in out SplitterType) is
+      use toolkit.crc;
+      use System.Storage_Elements;
+      use type System.Storage_Elements.Storage_Offset;
+      testvector  : aliased constant Block_32 (1 .. 2) :=
+        (1 => 16#1234_5678#, 2 => 16#dead_beef#);
+      testvector2 : aliased constant Block_32 :=
+        (1 => 16#1#, 2 => 16#2#, 3 => 16#3#, 4 => 16#4#);
+      for testvector'Alignment use 4;
+      for testvector2'Alignment use 4;
+      result      : Interfaces.Unsigned_32;
 
       strfrom, strto : Integer := cmdline'last + 1;
 
 
---  Little-Endian (right-justified) — [0x01,0x02,0x03] → 0x00030201
---  Bytes   Input                        CRC
---  ────────────────────────────────────────────────
---  1       [0x01]                       0xC3C5C0CC  ← same as word input 0x00000001
---  2       [0x01,0x02]                  0x63375EC3
---  3       [0x01,0x02,0x03]             0x615EAB4A
---  4       [0x01,0x02,0x03,0x04]        0x1DABE74F
---  5       [0x01..0x05]                 0xBA237BE3
---  6       [0x01..0x06]                 0x5FF5C445
---  7       [0x01..0x07]                 0x5AFE83D0
---  8       [0x01..0x08]                 0xA3141BDA
+      --  Little-Endian (right-justified) â [0x01,0x02,0x03] â 0x00030201
+      --  Bytes   Input                        CRC
+      --  ââââââââââââââââââââââââââââââââââââââââââââââââ
+      --  1       [0x01]                       0xC3C5C0CC  â same as word input 0x00000001
+      --  2       [0x01,0x02]                  0x63375EC3
+      --  3       [0x01,0x02,0x03]             0x615EAB4A
+      --  4       [0x01,0x02,0x03,0x04]        0x1DABE74F
+      --  5       [0x01..0x05]                 0xBA237BE3
+      --  6       [0x01..0x06]                 0x5FF5C445
+      --  7       [0x01..0x07]                 0x5AFE83D0
+      --  8       [0x01..0x08]                 0xA3141BDA
 
-   vector1 : aliased Block_32 (1..2) := (1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
-      for vector1'Alignment use 4 ;
-   vector2 : aliased Block_32 := (1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
-      for vector2'Alignment use 4 ;
+      vector1 : aliased Block_32 (1 .. 2) :=
+        (1 => 16#1234_5678#, 2 => 16#dead_beef#);
+      for vector1'Alignment use 4;
+      vector2 : aliased Block_32 :=
+        (1 => 16#1#, 2 => 16#2#, 3 => 16#3#, 4 => 16#4#);
+      for vector2'Alignment use 4;
 
-   vector1_ptr : Block_32_Ptr := new Block_32 '(1 => 16#1234_5678# , 2 => 16#dead_beef#) ;
-   vector2_ptr : Block_32_Ptr := new Block_32 '(1 => 16#1# , 2 => 16#2# , 3 => 16#3# , 4 => 16#4#) ;
+      vector1_ptr : Block_32_Ptr :=
+        new Block_32'(1 => 16#1234_5678#, 2 => 16#dead_beef#);
+      vector2_ptr : Block_32_Ptr :=
+        new Block_32'(1 => 16#1#, 2 => 16#2#, 3 => 16#3#, 4 => 16#4#);
 
-   vector : aliased constant Block_8 := (1 => 16#01# , 2 => 16#02# , 3 => 16#03# , 4 => 16#04# , 5 => 16#05# , 6 => 16#06# , 7 => 16#07# , 8 => 16#08# );
-   
-   procedure Test_Vectors is
+      vector : aliased constant Block_8 :=
+        (1 => 16#01#,
+         2 => 16#02#,
+         3 => 16#03#,
+         4 => 16#04#,
+         5 => 16#05#,
+         6 => 16#06#,
+         7 => 16#07#,
+         8 => 16#08#);
+
+      procedure Test_Vectors is
+      begin
+         result := Calculate (vector1_ptr);
+         Put_Line ("CRC of " & vector1'Image & " is: " & hex.Image (result));
+         result := Calculate (vector1'Address, vector1'Size / 8);
+         Put_Line ("Calculated as a block is: " & hex.Image (result));
+
+         result := Calculate (vector2_ptr);
+         Put_Line ("CRC of " & vector2'Image & " is: " & hex.Image (result));
+         result := Calculate (vector2'Address, vector2'Size / 8);
+         Put_Line ("Calculated as a block is: " & hex.Image (result));
+
+         for i in vector'Range loop
+            result := Calculate (vector'Address, i);
+            Put_Line
+              ("CRC of "
+               & Integer'Image (i)
+               & " bytes is: "
+               & hex.Image (result));
+         end loop;
+
+      end Test_Vectors;
+
    begin
-      result := Calculate( vector1_ptr );
-      Put_Line( "CRC of " & vector1'Image & " is: " & hex.Image(result) ) ;
-      result := Calculate( vector1'Address , vector1'Size/8 );
-      Put_Line( "Calculated as a block is: " & hex.Image(result) ) ;
 
-      result := Calculate( vector2_ptr );
-      Put_Line( "CRC of " & vector2'Image & " is: " & hex.Image(result) ) ;
-      result := Calculate( vector2'Address , vector2'Size/8 );
-      Put_Line( "Calculated as a block is: " & hex.Image(result) ) ;
-
-      for i in vector'Range loop
-         result := Calculate( vector'Address , i ) ;
-         Put_Line( "CRC of " & Integer'Image(i) & " bytes is: " & hex.Image(result) ) ;
-      end loop ;
-
-   end Test_Vectors;
-
-   begin
-
-      Split ( cmdline , work , strfrom , strto ) ;      
+      Split (cmdline, work, strfrom, strto);
       if strfrom < cmdline'last then
-         if cmdline(strfrom) = '"' then
-            result := toolkit.crc.Calculate (cmdline(strfrom+1)'Address , strto - strfrom ) ;         
-            Put_Line(hex.Image(result));
-            New_Line ;
+         if cmdline (strfrom) = '"' then
+            result :=
+              toolkit.crc.Calculate
+                (cmdline (strfrom + 1)'Address, strto - strfrom);
+            Put_Line (hex.Image (result));
+            New_Line;
          else
-            New_Line ;
+            New_Line;
             declare
-               valuestr : aliased String := cmdline(strfrom .. strto)  ;
-               value : aliased System.Storage_Elements.Storage_Array(1..Storage_Offset(valuestr'length/2)) := hex.Value (valuestr) ;
-            begin             
-               result := toolkit.crc.Calculate (value'Address , value'Length ) ;
-               Put_Line(hex.Image(result));
-            end ;          
-         end if ;
-         return ;
-      end if ; 
+               valuestr : aliased String := cmdline (strfrom .. strto);
+               value    :
+                 aliased System.Storage_Elements.Storage_Array
+                           (1 .. Storage_Offset (valuestr'length / 2)) :=
+                   hex.Value (valuestr);
+            begin
+               result := toolkit.crc.Calculate (value'Address, value'Length);
+               Put_Line (hex.Image (result));
+            end;
+         end if;
+         return;
+      end if;
 
-      Test_Vectors ;
+      Test_Vectors;
 
-   end crc ;
+   end crc;
    -----------------------------------------
-   procedure Execute( Req : String ) is
-      from,to : Integer ;
-      splitter : SplitterType := (length => Req'Length, ptr => Req'First ) ;
+   procedure Execute (Req : String) is
+      from, to : Integer;
+      splitter : SplitterType := (length => Req'Length, ptr => Req'First);
    begin
-      Split( Req, splitter, from, to ) ;
+      Split (Req, splitter, from, to);
       if to < from then
-         Put_Line( "No command entered" ) ;
-         Help ;
-         return ;
-      end if ;
+         Put_Line ("No command entered");
+         Help;
+         return;
+      end if;
 
-      if Req(from..to) = "help" then
-         Help ;
-      elsif Req(from..to)  = "version" then
-         Version ;
-      elsif Req(from..to) = "random" then
-         Random ;
+      if Req (from .. to) = "help" then
+         Help;
+      elsif Req (from .. to) = "version" then
+         Version;
+      elsif Req (from .. to) = "random" then
+         Random;
       elsif Req = "date" then
-         Date( Req , splitter) ;
-      elsif Req(from..to)  = "time" then
-         Time( Req , splitter) ;
-      elsif Req(from..to)  = "led" then
-         LED( Req , splitter ) ;
-      elsif Req(from..to) = "crc" then
-         CRC( Req , splitter ) ;
+         Date (Req, splitter);
+      elsif Req (from .. to) = "time" then
+         Time (Req, splitter);
+      elsif Req (from .. to) = "led" then
+         LED (Req, splitter);
+      elsif Req (from .. to) = "crc" then
+         CRC (Req, splitter);
       else
-         Put_Line( "Unknown command: " & Req ) ;
-         Help ;
-      end if ;
-   end Execute ;
+         Put_Line ("Unknown command: " & Req);
+         Help;
+      end if;
+   end Execute;
 
-end toolkit.cli.cmd ;
+end toolkit.cli.cmd;

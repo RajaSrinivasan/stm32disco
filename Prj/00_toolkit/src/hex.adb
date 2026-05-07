@@ -1,4 +1,5 @@
 -- with Ada.Text_IO; -- use Ada.Text_IO;
+
 package body Hex is
 
    use System;
@@ -40,14 +41,14 @@ package body Hex is
    function Value (Arg : String) return System.Storage_Elements.Storage_Array
    is
       use System.Storage_Elements;
-      use Interfaces ;
+      use Interfaces;
       result : System.Storage_Elements.Storage_Array (1 .. Arg'Length / 2);
-      h,l : Unsigned_8 ;
+      h, l   : Unsigned_8;
    begin
       for rptr in result'Range loop
-         h := Value (Arg (Arg'First + 2 * Integer (rptr) - 1 - 1 ));
-         l := Value (Arg (Arg'First +2 * Integer (rptr) - 1));
-         result (rptr) := Storage_Element(h * 16 + l) ;
+         h := Value (Arg (Arg'First + 2 * Integer (rptr) - 1 - 1));
+         l := Value (Arg (Arg'First + 2 * Integer (rptr) - 1));
+         result (rptr) := Storage_Element (h * 16 + l);
       end loop;
       return result;
    end Value;
@@ -56,7 +57,7 @@ package body Hex is
    -- codemd: begin segment=BinHex caption=Binary to hex string
    function Image (bin : Interfaces.Unsigned_8) return String is
       use Interfaces;
-      img     : string(1..2);
+      img     : string (1 .. 2);
       Lnibble : constant Interfaces.Unsigned_8 := bin and 16#0f#;
       Hnibble : constant Interfaces.Unsigned_8 :=
         Interfaces.Shift_Right (bin and 16#f0#, 4);

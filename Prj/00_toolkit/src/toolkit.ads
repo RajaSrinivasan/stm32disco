@@ -1,39 +1,39 @@
 pragma Ada_2022;
-with System ;
-with gnat.Source_Info ;
-with Interfaces ;
+with System;
+with gnat.Source_Info;
+with Interfaces;
 
 package Toolkit is
 
-   version_string : constant String := "0.1.0 " ;
-   bd : constant String := gnat.source_info.Compilation_Date ;
-   bt : constant String := gnat.source_info.Compilation_Time ;
+   version_string : constant String := "0.1.0 ";
+   bd             : constant String := gnat.source_info.Compilation_Date;
+   bt             : constant String := gnat.source_info.Compilation_Time;
 
-   crlf : constant String := ASCII.CR & ASCII.LF ;
-   tab : constant String := ASCII.HT & " - ";
+   crlf : constant String := ASCII.CR & ASCII.LF;
+   tab  : constant String := ASCII.HT & " - ";
 
-   type block_32 is array (integer range <>) of Interfaces.Unsigned_32 ;
-   type Block_32_Ptr is access all Block_32 ;
+   type block_32 is array (integer range <>) of Interfaces.Unsigned_32;
+   type Block_32_Ptr is access all Block_32;
 
-   type block_8 is array (integer range <>) of Interfaces.Unsigned_8 ;
-   type Block_8_Ptr is access all Block_8 ;
+   type block_8 is array (integer range <>) of Interfaces.Unsigned_8;
+   type Block_8_Ptr is access all Block_8;
 
-   flash_start : System.Address ;
-    pragma Import ( Asm  , flash_start , "__flash_start" ); 
+   flash_start : System.Address;
+   pragma Import (Asm, flash_start, "__flash_start");
 
-    flash_end : System.Address ;
-    pragma Import (Asm  , flash_end , "__flash_end") ;
+   flash_end : System.Address;
+   pragma Import (Asm, flash_end, "__flash_end");
 
-   data_start : System.Address ;
-   pragma Import (Asm  , data_start , "__data_start") ;
+   data_start : System.Address;
+   pragma Import (Asm, data_start, "__data_start");
 
-   data_end : System.Address ;
-   pragma Import (Asm  , data_end , "__data_end") ;
+   data_end : System.Address;
+   pragma Import (Asm, data_end, "__data_end");
 
-   bss_start : System.Address ;
-   pragma Import (Asm  , bss_start , "__bss_start") ;
+   bss_start : System.Address;
+   pragma Import (Asm, bss_start, "__bss_start");
 
-   bss_end : System.Address ;
-   pragma Import (Asm  , bss_end , "__bss_end") ;
+   bss_end : System.Address;
+   pragma Import (Asm, bss_end, "__bss_end");
 
 end Toolkit;

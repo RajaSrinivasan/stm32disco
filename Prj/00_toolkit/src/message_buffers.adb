@@ -44,7 +44,7 @@ package body Message_Buffers is
    -- Content_At --
    ----------------
 
-   function Content_At (This : Message;  Index : Positive) return Character is
+   function Content_At (This : Message; Index : Positive) return Character is
    begin
       return This.Content (Index);
    end Content_At;
@@ -71,7 +71,7 @@ package body Message_Buffers is
    -- Append --
    ------------
 
-   procedure Append (This : in out Message;  Value : Character) is
+   procedure Append (This : in out Message; Value : Character) is
    begin
       This.Length := This.Length + 1;
       This.Content (This.Length) := Value;
@@ -81,7 +81,7 @@ package body Message_Buffers is
    -- Set --
    ---------
 
-   procedure Set (This : in out Message;  To : String) is
+   procedure Set (This : in out Message; To : String) is
    begin
       This.Content (1 .. To'Length) := To;
       This.Length := To'Length;
@@ -91,7 +91,7 @@ package body Message_Buffers is
    -- Set --
    ---------
 
-   procedure Set (This : in out Message;  To : Character) is
+   procedure Set (This : in out Message; To : Character) is
    begin
       This.Content (1) := To;
       This.Length := 1;
@@ -101,7 +101,7 @@ package body Message_Buffers is
    -- Set_Terminator --
    --------------------
 
-   procedure Set_Terminator (This : in out Message;  To : Character) is
+   procedure Set_Terminator (This : in out Message; To : Character) is
    begin
       This.Terminator := To;
    end Set_Terminator;
@@ -155,7 +155,8 @@ package body Message_Buffers is
    -- Note_Error --
    ----------------
 
-   procedure Note_Error (This : in out Message; Condition : Error_Conditions) is
+   procedure Note_Error (This : in out Message; Condition : Error_Conditions)
+   is
    begin
       This.Error_Status := This.Error_Status or Condition;
    end Note_Error;
@@ -182,7 +183,8 @@ package body Message_Buffers is
    -- Has_Error --
    ---------------
 
-   function Has_Error (This : Message; Condition : Error_Conditions) return Boolean is
+   function Has_Error
+     (This : Message; Condition : Error_Conditions) return Boolean is
    begin
       return (This.Error_Status and Condition) /= 0;
    end Has_Error;
