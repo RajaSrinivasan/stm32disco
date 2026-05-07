@@ -181,10 +181,9 @@ package body toolkit.cli.cmd is
       strfrom, strto : Integer := cmdline'last + 1;
 
 
-      --  Little-Endian (right-justified) â [0x01,0x02,0x03] â 0x00030201
+      --  Little-Endian (right-justified) ÃÂ¢ÃÂÃÂ [0x01,0x02,0x03] ÃÂ¢ÃÂÃÂ 0x00030201
       --  Bytes   Input                        CRC
-      --  ââââââââââââââââââââââââââââââââââââââââââââââââ
-      --  1       [0x01]                       0xC3C5C0CC  â same as word input 0x00000001
+      --  1       [0x01]                       0xC3C5C0CC  ÃÂ¢ÃÂÃÂ same as word input 0x00000001
       --  2       [0x01,0x02]                  0x63375EC3
       --  3       [0x01,0x02,0x03]             0x615EAB4A
       --  4       [0x01,0x02,0x03,0x04]        0x1DABE74F
