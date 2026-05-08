@@ -1,0 +1,10 @@
+#/bin/bash
+export PATH=$PATH:$HOME/bin
+
+pushd 01_blinker/doc ; quarto render  ; popd
+pushd 02_cli/doc ; quarto render  ; popd
+pushd 03_logger/doc ; quarto render  ; popd
+pushd 04_crc/doc ; quarto render  ; popd
+pushd 04a_crc/doc ; quarto render  ; popd
+pushd 05_button/doc ; quarto render  ; popd
+pushd 06_pot/doc ; quarto render  ; popd
