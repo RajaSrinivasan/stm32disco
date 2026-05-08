@@ -4,7 +4,7 @@ with System.Storage_Elements ; use System.Storage_Elements;
 with Interfaces ; use Interfaces ;
 with Ada.Synchronous_Task_Control; use Ada.Synchronous_Task_Control;
 
-with Serial_IO;                    use Serial_IO;
+
 
 package toolkit.blog is
    pragma Elaborate_Body ;
@@ -13,29 +13,24 @@ package toolkit.blog is
    MSG_OVERHEAD : constant := 8 ;
    MAX_PAYLOAD_SIZE : constant := MAX_PACKET_SIZE - MSG_OVERHEAD ;
 
-   type Message is tagged limited private;
-   function Length (This : Message) return Unsigned_8 with Inline;
-   procedure Clear (This : in out Message) with
+   type Message is abstract tagged limited private;
+   function Length (This : Message'Class) return Unsigned_8 with Inline;
+   procedure Clear (This : in out Message'Class) with
      Post => Length (This) = 0 ,
      Inline;
    procedure Transmit( This : in out Message ;
                        Payload : Storage_Array ;
-                       Mtype : Unsigned_8 := 0) with
-            Pre => Payload'Length <= MAX_PAYLOAD_SIZE ;
+                       Mtype : Unsigned_8 := 0) is abstract ;
 
-   procedure Receive( This : in out Message );
-   procedure Get( This : in out Message ;
+   procedure Receive( This : in out Message ) is abstract ;
+
+   procedure Get( This : in out Message'Class ;
                   Payload : out Storage_Array ;
                   Mtype : out Unsigned_8 ;
                   Payload_length : out Storage_Offset ) with
             Pre => Payload'Length >= MAX_PAYLOAD_SIZE ;
 
-   procedure Await_Transmission_Complete (This : in out Message) with Inline;
-   --  Used for non-blocking output, to wait until the last char has been sent.
 
-   procedure Await_Reception_Complete (This : in out Message) with Inline;
-   --  Used for non-blocking input, to wait until the last char has been
-   --  received (end of message recognized)
 
    subtype Message_Type is Unsigned_8 ;
    Msg_Text : constant Message_Type      := 16#00# ;
@@ -58,12 +53,11 @@ private
    TYPE_IDX : constant := 3;
    PAYLOAD_IDX : constant := 4 ;
 
-   type Message is tagged limited record
+   type Message is abstract tagged limited
+   record
       Data : Storage_Array (1 .. MAX_PACKET_SIZE ) ;
       Next_Idx : Integer := 1 ;
-      Reception_Complete    : Suspension_Object;
-      Transmission_Complete : Suspension_Object;
-      Error_Status          : Error_Conditions := No_Error_Detected;
+
    end record;
 
 
