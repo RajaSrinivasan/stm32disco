@@ -1,6 +1,7 @@
 with Message_Buffers;
+
 package Toolkit.Logs is
-   pragma Elaborate_Body ;
+   pragma Elaborate_Body;
    subtype message_level_type is Natural;
 
    CRITICAL      : constant message_level_type := 10;
@@ -12,32 +13,35 @@ package Toolkit.Logs is
    subtype Source_Name_Type is String (1 .. 6);
    Default_Source_Name : Source_Name_Type := (others => '.');
 
--- codemd: begin segment=logintf caption="Logging interface"
-   procedure Put_Line (This : String) ;
+   -- codemd: begin segment=logintf caption="Logging interface"
+   procedure Put_Line (This : String);
 
-   protected Logger 
+   protected Logger
 
-      with Priority => System.Priority'Last is
+     with Priority => System.Priority'Last
+   is
 
-      entry Put_Line( this : String ;
-         level : message_level_type := INFORMATIONAL ;
-         source : Source_Name_Type := Default_Source_Name ) ;
+      entry Put_Line
+        (this   : String;
+         level  : message_level_type := INFORMATIONAL;
+         source : Source_Name_Type := Default_Source_Name);
 
-      entry Get( msg : in out Message_Buffers.Message ; 
-         level : out message_level_type ; 
-         source : out Source_Name_Type ) ;
+      entry Get
+        (msg    : in out Message_Buffers.Message;
+         level  : out message_level_type;
+         source : out Source_Name_Type);
 
    private
-      initialized : Boolean := False ;
--- codemd: end
+      initialized : Boolean := False;
+      -- codemd: end
 
-      ml : message_level_type := message_level_type'last ;
-      buffer : String (1 .. 128) ;
-      payloadlen : Natural := 0 ;
-      src : Source_Name_Type ;
+      ml : message_level_type := message_level_type'last;
+      buffer : String (1 .. 128);
+      payloadlen : Natural := 0;
+      src : Source_Name_Type;
 
    end Logger;
 
-   task type Service_Type ;
+   task type Service_Type;
 
 end Toolkit.Logs;

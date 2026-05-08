@@ -1,10 +1,10 @@
-with toolkit.led.health ;
-pragma Elaborate( toolkit.led.health) ;
+with toolkit.led.health;
+pragma Elaborate (toolkit.led.health);
 
-with toolkit.cli ;
+with toolkit.cli;
 
 package toolkit.services is
    pragma Elaborate_Body;
-   cli_service : toolkit.cli.Service_Type ;
+   cli_service : toolkit.cli.Service_Type;
 
-end toolkit.services ;
+end toolkit.services;

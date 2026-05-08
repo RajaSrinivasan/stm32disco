@@ -1,31 +1,34 @@
-with Ada.Interrupts;        use Ada.Interrupts;
-with Ada.Interrupts.Names;  use Ada.Interrupts.Names;
-with System;                use System;
+with Ada.Interrupts;       use Ada.Interrupts;
+with Ada.Interrupts.Names; use Ada.Interrupts.Names;
+with System;               use System;
 
-with STM32.Device;          use STM32.Device;
+with STM32.Device; use STM32.Device;
 
-with Serial_IO.Nonblocking; 
+with Serial_IO.Nonblocking;
 
-with Serial_Io ;
+with Serial_Io;
+
 package toolkit.cli is
    -- pragma Elaborate_Body;
-    --  the USART selection is arbitrary but the AF number and the pins must
+   --  the USART selection is arbitrary but the AF number and the pins must
    --  be those required by that USART
    Peripheral_cli : constant Serial_IO.Peripheral_Descriptor :=
-                  (Transceiver    => USART_1'Access,
-                   Transceiver_AF => GPIO_AF_USART1_7,
-                   Tx_Pin         => PB6,
-                   Rx_Pin         => PB7);
+     (Transceiver    => USART_1'Access,
+      Transceiver_AF => GPIO_AF_USART1_7,
+      Tx_Pin         => PB6,
+      Rx_Pin         => PB7);
 
-   COM_cli : Serial_Io.Nonblocking.Serial_Port (Device       => Peripheral_cli.Transceiver,
-                                      IRQ          => USART1_Interrupt,
-                                      IRQ_Priority => Interrupt_Priority'Last);      
-   procedure New_Line ;     
-   procedure Put (This : String) ;                                                                 
-   procedure Put_Line( This : String ) ;
+   COM_cli :
+     Serial_Io.Nonblocking.Serial_Port
+       (Device => Peripheral_cli.Transceiver,
+        IRQ => USART1_Interrupt,
+        IRQ_Priority => Interrupt_Priority'Last);
+   procedure New_Line;
+   procedure Put (This : String);
+   procedure Put_Line (This : String);
 
-   procedure Initialize ;
-   task type Service_Type ;
+   procedure Initialize;
+   task type Service_Type;
 
 
-end toolkit.cli ;
+end toolkit.cli;
