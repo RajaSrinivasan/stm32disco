@@ -11,5 +11,12 @@ abstract project common is
            ,"-g" -- Generate debug info
            ,"-gnat2022" , "-gnatws" );
 
+
+-- arm-none-eabi-size app
+-- arm-none-eabi-objdump -h app
+-- arm-none-eabi-readelf -S your_program
+
+   Linker_Switches :=
+        ("-Wl,-Map=main.map");
            
 end common;
