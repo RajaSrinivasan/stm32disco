@@ -17,6 +17,6 @@ abstract project common is
 -- arm-none-eabi-readelf -S your_program
 
    Linker_Switches :=
-        ("-Wl,-Map=main.map");
+        ("-Wl,-Map=%e.map");
            
 end common;
