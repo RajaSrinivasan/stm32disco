@@ -1,5 +1,15 @@
+with Ada.Interrupts;  use Ada.Interrupts;
+with System;          use System;
 with Serial_IO;                    use Serial_IO;
 package toolkit.blog.serial_io is
+
+   type Serial_Port
+     (Device       : not null access USART;
+      IRQ          : Interrupt_ID;
+      IRQ_Priority : Interrupt_Priority)
+   is
+     limited private;
+
     type Serial_Io_Message is new Message with 
     record
       Reception_Complete    : Suspension_Object;

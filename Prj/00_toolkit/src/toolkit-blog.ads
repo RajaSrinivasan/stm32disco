@@ -22,15 +22,24 @@ package toolkit.blog is
                        Payload : Storage_Array ;
                        Mtype : Unsigned_8 := 0) is abstract ;
 
+   procedure Setup( This : in out Message'Class ;
+                     Payload : Storage_Array ; 
+                     Mtype : Unsigned_8 ) ;
+   procedure Next(This : in out Message'Class ;
+                  tosend : out Storage_Element ;
+                  done : out boolean );
+
    procedure Receive( This : in out Message ) is abstract ;
+
+   procedure Received( This : in out Message'Class ;
+                       input : Storage_Element ;
+                       done : out boolean ) ;
 
    procedure Get( This : in out Message'Class ;
                   Payload : out Storage_Array ;
                   Mtype : out Unsigned_8 ;
                   Payload_length : out Storage_Offset ) with
             Pre => Payload'Length >= MAX_PAYLOAD_SIZE ;
-
-
 
    subtype Message_Type is Unsigned_8 ;
    Msg_Text : constant Message_Type      := 16#00# ;

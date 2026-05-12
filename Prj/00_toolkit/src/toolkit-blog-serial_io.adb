@@ -4,15 +4,8 @@ package body toolkit.blog.serial_io is
                        Payload : System.Storage_Elements.Storage_Array ;
                        Mtype : Unsigned_8 := 0 ) is
    begin
-      This.Data( BEG_IDX ) := Storage_Element(packet_begin) ;
-      This.Data( LEN_IDX ) := Storage_Element(payload'length) ;
-      This.Data( TYPE_IDX ) := Storage_Element(Mtype) ;
-      for pl in payload'Range
-      loop
-         This.Data( PAYLOAD_IDX - 1 + pl ) := Storage_Element(Payload(pl)) ;
-      end loop ;
-      -- Compute CRC
-      This.Next_Idx := 1 ;
+      Setup( This, Payload, Mtype ) ;
+      This.Transmission_Complete := false ;
    end Transmit ;
 
    procedure Receive( This : in out Serial_Io_Message ) is
