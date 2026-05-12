@@ -101,3 +101,31 @@ amazon basics AA battery (Battery daddy setup)
 01:01:54 -I- [batt  ] :  batv=  2068 batvF=  1.6
 01:01:55 -I- [batt  ] :  batv=  2056 batvF=  1.6
 01:01:56 -I- [batt  ] :  batv=  2068 batvF=  1.6
+
+Overnight - Drained completely
+20:39:15 -I- [batt  ] :  batv=  61 batvF=  0.0
+20:39:16 -I- [batt  ] :  batv=  61 batvF=  0.0
+20:39:17 -I- [batt  ] :  batv=  65 batvF=  0.0
+20:39:18 -I- [batt  ] :  batv=  62 batvF=  0.0
+20:39:19 -I- [batt  ] :  batv=  58 batvF=  0.0
+20:39:20 -I- [batt  ] :  batv=  64 batvF=  0.0
+20:39:21 -I- [batt  ] :  batv=  56 batvF=  0.0
+20:39:23 -I- [batt  ] :  batv=  61 batvF=  0.0
+20:39:24 -I- [batt  ] :  batv=  66 batvF=  0.0
+20:39:25 -I- [batt  ] :  batv=  64 batvF=  0.0
+20:39:26 -I- [batt  ] :  batv=  64 batvF=  0.0
+20:39:27 -I- [batt  ] :  batv=  60 batvF=  0.0
+20:39:28 -I- [batt  ] :  batv=  54 batvF=  0.0
+20:39:29 -I- [batt  ] :  batv=  62 batvF=  0.0
+20:39:30 -I- [batt  ] :  batv=  59 batvF=  0.0
+20:39:31 -I- [batt  ] :  batv=  68 batvF=  0.0
+20:39:32 -I- [batt  ] :  batv=  72 batvF=  0.0
+20:39:33 -I- [batt  ] :  batv=  59 batvF=  0.0
+20:39:34 -I- [batt  ] :  batv=  58 batvF=  0.0
+20:39:35 -I- [batt  ] :  batv=  62 batvF=  0.0
+20:39:36 -I- [batt  ] :  batv=  72 batvF=  0.0
+20:39:37 -I- [batt  ] :  batv=  58 batvF=  0.0
+20:39:38 -I- [batt  ] :  batv=  59 batvF=  0.0
+20:39:39 -I- [batt  ] :  batv=  64 batvF=  0.0
+20:39:40 -I- [batt  ] :  batv=  60 batvF=  0.0
+20:39:41 -I- [batt  ] :  batv=  61 batvF=  0.0
