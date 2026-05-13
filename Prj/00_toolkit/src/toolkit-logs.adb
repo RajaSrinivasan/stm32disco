@@ -75,6 +75,8 @@ package body toolkit.logs is
       end case;
    end Image;
 
+   Separator : Character := ' ' 
+
    protected body Logger
 
      with Priority => System.Priority'Last
@@ -83,7 +85,8 @@ package body toolkit.logs is
       entry Put_Line
         (this   : String;
          level  : message_level_type := INFORMATIONAL;
-         source : Source_Name_Type := Default_Source_Name)
+         source : Source_Name_Type := Default_Source_Name ;
+         fieldsep : Character := ' ')
         when payloadlen = 0
       is
       begin
@@ -91,6 +94,7 @@ package body toolkit.logs is
             Initialize;
             initialized := True;
          end if;
+         Separator := fieldsep;
          buffer (1 .. this'Length) := this;
          payloadlen := this'Length;
          ml := level;
@@ -121,11 +125,11 @@ package body toolkit.logs is
          Logger.Get (msg, ml, src);
          Put_Line
            (rtclsi.Get_Time
-            & " "
+            & Separator
             & Image (ml)
-            & " ["
+            & Separator & "["
             & src
-            & "] : "
+            & "] " & Separator 
             & msg.Content);
       end loop;
    end Service_Type;

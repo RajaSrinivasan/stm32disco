@@ -24,7 +24,8 @@ package Toolkit.Logs is
       entry Put_Line
         (this   : String;
          level  : message_level_type := INFORMATIONAL;
-         source : Source_Name_Type := Default_Source_Name);
+         source : Source_Name_Type := Default_Source_Name ;
+         fieldsep : Character := ' ' );
 
       entry Get
         (msg    : in out Message_Buffers.Message;
