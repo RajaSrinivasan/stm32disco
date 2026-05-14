@@ -19,6 +19,7 @@ book:
     - crc.qmd
     - liborg.qmd
     - button.qmd
+    - analog.qmd
   appendices:
     - appendix-a.qmd
 
