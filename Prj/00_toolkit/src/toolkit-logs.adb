@@ -75,7 +75,7 @@ package body toolkit.logs is
       end case;
    end Image;
 
-   Separator : Character := ' ' 
+   Separator : Character := ' ' ;
 
    protected body Logger
 
@@ -125,9 +125,13 @@ package body toolkit.logs is
          Logger.Get (msg, ml, src);
          Put_Line
            (rtclsi.Get_Time
+            & " "
             & Separator
+            & " "
             & Image (ml)
-            & Separator & "["
+            & " "
+            & Separator 
+            & " ["
             & src
             & "] " & Separator 
             & msg.Content);
