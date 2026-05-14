@@ -1,6 +1,10 @@
+with Ada.Strings.Fixed ; use Ada.Strings.Fixed ;
+with GNAT.Source_Info; use GNAT.Source_Info;
 with STM32.Device;
 
 with stm32_svd.adc;
+
+with toolkit.logs ;
 
 package body toolkit.adc is
 

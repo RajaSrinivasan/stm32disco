@@ -1,3 +1,5 @@
 using CSV, DataFrames
-file = CSV.File("potentio.csv" , DataFrame; header=false; delim=";")
-file.Column3
+using Plots
+file = CSV.File("potentio1.csv" , header=false; delim=";")
+plot(file.Column5)
+savefig("potentio1.png")
