@@ -26,7 +26,6 @@ begin
       Target => myname,
       drop   => Ada.Strings.Right,
       pad    => ' ');
-
    potp :=
      toolkit.adc.Connect
        (stm32.Device.ADC_1'access, toolkit.adc.Pb1_Channel, stm32.Device.PB1);
@@ -34,7 +33,7 @@ begin
       potv := toolkit.adc.Read (stm32.Device.ADC_1'access);
       potvf := toolkit.adc.Raw_To_Volts (potv);
       toolkit.logs.logger.Put_Line
-        (" ; " & potv'Image & " ; " & potvF'Image , source => myname);
+        ( potv'Image & " ; " & potvF'Image , source => myname , fieldsep => ';' );
 
       delay 1.0;
    end loop;
