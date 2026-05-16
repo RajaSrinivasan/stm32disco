@@ -19,6 +19,7 @@ book:
     - crc.qmd
     - liborg.qmd
     - button.qmd
+    - analog.qmd
   appendices:
     - appendix-a.qmd
 
@@ -33,8 +34,15 @@ format:
     code-line-numbers: false
 
   pdf:
+    documentclass: scrbook
     pdf-engine: xelatex
     include-in-header: listings.tex
+    papersize: 6in:9in
+    geometry:
+      - top=1in
+      - bottom=1in
+      - inner=1in
+      - outer=1in
 
 execute:
   echo: false
