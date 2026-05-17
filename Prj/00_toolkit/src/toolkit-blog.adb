@@ -1,3 +1,4 @@
+with stm32.USARTS; use stm32.USARTS;
 package body toolkit.blog is
 
    function Length (This : Message'Class) return Unsigned_8 is
@@ -29,14 +30,14 @@ package body toolkit.blog is
                   done : out boolean ) is
    begin
       if This.Next_Idx = 0 or 
-         This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + Overhead 
+         This.Next_Idx > Integer(Storage_Offset(This.Data( LEN_IDX )) + Overhead )
       then
          Clear( This ) ;
          done := true ;
          tosend := 0 ;
       else
          done := false ;
-         tosend := This.Data(This.Next_Idx) ;
+         tosend := This.Data(Storage_Offset(This.Next_Idx)) ;
          This.Next_Idx := This.Next_Idx + 1 ;
       end if ;
    end Next ;
@@ -53,9 +54,9 @@ package body toolkit.blog is
          done := false ;
          return ;
       end if ;
-      This.Data(This.Next_Idx) := input ;
+      This.Data(Storage_Offset(This.Next_Idx)) := input ;
       This.Next_Idx := This.Next_Idx + 1 ;
-      If This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + Overhead then
+      If This.Next_Idx > Integer(Storage_Offset(This.Data( LEN_IDX )) + Overhead) then
          -- compute CRC and set error status if needed
          done := true ;
          return ;
