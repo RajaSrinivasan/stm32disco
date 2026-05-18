@@ -2,7 +2,7 @@ package body toolkit.blog.serial_io is
 
    procedure Transmit( This : in out Serial_Io_Message ;
                        Payload : System.Storage_Elements.Storage_Array ;
-                       Mtype : Unsigned_8 := 0 ) is
+                       Mtype : Storage_Element := 0 ) is
    begin
       Setup( This, Payload, Mtype ) ;
       --This.Transmission_Complete := false ;

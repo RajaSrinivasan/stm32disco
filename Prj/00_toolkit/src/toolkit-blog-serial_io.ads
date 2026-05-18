@@ -12,7 +12,7 @@ package toolkit.blog.serial_io is
    is
      limited private;
 
-    type Serial_Io_Message is new Message with 
+    type Serial_Io_Message is new BinaryMessage with 
     record
       Reception_Complete    : Suspension_Object;
       Transmission_Complete : Suspension_Object;
@@ -21,7 +21,7 @@ package toolkit.blog.serial_io is
 
    procedure Transmit( This : in out Serial_Io_Message ;
                        Payload : System.Storage_Elements.Storage_Array ;
-                       Mtype : Unsigned_8 := 0 ) ;
+                       Mtype : Storage_Element := 0 ) ;
 
    procedure Receive( This : in out Serial_Io_Message ) ; 
 
