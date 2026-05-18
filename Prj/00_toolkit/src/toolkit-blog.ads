@@ -21,7 +21,8 @@ package toolkit.blog is
 
    procedure Setup( This : in out BinaryMessage'Class ;
                      Payload : Storage_Array ; 
-                     Mtype : Storage_Element ) ;
+                     Mtype : Storage_Element ) with
+                     Pre => Payload'Length <= MAX_PAYLOAD_SIZE ;
    procedure Next(This : in out BinaryMessage'Class ;
                   tosend : out Storage_Element ;
                   done : out boolean );

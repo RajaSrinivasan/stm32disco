@@ -19,8 +19,9 @@ package toolkit.blog.serial_io is
    is
       procedure Transmit( Payload : System.Storage_Elements.Storage_Array ;
                           Mtype : Storage_Element := 0 ) ;
-
-      procedure Start_Receiving (Msg : not null access Serial_Io_Message);
+      procedure Await_Transmission_Complete with Inline;
+      procedure Start_Receiving ; -- (Msg : not null access Serial_Io_Message);
+      procedure Await_Reception_Complete with Inline;
 
    private
 
@@ -40,18 +41,7 @@ package toolkit.blog.serial_io is
 
    end Serial_Port;
 
-   procedure Receive( This : in out Serial_Io_Message ) ; 
-
-   procedure Await_Transmission_Complete (This : in out Serial_Io_Message) with Inline;
-   --  Used for non-blocking output, to wait until the last char has been sent.
-
-   procedure Await_Reception_Complete (This : in out Serial_Io_Message) with Inline;
-   --  Used for non-blocking input, to wait until the last char has been
-   --  received (end of message recognized)
-
    procedure Note_Error (This : in out Serial_Io_Message; Condition : Error_Conditions)
    with Inline;
-
-
 
 end toolkit.blog.serial_io ;

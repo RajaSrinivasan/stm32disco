@@ -20,23 +20,6 @@ package body toolkit.blog.serial_io is
       Set_True (This.Reception_Complete);
    end Signal_Reception_Complete;
 
-
-   procedure Receive( This : in out Serial_Io_Message ) is
-   begin
-      null ;
-   end Receive;
-
-   procedure Await_Transmission_Complete (This : in out Serial_Io_Message) is
-   begin
-      Suspend_Until_True (This.Transmission_Complete);
-   end Await_Transmission_Complete;
-
-   procedure Await_Reception_Complete (This : in out Serial_Io_Message) is
-   begin
-      Suspend_Until_True (This.Reception_Complete);
-   end Await_Reception_Complete;
-
-
    procedure Note_Error (This : in out Serial_Io_Message; Condition : Error_Conditions)
    is
    begin
@@ -50,14 +33,16 @@ package body toolkit.blog.serial_io is
       -------------------------
 
       procedure Handle_Transmission is
+         done : boolean ;
+         nextbyte : Storage_Element ;
       begin
-         Device.Transmit ( hal.UInt9(Outgoing_Msg.Data(Outgoing_Msg.Next_Idx))) ;
-         Outgoing_Msg.Next_Idx := Outgoing_Msg.Next_Idx + 1;
-         --  end if;
-         if Outgoing_Msg.Next_Idx > Outgoing_Msg.Length then
+         Next( Outgoing_Msg , nextbyte , done );
+         if done
+         then
             Device.Disable_Interrupts (Source => Transmission_Complete);
             Outgoing_Msg.Signal_Transmission_Complete;
-         end if;
+         end if ;
+         Device.Transmit ( hal.UInt9(nextbyte) ) ;
       end Handle_Transmission;
 
       ----------------------
@@ -65,21 +50,38 @@ package body toolkit.blog.serial_io is
       ----------------------
 
       procedure Handle_Reception is
+         Received_Byte : constant Storage_Element :=
+           Storage_Element (Device.Current_Input);
+         done : boolean ;
       begin
-         null ;
+         Received( Incoming_Msg , Received_Byte , done );
+         if done
+         then
+            -- reception complete
+            loop
+               --  wait for device to clear the status
+               exit when not Device.Status (Read_Data_Register_Not_Empty);
+            end loop;
+            Device.Disable_Interrupts (Source => Received_Data_Not_Empty);
+            Incoming_Msg.Signal_Reception_Complete;
+         end if;
       end Handle_Reception;
 
+      procedure Await_Reception_Complete  is
+      begin
+         Suspend_Until_True (Incoming_Msg.Reception_Complete);
+      end Await_Reception_Complete;
 
       procedure ISR is
       begin
-         --  --  check for data arrival
-         --  if Device.Status (Read_Data_Register_Not_Empty)
-         --    and then Device.Interrupt_Enabled (Received_Data_Not_Empty)
-         --  then
-         --     Detect_Errors (Is_Xmit_IRQ => False);
-         --     Handle_Reception;
-         --     Device.Clear_Status (Read_Data_Register_Not_Empty);
-         --  end if;
+         --  check for data arrival
+         if Device.Status (Read_Data_Register_Not_Empty)
+           and then Device.Interrupt_Enabled (Received_Data_Not_Empty)
+         then
+            Detect_Errors (Is_Xmit_IRQ => False);
+            Handle_Reception;
+            Device.Clear_Status (Read_Data_Register_Not_Empty);
+         end if;
          --  check for transmission ready
          if Device.Status (Transmission_Complete_Indicated)
            and then Device.Interrupt_Enabled (Transmission_Complete)
@@ -103,15 +105,20 @@ package body toolkit.blog.serial_io is
          Device.Enable_Interrupts (Transmission_Complete);
       end Transmit ;
 
-      procedure Start_Receiving (Msg : not null access Serial_Io_Message) is
+      procedure Await_Transmission_Complete is
       begin
-         --  Incoming_Msg := Msg;
-         --  Incoming_Msg.Clear;
+         Suspend_Until_True (Outgoing_Msg.Transmission_Complete);
+      end Await_Transmission_Complete;
 
-         --  Device.Enable_Interrupts (Parity_Error);
-         --  Device.Enable_Interrupts (Error);
-         --  Device.Enable_Interrupts (Received_Data_Not_Empty);
-         null ;
+      procedure Start_Receiving  is
+      begin
+
+         Incoming_Msg.Clear;
+
+         Device.Enable_Interrupts (Parity_Error);
+         Device.Enable_Interrupts (Error);
+         Device.Enable_Interrupts (Received_Data_Not_Empty);
+
       end Start_Receiving;
 
       -------------------
