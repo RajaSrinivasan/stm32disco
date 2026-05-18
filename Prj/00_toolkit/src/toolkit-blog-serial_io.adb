@@ -1,12 +1,25 @@
+with HAL; use HAL ;
+with STM32.Device; use STM32.Device;
 package body toolkit.blog.serial_io is
 
-   procedure Transmit( This : in out Serial_Io_Message ;
-                       Payload : System.Storage_Elements.Storage_Array ;
-                       Mtype : Storage_Element := 0 ) is
+   ----------------------------------
+   -- Signal_Transmission_Complete --
+   ----------------------------------
+
+   procedure Signal_Transmission_Complete (This : in out Serial_Io_Message) is
    begin
-      Setup( This, Payload, Mtype ) ;
-      --This.Transmission_Complete := false ;
-   end Transmit ;
+      Set_True (This.Transmission_Complete);
+   end Signal_Transmission_Complete;
+
+   -------------------------------
+   -- Signal_Reception_Complete --
+   -------------------------------
+
+   procedure Signal_Reception_Complete (This : in out Serial_Io_Message) is
+   begin
+      Set_True (This.Reception_Complete);
+   end Signal_Reception_Complete;
+
 
    procedure Receive( This : in out Serial_Io_Message ) is
    begin
@@ -38,7 +51,13 @@ package body toolkit.blog.serial_io is
 
       procedure Handle_Transmission is
       begin
-         null;
+         Device.Transmit ( hal.UInt9(Outgoing_Msg.Data(Outgoing_Msg.Next_Idx))) ;
+         Outgoing_Msg.Next_Idx := Outgoing_Msg.Next_Idx + 1;
+         --  end if;
+         if Outgoing_Msg.Next_Idx > Outgoing_Msg.Length then
+            Device.Disable_Interrupts (Source => Transmission_Complete);
+            Outgoing_Msg.Signal_Transmission_Complete;
+         end if;
       end Handle_Transmission;
 
       ----------------------
@@ -50,41 +69,49 @@ package body toolkit.blog.serial_io is
          null ;
       end Handle_Reception;
 
-      ---------
-      -- ISR --
-      ---------
 
       procedure ISR is
       begin
-         null ;
+         --  --  check for data arrival
+         --  if Device.Status (Read_Data_Register_Not_Empty)
+         --    and then Device.Interrupt_Enabled (Received_Data_Not_Empty)
+         --  then
+         --     Detect_Errors (Is_Xmit_IRQ => False);
+         --     Handle_Reception;
+         --     Device.Clear_Status (Read_Data_Register_Not_Empty);
+         --  end if;
+         --  check for transmission ready
+         if Device.Status (Transmission_Complete_Indicated)
+           and then Device.Interrupt_Enabled (Transmission_Complete)
+         then
+            Detect_Errors (Is_Xmit_IRQ => True);
+            Handle_Transmission;
+            Device.Clear_Status (Transmission_Complete_Indicated);
+         end if ;
       end ISR;
-
-      ----------
-      -- Send --
-      ----------
-
-      procedure Start_Sending (Msg : not null access Serial_Io_Message) is
-      begin
-         Outgoing_Msg := Msg;
-         Next_Out := 1;
-
-         Device.Enable_Interrupts (Parity_Error);
-         Device.Enable_Interrupts (Error);
-         Device.Enable_Interrupts (Transmission_Complete);
-      end Start_Sending;
 
       -------------
       -- Receive --
       -------------
+      procedure Transmit( Payload : System.Storage_Elements.Storage_Array ;
+                          Mtype : Storage_Element := 0 ) is 
+      begin
+         Setup( Outgoing_Msg , Payload , Mtype ) ;
+         Next_Out := 1;
+         Device.Enable_Interrupts (Parity_Error);
+         Device.Enable_Interrupts (Error);
+         Device.Enable_Interrupts (Transmission_Complete);
+      end Transmit ;
 
       procedure Start_Receiving (Msg : not null access Serial_Io_Message) is
       begin
-         Incoming_Msg := Msg;
-         Incoming_Msg.Clear;
+         --  Incoming_Msg := Msg;
+         --  Incoming_Msg.Clear;
 
-         Device.Enable_Interrupts (Parity_Error);
-         Device.Enable_Interrupts (Error);
-         Device.Enable_Interrupts (Received_Data_Not_Empty);
+         --  Device.Enable_Interrupts (Parity_Error);
+         --  Device.Enable_Interrupts (Error);
+         --  Device.Enable_Interrupts (Received_Data_Not_Empty);
+         null ;
       end Start_Receiving;
 
       -------------------

@@ -18,9 +18,6 @@ package toolkit.blog is
    procedure Clear (This : in out BinaryMessage'Class) with
      Post => Length (This) = 0 ,
      Inline;
-   procedure Transmit( This : in out BinaryMessage ;
-                       Payload : Storage_Array ;
-                       Mtype : Storage_Element := 0) is abstract ;
 
    procedure Setup( This : in out BinaryMessage'Class ;
                      Payload : Storage_Array ; 
@@ -28,8 +25,6 @@ package toolkit.blog is
    procedure Next(This : in out BinaryMessage'Class ;
                   tosend : out Storage_Element ;
                   done : out boolean );
-
-   procedure Receive( This : in out BinaryMessage ) is abstract ;
 
    procedure Received( This : in out BinaryMessage'Class ;
                        input : Storage_Element ;
