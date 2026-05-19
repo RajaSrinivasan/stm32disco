@@ -1,0 +1,6 @@
+image:
+  name: registry.gitlab.com/RajaSrinivasan/devops:latest
+
+build:
+  script:
+    - ls -la
