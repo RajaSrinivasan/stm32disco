@@ -1,6 +1,10 @@
 image:
   name: registry.gitlab.com/rajasrinivasan/devops:latest
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
 build:
   script:
-    - ls -la
+    - git submodule status
+    - cd Prj ; ./buildall.sh
