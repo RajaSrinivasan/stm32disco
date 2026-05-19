@@ -11,8 +11,12 @@ package toolkit.adc is
    -- Assuming 12 bit conversion
    function Raw_To_Volts_Vbat (Raw : Unsigned_16) return Voltage_Type;
    function Raw_To_Volts (Raw : Unsigned_16) return Voltage_Type;
+
+   -- codemd: begin segment=tempfixed caption="Match the measurement accuracy"
    type Temperature_Type is delta 0.1 digits 3;
-   function Raw_To_Celsius (Raw : Unsigned_16) return Temperature_Type;
+   function Raw_To_Celsius (Raw : Unsigned_16) 
+            return Temperature_Type;
+   -- codemd: end
 
    function Connect
      (adc     : access stm32.ADC.Analog_To_Digital_Converter;

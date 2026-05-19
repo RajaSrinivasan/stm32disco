@@ -47,6 +47,12 @@ The fragment above shows a few assumptions such as what is the **reference** vol
 
 Temperature measurements require a few assumptions similar to the above. Prior calibration yields specific mapping of temperatures to raw counts and provides the interpolation equations.
 
+### Measurement Accuracy
+
+Precision and accuracy are critical parameters to understand in the conversion process. The linear interpolation of the digital output resulting in a **floating point** result is a little misleading. As shown in the following fragment **Temperature_Type** is declared to align better with the measurement results. This **fixed** data type - unique feature of **Ada** used appropriately in all the related algorithms will lead to reliable results.
+
+{{< include ../.codemd/tempfixed.md >}}
+
 ### Experimental Setup and Results
 
 #### Onboard sensors - VBat & Temperature
@@ -102,7 +108,8 @@ A potentiometer is a little more interesting. With the ability to move the tap, 
 
 ## Development Insights
 
-### Variations, noise
+Analog to Digital conversion is perhaps the most critical component of any embedded system. The challenge of dealing with the physics (or any other natural phenomena) starts with sensing and converting the result to a digital form. While most development kits incorporate an ADC, production devices will need a higher quality converter. Sampling rate, compensation for ambient temperature, dealing with supply voltage jitter are some of the challenges that will determine the success of the device - leading to the choice of specialized ADCs.
 
-### Clocks and drift
+Sampling the ambient room temperature for example may be reasonable at 1Hz or even slower for a residential thermostat. An EKG on the other hand will benefit from higher sample rates say 1KHz in order to truly represent the physiology. Similar arguments may lead to a 24 bit width digitization for the latter while 8 bits may be sufficient for the temperature.
 
+It is also likely that an external ADC will provide an I2C or SPI interface leaving the microcontroller free from the numerous low level details. 
