@@ -1,5 +1,5 @@
 image:
-  name: registry.gitlab.com/RajaSrinivasan/devops:latest
+  name: registry.gitlab.com/rajasrinivasan/devops:latest
 
 build:
   script:
