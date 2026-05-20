@@ -7,4 +7,8 @@ variables:
 build:
   script:
     - git submodule status
-    - cd Prj ; ./buildall.sh ; ./codemdall.sh
+    - cd Prj ; ./buildall.sh ; ./codemdall.sh ; python3 pushdoc.py -D ./99_doc
+  artifacts:
+    paths:
+      - Prj/99_doc
+    expire_in: 1 week    
