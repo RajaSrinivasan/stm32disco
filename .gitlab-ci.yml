@@ -4,7 +4,12 @@ image:
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
-build:
+stages:
+  - build
+  - docgen
+
+buildapp:
+  stage: build
   script:
     - git submodule status
     - cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc
@@ -12,3 +17,15 @@ build:
     paths:
       - Prj/99_doc
     expire_in: 1 week    
+
+generatedocs:
+  stage: docgen
+  image: registry.gitlab.com/rajasrinivasan/docops:latest
+  script:
+    - cd Prj/99_doc/src ; quarto render
+  artifacts:
+    paths:
+      - Prj/99_doc/src/public
+    expire_in: 1 week
+  dependencies:
+    - buildapp
