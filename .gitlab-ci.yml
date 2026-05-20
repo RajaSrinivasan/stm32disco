@@ -16,7 +16,8 @@ buildapp:
   artifacts:
     paths:
       - Prj/99_doc
-    expire_in: 1 week    
+    expire_in: 1 week
+    
 
 generatedocs:
   stage: docgen
