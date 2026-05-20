@@ -7,7 +7,7 @@ variables:
 build:
   script:
     - git submodule status
-    - cd Prj ; ./buildall.sh ; ./codemdall.sh ; python3 pushdoc.py -D ./99_doc
+    - cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc
   artifacts:
     paths:
       - Prj/99_doc
