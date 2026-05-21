@@ -13,3 +13,5 @@
 | | (input not consumed) | RX = PA3 |
 | 04_crc, 04a_crc | Crc computation | CRC_Periph |
 | 05_button | External push button | PD0 |
+| 06_pot | Battery Voltage test | PB0 |
+| | Potentiometer | PB1 |
