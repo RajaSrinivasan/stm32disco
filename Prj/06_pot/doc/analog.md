@@ -53,6 +53,8 @@ Precision and accuracy are critical parameters to understand in the conversion p
 
 {{< include ../.codemd/tempfixed.md >}}
 
+Floating point operations are quite expensive in terms of cycles and has not been an inherent feature of embedded microcontrollers till recently. Still it might be wise to minimize reliance on floating point - in particular where convergence of algorithms is critical. Fixed point whereby internall computations are done in Integer should be evaluated in such contexts.  Support for fixed point is available natively in **Ada**.
+ 
 ### Experimental Setup and Results
 
 #### Onboard sensors - VBat & Temperature
