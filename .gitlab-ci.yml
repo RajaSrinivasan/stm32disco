@@ -3,7 +3,7 @@ image:
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
-
+  GIT_STRATEGY: clone
 stages:
   - build
   - docgen
