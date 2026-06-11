@@ -46,6 +46,7 @@ format:
       - bottom=1in
       - inner=1in
       - outer=1in
+    titlepage: true
 
 execute:
   echo: false
