@@ -11,6 +11,9 @@ book:
   author: 
     - name: "Raja Srinivasan"
       email: "rsrinivasan@alumni.iitm.ac.in"
+  page-footer:
+    left: "© 2026 Raja Srinivasan"
+    center: "All rights reserved"
   chapters:
     - index.qmd
     - hello.qmd
