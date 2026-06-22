@@ -3,10 +3,11 @@ image:
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
-
+  GIT_STRATEGY: clone
 stages:
   - build
   - docgen
+  - deploy
 
 buildapp:
   stage: build
@@ -30,3 +31,21 @@ generatedocs:
     expire_in: 1 week
   dependencies:
     - buildapp
+
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - mkdir public
+    - cp -r Prj/99_doc/src/public/* public/
+
+  artifacts:
+    paths:
+      - public
+
+  dependencies:
+    - generatedocs
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
