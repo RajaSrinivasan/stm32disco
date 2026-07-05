@@ -1,4 +1,6 @@
 with "../../adl/boards/stm32f407_discovery/stm32f407_discovery_full.gpr";
+with "../00_toolkit/toolkit.gpr";
+with "../common.gpr" ;
 with "config/timers_config.gpr";
 project Timers is
 
@@ -8,7 +10,8 @@ project Timers is
    for Object_Dir use "obj/" & Timers_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("timers.adb");
+   for Main use ("timers.adb" 
+                ,"sensorsob.adb");
 
   package Compiler renames STM32F407_Discovery_Full.Compiler;
 
