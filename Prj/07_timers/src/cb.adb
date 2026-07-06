@@ -3,12 +3,9 @@ with STM32.Board ;
 with toolkit.led ; 
 pragma Elaborate( toolkit.led );
 pragma Unreferenced( toolkit.led );
-with toolkit.logs ;
-pragma Elaborate( toolkit.logs );
-package body cb is
 
+package body cb is
    procedure LED_Toggle_Callback( timerno : Integer ) is
-      ledtoggle_cb : constant toolkit.logs.Source_Name_Type := "ledtog";
    begin
       if timerno = 7
       then
@@ -16,4 +13,14 @@ package body cb is
          stm32.Board.Toggle( stm32.Board.Green_LED );
       end if ;
    end LED_Toggle_Callback;
+
+   procedure SensorsOnboard_Callback( timerno : Integer ) is
+   begin
+      if timerno = 6
+      then
+         stm32.Board.Toggle( stm32.Board.Red_LED );
+         Ada.Synchronous_Task_Control.Set_True (TimeToReadSensors);
+      end if ;
+   end SensorsOnboard_Callback;
+
 end cb ;

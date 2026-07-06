@@ -27,13 +27,19 @@ package body toolkit.timers is
       end ISR7;
    end Handler;
 
-    procedure SetupBasic( tmr : access stm32.timers.Timer ; cb : UserCallback ) is
+    procedure SetupBasic( tmr : access stm32.timers.Timer ; cb : UserCallback ;
+                          cadence : cadence_type := One_Hz ) is
     begin      
       ucb := cb ;
       STM32.Device.Enable_Clock (tmr.all);
-      stm32.Timers.Configure( tmr.all ,
+      case cadence is
+         when One_Hz => stm32.Timers.Configure( tmr.all ,
                               Prescaler => 8399 , 
                               Period => 9999 );
+         when One_Fourth_Hz => stm32.Timers.Configure( tmr.all ,
+                               Prescaler => 41999 , 
+                               Period => 7999 );
+      end case ;
       stm32.timers.Set_Autoreload_Preload( tmr.all , true );
       stm32.timers.Enable_Interrupt (tmr.all, stm32.timers.Timer_Update_Interrupt);
       stm32.timers.Enable (tmr.all);
