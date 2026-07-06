@@ -1,0 +1,49 @@
+with stm32.Device ;
+with Ada.Interrupts.Names ;
+
+package body toolkit.timers is
+
+   ucb : UserCallback ;
+   protected Handler is
+      procedure ISR6
+        with Attach_Handler => Ada.Interrupts.Names.TIM6_DAC_Interrupt;
+      procedure ISR7
+        with Attach_Handler => Ada.Interrupts.Names.TIM7_Interrupt;
+
+   end Handler;
+
+   protected body Handler is
+      procedure ISR6 is
+      begin
+         STM32.Timers.Clear_Pending_Interrupt
+           (STM32.Device.Timer_6, STM32.Timers.Timer_Update_Interrupt);
+         ucb.all(6) ;
+      end ISR6;
+      procedure ISR7 is
+      begin
+         STM32.Timers.Clear_Pending_Interrupt
+           (STM32.Device.Timer_7, STM32.Timers.Timer_Update_Interrupt);
+         ucb.all(7) ;
+      end ISR7;
+   end Handler;
+
+    procedure SetupBasic( tmr : access stm32.timers.Timer ; cb : UserCallback ;
+                          cadence : cadence_type := One_Hz ) is
+    begin      
+      ucb := cb ;
+      STM32.Device.Enable_Clock (tmr.all);
+      case cadence is
+         when One_Hz => stm32.Timers.Configure( tmr.all ,
+                              Prescaler => 8399 , 
+                              Period => 9999 );
+         when One_Fourth_Hz => stm32.Timers.Configure( tmr.all ,
+                               Prescaler => 41999 , 
+                               Period => 7999 );
+      end case ;
+      stm32.timers.Set_Autoreload_Preload( tmr.all , true );
+      stm32.timers.Enable_Interrupt (tmr.all, stm32.timers.Timer_Update_Interrupt);
+      stm32.timers.Enable (tmr.all);
+
+    end SetupBasic;
+
+end toolkit.timers;     
