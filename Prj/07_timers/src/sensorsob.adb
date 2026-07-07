@@ -1,8 +1,7 @@
 with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Interfaces;        use Interfaces;
-with GNAT.Source_Info;
-use GNAT.Source_Info;
-with Ada.Synchronous_Task_Control ;
+with GNAT.Source_Info;  use GNAT.Source_Info;
+with Ada.Synchronous_Task_Control;
 
 -- STM32F4 Discovery board has a set of ADC's. The VRef, the MCU temperature and Vbat can be
 -- read using the ADCs. This projectlet demonstrates the configuration and reading of these values.
@@ -20,11 +19,11 @@ pragma Elaborate (toolkit.led);
 
 with toolkit.ADC;
 
-with toolkit.timers ;
-with cb ;
+with toolkit.timers;
+with cb;
 
 procedure sensorsob is
-   myname     : toolkit.logs.Source_Name_Type := "......";
+   myname : toolkit.logs.Source_Name_Type := "......";
 
    VBat, Temp : Unsigned_16;
 
@@ -39,11 +38,15 @@ begin
       drop   => Ada.Strings.Right,
       pad    => ' ');
    toolkit.adc.Initialize_Onboard_Channels;
-   toolkit.timers.SetupBasic (toolkit.timers.basic_1 , cb.SensorsOnboard_Callback'Access , toolkit.timers.One_Fourth_Hz );
-   toolkit.timers.SetupBasic (toolkit.timers.basic_2 , cb.LED_Toggle_Callback'Access );
+   toolkit.timers.SetupBasic
+     (toolkit.timers.basic_1,
+      cb.SensorsOnboard_Callback'Access,
+      toolkit.timers.One_Fourth_Hz);
+   toolkit.timers.SetupBasic
+     (toolkit.timers.basic_2, cb.LED_Toggle_Callback'Access);
    loop
-      Ada.Synchronous_Task_Control.Suspend_Until_True(cb.TimeToReadSensors) ;
-      toolkit.adc.Read(VBat,Temp);
+      Ada.Synchronous_Task_Control.Suspend_Until_True (cb.TimeToReadSensors);
+      toolkit.adc.Read (VBat, Temp);
       VBatf := toolkit.adc.Raw_To_Volts_Vbat (VBat);
       TempF := toolkit.adc.Raw_To_Celsius (Temp);
       toolkit.logs.logger.Put_Line
