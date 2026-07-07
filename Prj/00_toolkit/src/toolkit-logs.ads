@@ -21,7 +21,7 @@ package Toolkit.Logs is
      with Priority => System.Priority'Last
    is
 
-      procedure Put_Line
+      entry Put_Line
         (this   : String;
          level  : message_level_type := INFORMATIONAL;
          source : Source_Name_Type := Default_Source_Name ;

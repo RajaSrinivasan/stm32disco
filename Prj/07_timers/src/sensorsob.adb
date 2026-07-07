@@ -40,6 +40,7 @@ begin
       pad    => ' ');
    toolkit.adc.Initialize_Onboard_Channels;
    toolkit.timers.SetupBasic (toolkit.timers.basic_1 , cb.SensorsOnboard_Callback'Access , toolkit.timers.One_Fourth_Hz );
+   toolkit.timers.SetupBasic (toolkit.timers.basic_2 , cb.LED_Toggle_Callback'Access );
    loop
       Ada.Synchronous_Task_Control.Suspend_Until_True(cb.TimeToReadSensors) ;
       toolkit.adc.Read(VBat,Temp);

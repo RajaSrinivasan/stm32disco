@@ -3,7 +3,9 @@ with Ada.Interrupts.Names ;
 
 package body toolkit.timers is
 
-   ucb : UserCallback ;
+   ucb_isr6 : UserCallback ;
+   ucb_isr7 : UserCallback ;
+
    protected Handler is
       procedure ISR6
         with Attach_Handler => Ada.Interrupts.Names.TIM6_DAC_Interrupt;
@@ -17,20 +19,26 @@ package body toolkit.timers is
       begin
          STM32.Timers.Clear_Pending_Interrupt
            (STM32.Device.Timer_6, STM32.Timers.Timer_Update_Interrupt);
-         ucb.all(6) ;
+         ucb_isr6.all(6) ;
       end ISR6;
       procedure ISR7 is
       begin
          STM32.Timers.Clear_Pending_Interrupt
            (STM32.Device.Timer_7, STM32.Timers.Timer_Update_Interrupt);
-         ucb.all(7) ;
+         ucb_isr7.all(7) ;
       end ISR7;
    end Handler;
 
     procedure SetupBasic( tmr : access stm32.timers.Timer ; cb : UserCallback ;
                           cadence : cadence_type := One_Hz ) is
-    begin      
-      ucb := cb ;
+    begin    
+      if tmr = basic_1
+      then  
+         ucb_isr6 := cb ;
+      elsif tmr = basic_2
+      then
+         ucb_isr7 := cb ;
+      end if ;
       STM32.Device.Enable_Clock (tmr.all);
       case cadence is
          when One_Hz => stm32.Timers.Configure( tmr.all ,
