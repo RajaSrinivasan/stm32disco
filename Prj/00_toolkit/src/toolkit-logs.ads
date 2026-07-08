@@ -20,13 +20,17 @@ package Toolkit.Logs is
 
      with Priority => System.Priority'Last
    is
-
+      -- Application interface. Enables different tasks to send logs without
+      -- interfering with each other. The entry serializes the access to this
+      -- object or facility
       entry Put_Line
         (this     : String;
          level    : message_level_type := INFORMATIONAL;
          source   : Source_Name_Type := Default_Source_Name;
          fieldsep : Character := ' ');
 
+      -- Used only by the owner of the channel ie the log record generator.
+      -- Still need to coordiate access to the channel. The entry ensures that
       entry Get
         (msg    : in out Message_Buffers.Message;
          level  : out message_level_type;

@@ -92,10 +92,6 @@ package body toolkit.logs is
             Initialize;
             initialized := True;
          end if;
-         --  if payloadlen /= 0
-         --  then
-         --     return ;
-         --  end if ;
          Separator := fieldsep;
          buffer (1 .. this'Length) := this;
          payloadlen := this'Length;
