@@ -30,6 +30,10 @@ function process_logfile(filename,keyword,tbl)
 				if occursin("Ticker",logline)
 					tv=fields[6]
 					tickerval=parse(Int,tv)
+					if tickerval > seconds_in_a_day
+						num_days = div(tickerval,seconds_in_a_day)
+						seconds += num_days * seconds_in_a_day
+					end
 					tdiff=seconds-tickerval
 					if !(tdiff in tbl.diff)
 						push!(tbl,(seconds,tickerval,tdiff))
@@ -46,6 +50,7 @@ begin
 	process_logfile("logfile1.txt","Ticker",tickertable)
 	process_logfile("logfile2.txt","Ticker",tickertable)
 	process_logfile("logfile3.txt","Ticker",tickertable)
+	process_logfile("logfile4.txt","Ticker",tickertable)
 	tickertable
 end
 

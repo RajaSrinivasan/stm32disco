@@ -77,5 +77,7 @@ Analyzing the above the difference is the timestamp (from the RTC) and the ticke
 | 52860 | 51039 | 1821 |
 | 84037 | 81126 | 2911 |
 | 84058 | 81146 | 2912 |
+| 91024 | 87866 | 3158 |
+| 91045 | 87886 | 3159 |
 
-As the above table indicates the RTC appears to be ahead of the timer interrupts. In fact over a day, the difference is approaching 1 hour!
+As the above table indicates the RTC (the column timestamp) appears to be ahead of the timer interrupts. In fact over a day, the difference is approaching 1 hour!
