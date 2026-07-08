@@ -44,6 +44,7 @@ begin
       toolkit.timers.One_Fourth_Hz);
    toolkit.timers.SetupBasic
      (toolkit.timers.basic_2, cb.LED_Toggle_Callback'Access);
+   -- codemd: begin segment=adcwait caption="Wait for timer"
    loop
       Ada.Synchronous_Task_Control.Suspend_Until_True (cb.TimeToReadSensors);
       toolkit.adc.Read (VBat, Temp);
@@ -60,4 +61,5 @@ begin
          & TempF'Image,
          source => myname);
    end loop;
+   -- codemd: end
 end sensorsob;

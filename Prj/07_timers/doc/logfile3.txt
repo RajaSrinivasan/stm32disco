@@ -1,0 +1,26 @@
+23:20:37   -I-   [cb    ]  Ticker  81126
+23:20:38   -I-   [cb    ]  Ticker  81127
+23:20:39   -I-   [cb    ]  Ticker  81128
+23:20:40   -I-   [sensor]   VBat=  1404 VBatF=  4.5 Temp=  1059 TempF=  62.3
+23:20:40   -I-   [cb    ]  Ticker  81129
+23:20:41   -I-   [cb    ]  Ticker  81130
+23:20:42   -I-   [cb    ]  Ticker  81131
+23:20:43   -I-   [cb    ]  Ticker  81132
+23:20:44   -I-   [sensor]   VBat=  1401 VBatF=  4.5 Temp=  1059 TempF=  62.3
+23:20:44   -I-   [cb    ]  Ticker  81133
+23:20:45   -I-   [cb    ]  Ticker  81134
+23:20:46   -I-   [cb    ]  Ticker  81135
+23:20:47   -I-   [cb    ]  Ticker  81136
+23:20:48   -I-   [sensor]   VBat=  1395 VBatF=  4.4 Temp=  1062 TempF=  63.3
+23:20:48   -I-   [cb    ]  Ticker  81137
+23:20:49   -I-   [cb    ]  Ticker  81138
+23:20:50   -I-   [cb    ]  Ticker  81139
+23:20:51   -I-   [cb    ]  Ticker  81140
+23:20:52   -I-   [sensor]   VBat=  1419 VBatF=  4.5 Temp=  1059 TempF=  62.3
+23:20:52   -I-   [cb    ]  Ticker  81141
+23:20:53   -I-   [cb    ]  Ticker  81142
+23:20:54   -I-   [cb    ]  Ticker  81143
+23:20:55   -I-   [cb    ]  Ticker  81144
+23:20:56   -I-   [sensor]   VBat=  1393 VBatF=  4.4 Temp=  1060 TempF=  62.6
+23:20:56   -I-   [cb    ]  Ticker  81145
+23:20:58   -I-   [cb    ]  Ticker  81146

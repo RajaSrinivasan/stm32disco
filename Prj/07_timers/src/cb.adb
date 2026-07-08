@@ -11,6 +11,7 @@ with toolkit.logs;
 package body cb is
 
    task TimeReporter;
+
    task body TimeReporter is
       myname     : toolkit.logs.Source_Name_Type := "......";
       oldcounter : Integer := 0;
@@ -20,6 +21,7 @@ package body cb is
          Target => myname,
          drop   => Ada.Strings.Right,
          pad    => ' ');
+   -- codemd: begin segment=ticker caption="Report ticker value"
       loop
          delay 1.0;
          if oldcounter /= LED_Toggle_Count then
@@ -28,6 +30,7 @@ package body cb is
               ("Ticker " & oldcounter'Image, source => myname);
          end if;
       end loop;
+   -- codemd: end
    end TimeReporter;
    procedure LED_Toggle_Callback (timerno : Integer) is
    begin
@@ -37,6 +40,7 @@ package body cb is
       end if;
    end LED_Toggle_Callback;
 
+-- codemd: begin segment=event caption="Eventflag interface"
    procedure SensorsOnboard_Callback (timerno : Integer) is
    begin
       if timerno = 6 then
@@ -44,5 +48,6 @@ package body cb is
          Ada.Synchronous_Task_Control.Set_True (TimeToReadSensors);
       end if;
    end SensorsOnboard_Callback;
+-- codemd: end
 
 end cb;
