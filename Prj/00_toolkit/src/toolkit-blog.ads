@@ -9,9 +9,66 @@ with Ada.Synchronous_Task_Control; use Ada.Synchronous_Task_Control;
 package toolkit.blog is
    pragma Elaborate_Body ;
 
+   -- Protocol Overview:
+   -- Controller:
+   --  Initial State:
+   --  Controller will send out a Sync_Payload at 1 Hz at the beginning
+   --   When Controller receives a Msg_DateTime , it will stop sending these
+   --   and transitions to Application Data State
+   --  Application Data State:
+   --   Start sending out an Application Data packets
+   --   Once App Data packets are started, Controller will expect 
+   --     to receive a Msg_DateTime every minute. Failure to receive this 
+   --     for 3 minutes will cause the Controller to go back to 
+   --     Initial State
+   --   If the application requires other inputs like setpoints, these
+   --      will serve as a heartbeat (instead of Msg_DateTime)
+   -- Supervisor:
+   --   Initial State:
+   --     Upon Startup, send Msg_DateTime to Controller. 
+   --     Wait for a complete packet
+   --     Start handling packets
+   --   Message Processing:
+   --     If no messages are received for 1 minute, go back to Initial State
+
+   -- Anytime a message reception indicates an error,
+   --   either hardware or checksum or others, go back to the Initial State
+   
+   -- Packet Structure:
+   -- 1 byte begin byte (0x55)
+   -- 1 byte packet type
+   -- 1 byte payload length
+   -- n bytes payload (n = payload length)
+   -- 1 byte checksum (sum of all bytes mod 256) 
+
+   -- Receiver waits for packet begin byte. Discards all other bytes.
+   -- Then bytes are captured until payload length is received. 
+   --  The payload length bytes are then captured, the last byte
+   --  being the checksum.
+   --  Checksum is verified. 
+   --  If checksum is valid, the packet is considered complete. 
+   --  If not, the packet is discarded and the receiver waits for 
+   --  the next packet begin byte.
+
    MAX_PACKET_SIZE : constant := 100 ;
-   MSG_OVERHEAD : constant := 8 ;
+   MSG_OVERHEAD : constant Storage_Offset := 1       -- begin byte
+                        + 1       -- packet type
+                        + 1       -- payload length
+                        + 1 ;     -- checksum
    MAX_PAYLOAD_SIZE : constant := MAX_PACKET_SIZE - MSG_OVERHEAD ;
+
+   subtype Message_Type is Storage_Element ;
+   Msg_Text : constant Message_Type      := 16#00# ;
+   Msg_Binary : constant Message_Type    := 16#01# ;
+
+   Msg_Sync : constant Message_Type      := 16#80# ;
+   Msg_DateTime : constant Message_Type  := 16#81# ;
+   
+   subtype Special_Bytes is Storage_Element ;
+   packet_begend : constant Special_Bytes := 16#55# ;
+
+   type payload_type is array (integer range <>) of Storage_Element;
+   Sync_Payload : constant payload_type :=  ( 16#17# , 16#01# , 16#22# , 16#07#) ;
 
    type BinaryMessage is abstract tagged limited private;
    function Length (This : BinaryMessage'Class) return Storage_Offset with Inline;
@@ -37,32 +94,20 @@ package toolkit.blog is
                   Payload_length : out Storage_Offset ) with
             Pre => Payload'Length >= MAX_PAYLOAD_SIZE ;
 
-   subtype Message_Type is Storage_ELement ;
-   Msg_Text : constant Message_Type      := 16#00# ;
-   Msg_Start : constant Message_Type     := 16#80# ;
-   Msg_DateTime : constant Message_Type  := 16#81# ;
-   
-   Msg_Malformed : constant Message_Type := 16#fe# ;
-   Msg_BufOvfl : constant  Message_Type  := 16#ff# ;
-private
-   packet_begin : constant Message_Type := 16#55#;
-   packet_end   : constant Message_Type := 16#AA#;
 
-   Overhead : constant Storage_Offset := 1       -- beg
-                        + 1       -- payload length
-                        + 1       -- packet type
-                        + 1 ;     -- checksum
+
+private
 
    BEG_IDX : constant := 1 ;
-   LEN_IDX : constant := 2;
    TYPE_IDX : constant := 3;
+   LEN_IDX : constant := 3;
    PAYLOAD_IDX : constant := 4 ;
-
+   -- Checksum is last byte of packet, so it is at index LEN_IDX + 
+   --   payload length (content at LEN_IDX))
    type BinaryMessage is abstract tagged limited
    record
       Data : Storage_Array (1 .. MAX_PACKET_SIZE ) ;
       Next_Idx : Storage_Offset := 1 ;
    end record;
-
 
 end toolkit.blog ;
