@@ -11,7 +11,6 @@ package body toolkit.timers is
       with Attach_Handler => Ada.Interrupts.Names.TIM6_DAC_Interrupt;
       procedure ISR7
       with Attach_Handler => Ada.Interrupts.Names.TIM7_Interrupt;
-
    end Handler;
 
    protected body Handler is
@@ -21,12 +20,17 @@ package body toolkit.timers is
            (STM32.Device.Timer_6, STM32.Timers.Timer_Update_Interrupt);
          ucb_isr6.all (6);
       end ISR6;
+      -- codemd: begin segment=basictmrisr caption="Interrupt Service Routine"
       procedure ISR7 is
       begin
+         -- Required to clear the interrupt state with minimal delay.
+         -- The user callback can focus on its own functions
          STM32.Timers.Clear_Pending_Interrupt
            (STM32.Device.Timer_7, STM32.Timers.Timer_Update_Interrupt);
+         -- invoke user callback. The callback should also be extremely fast 
          ucb_isr7.all (7);
       end ISR7;
+      -- codemd: end
    end Handler;
 
    procedure SetupBasic
@@ -39,6 +43,8 @@ package body toolkit.timers is
       elsif tmr = basic_2 then
          ucb_isr7 := cb;
       end if;
+
+      -- codemd: begin segment=basicinit caption="Initialization - basic timers"
       STM32.Device.Enable_Clock (tmr.all);
       case cadence is
          when One_Hz =>
@@ -53,6 +59,7 @@ package body toolkit.timers is
       stm32.timers.Enable_Interrupt
         (tmr.all, stm32.timers.Timer_Update_Interrupt);
       stm32.timers.Enable (tmr.all);
+      -- codemd: end
 
    end SetupBasic;
 

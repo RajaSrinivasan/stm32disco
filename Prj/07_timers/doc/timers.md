@@ -27,9 +27,22 @@ The digitized values and the counter itself will be logged which can be analyzed
 
 ### Toolkit Support
 
+Timers are of course very dependent on the hardware - the microcontroller architecture and the board design. The package **toolkit.timers** is designed for the discovery board we are using in this set of projectlets. This pattern will lend itself and has to be adapted to the specific hardware. 
+
+{{< include ../.codemd/basictimer.md >}}
+
+In this projectlet, we use the 2 most basic timers on our circuit board. The initializations required are very simple:
+
+{{< include ../.codemd/basicinit.md >}}
+
+The toolkit provides an intermediary ISR in order to take care of required housekeeping such as dismissing the interrupt and then the application callback is invoked:
+
+{{< include ../.codemd/basictmrisr.md >}}
+
+
 ### Interfacing the Interrupts and application
 
-Interrupts are serviced by **Interrupt Service Routine** (ISR)s. In other words, the application installs an ISR which is invoked when the interrupt is generated. The ISR in turn needs to perform the function needed by the application. The ISR is required to be fast and does not have the flexibility to perform lengthy operations. For the specific timers used in this projectlet, 2 **callback**s are used.
+Interrupts are serviced by **Interrupt Service Routine** (ISR)s. In other words, the application installs an ISR (handled in our design by the toolkit) which is invoked when the interrupt is generated. The ISR in turn needs to perform the function needed by the application. The ISR is required to be fast and does not have the flexibility to perform lengthy operations. For the specific timers used in this projectlet, 2 **callback**s are used.
 
 {{< include ../.codemd/cbint.md >}}
 
@@ -48,6 +61,16 @@ In the case of the SensorsOnboard_Callback the ISR will just indicate that the i
 {{< include ../.codemd/adcwait.md >}}
 
 The application will wait on the Suspension_Object to perform the (lengthy) operation such as ADC as illustrated above. In addition to conversion, the data is sent to a **log** which is also somewhat lengthy. With this synchronization method there are no **delay**s needed.
+
+### Log generation
+
+We had briefly reviewed the logging support in an earlier chapter. To summarize, from the microcontroller, an outgoing log channel can be established which can be handled by a host using a serial communication discipline. In a typical device, there are multiple independent **task**s each performing a distinct operation. For example, an application may feature a task (thread) to: read a temperature sensor, read an ambient light intensity sensor and another to keep a set of annunciators to indicate the state of the application.
+
+Services that are available at the controller level will then be shared among the different tasks; logging being such a service. Physically the logging service might utilize a Serial port at the low level, transmitting and receiving octets. Different tasks then will queue their log message to a central resource **protected** in Ada terminology to serialize access to this channel. Another task controlling the serial port will then dequeue the messages and have them transmitted.
+
+The **cli** service discussed earlier performed the inverse namely received octets on the serial port and executed the recognized command lines so received. 
+
+The key insight we gain is a design to implement shared resources.
 
 ## Results
 
@@ -81,3 +104,13 @@ Analyzing the above the difference is the timestamp (from the RTC) and the ticke
 | 91045 | 87886 | 3159 |
 
 As the above table indicates the RTC (the column timestamp) appears to be ahead of the timer interrupts. In fact over a day, the difference is approaching 1 hour!
+
+## Development Insights
+
+Hard realtime applications forces us to analyze the performance aspects very carefully. By necessity computations that can be tightly bound and predictable may be implemented in ISRs while more lengthy operations such as ADC or unpredictable operations like convergence in some computation are not appropriate for ISRs.
+
+In this projectlet, the language runtime provided **Ada.Synchronous_Task_Control** is utilized as a synchronization mechanism. The ISR sets the event to true and the application can wait for this before performing one of the expensive operations. In a general purpose **RTOS** (Real Time Operating System) such as **Zephyr** the analog might be **event flag**s.
+
+### Inter task messaging
+
+The interface provided to the Logging facility can be generalized as an inter task messaging facility. Ada tasks on a platform such as **linux** support such messaging; in the embedded profiles we are using, every task can have its own message queue in the above pattern.

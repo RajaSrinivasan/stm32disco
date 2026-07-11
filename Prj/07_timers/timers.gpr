@@ -4,7 +4,8 @@ with "../common.gpr" ;
 with "config/timers_config.gpr";
 project Timers is
 
-   for Runtime ("Ada") use STM32F407_Discovery_Full'Runtime("Ada");
+   -- for Runtime ("Ada") use STM32F407_Discovery_Full'Runtime("Ada");
+   for Runtime ("Ada") use common.Runtime ;
    for Target use "arm-eabi";
    for Source_Dirs use ("src/", "config/");
    for Object_Dir use "obj/" & Timers_Config.Build_Profile;
