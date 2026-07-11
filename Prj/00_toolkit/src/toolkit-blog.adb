@@ -15,7 +15,7 @@ package body toolkit.blog is
                     Payload : Storage_Array ; 
                     Mtype : Storage_Element ) is
    begin
-      This.Data( BEG_IDX ) := packet_begin ;
+      This.Data( BEG_IDX ) := packet_begend ;
       This.Data( LEN_IDX ) := payload'length ;
       This.Data( TYPE_IDX ) := Mtype ;
       for pl in payload'Range
@@ -31,7 +31,7 @@ package body toolkit.blog is
                   done : out boolean ) is
    begin
       if This.Next_Idx = 0 or 
-         This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + Overhead 
+         This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + MSG_OVERHEAD 
       then
          Clear( This ) ;
          done := true ;
@@ -48,14 +48,14 @@ package body toolkit.blog is
                        done : out boolean ) is
    begin
       if This.Next_Idx = 1 then
-         if Input = packet_begin then
+         if Input = packet_begend then
             This.Data(BEG_IDX) := input ;
             This.Next_Idx := This.Next_Idx + 1 ;
          end if ;
          done := false ;
          return ;
       end if ;
-      If This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + Overhead then
+      If This.Next_Idx > Storage_Offset(This.Data( LEN_IDX )) + MSG_OVERHEAD then
          -- compute CRC and set error status if needed
          done := true ;
          return ;
