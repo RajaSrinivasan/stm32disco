@@ -23,6 +23,7 @@ book:
     - liborg.qmd
     - button.qmd
     - analog.qmd
+    - timers.qmd
   appendices:
     - appendix-a.qmd
 

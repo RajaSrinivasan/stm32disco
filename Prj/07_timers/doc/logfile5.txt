@@ -1,0 +1,33 @@
+15:06:06   -I-   [cb    ]  Ticker  135774
+15:06:07   -I-   [cb    ]  Ticker  135775
+15:06:08   -I-   [cb    ]  Ticker  135776
+15:06:08   -I-   [sensor]   VBat=  1417 VBatF=  4.5 Temp=  1056 TempF=  61.3
+15:06:09   -I-   [cb    ]  Ticker  135777
+15:06:10   -I-   [cb    ]  Ticker  135778
+15:06:11   -I-   [cb    ]  Ticker  135779
+15:06:12   -I-   [cb    ]  Ticker  135780
+15:06:12   -I-   [sensor]   VBat=  1399 VBatF=  4.5 Temp=  1054 TempF=  60.7
+15:06:13   -I-   [cb    ]  Ticker  135781
+15:06:14   -I-   [cb    ]  Ticker  135782
+15:06:15   -I-   [cb    ]  Ticker  135783
+15:06:16   -I-   [cb    ]  Ticker  135784
+15:06:16   -I-   [sensor]   VBat=  1415 VBatF=  4.5 Temp=  1048 TempF=  58.8
+15:06:17   -I-   [cb    ]  Ticker  135785
+15:06:18   -I-   [cb    ]  Ticker  135786
+15:06:19   -I-   [cb    ]  Ticker  135787
+15:06:20   -I-   [cb    ]  Ticker  135788
+15:06:21   -I-   [sensor]   VBat=  1401 VBatF=  4.5 Temp=  1056 TempF=  61.3
+15:06:21   -I-   [cb    ]  Ticker  135789
+15:06:22   -I-   [cb    ]  Ticker  135790
+15:06:23   -I-   [cb    ]  Ticker  135791
+15:06:24   -I-   [cb    ]  Ticker  135792
+15:06:25   -I-   [sensor]   VBat=  1397 VBatF=  4.5 Temp=  1058 TempF=  62.0
+15:06:25   -I-   [cb    ]  Ticker  135793
+15:06:26   -I-   [cb    ]  Ticker  135794
+15:06:28   -I-   [cb    ]  Ticker  135795
+15:06:29   -I-   [cb    ]  Ticker  135796
+15:06:29   -I-   [sensor]   VBat=  1419 VBatF=  4.5 Temp=  1054 TempF=  60.7
+15:06:30   -I-   [cb    ]  Ticker  135797
+15:06:31   -I-   [cb    ]  Ticker  135798
+15:06:32   -I-   [cb    ]  Ticker  135799
+15:06:33   -I-   [cb    ]  Ticker  135800

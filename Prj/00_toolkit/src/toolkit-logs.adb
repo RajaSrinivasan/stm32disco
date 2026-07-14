@@ -75,26 +75,23 @@ package body toolkit.logs is
       end case;
    end Image;
 
-   Separator : Character := ' ' ;
+   Separator : Character := ' ';
 
    protected body Logger
      with Priority => System.Priority'Last
    is
-      procedure Put_Line
-        (this   : String;
-         level  : message_level_type := INFORMATIONAL;
-         source : Source_Name_Type := Default_Source_Name ;
+      entry Put_Line
+        (this     : String;
+         level    : message_level_type := INFORMATIONAL;
+         source   : Source_Name_Type := Default_Source_Name;
          fieldsep : Character := ' ')
+        when payloadlen = 0
       is
       begin
          if not initialized then
             Initialize;
             initialized := True;
          end if;
-         if payloadlen /= 0
-         then
-            return ;
-         end if ;
          Separator := fieldsep;
          buffer (1 .. this'Length) := this;
          payloadlen := this'Length;
@@ -131,10 +128,11 @@ package body toolkit.logs is
             & " "
             & Image (ml)
             & " "
-            & Separator 
+            & Separator
             & " ["
             & src
-            & "] " & Separator 
+            & "] "
+            & Separator
             & msg.Content);
       end loop;
    end Service_Type;
