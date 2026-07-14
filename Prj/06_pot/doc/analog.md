@@ -108,6 +108,18 @@ A potentiometer is a little more interesting. With the ability to move the tap, 
 
 ![Potentiometer](potentio1.png)
 
+#### Fader
+
+Even more interesting is to generate a varying voltage to feed into the ADC. To achieve this, it is straightforward to use an [**Arduino UNO**](https://www.arduino.cc/). In this case we adapt the ***fader*** example adding a capacitor to smooth out the variations - thus generating a stable voltage. The ADC pin is now connected to this output.
+
+![Fader driver](faderdriver.png)
+
+And now the application reads a varying voltage and plotting the voltages yields:
+
+![LED Fader](fader1.png)
+
+Please note that the fader operates with 30 millisecond gap while the digitizer operates at 1 Hz.
+
 ## Development Insights
 
 Analog to Digital conversion is perhaps the most critical component of any embedded system. The challenge of dealing with the physics (or any other natural phenomena) starts with sensing and converting the result to a digital form. While most development kits incorporate an ADC, production devices will need a higher quality converter. Sampling rate, compensation for ambient temperature, dealing with supply voltage jitter are some of the challenges that will determine the success of the device - leading to the choice of specialized ADCs.
