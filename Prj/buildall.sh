@@ -10,4 +10,4 @@ pushd 04_crc ; alr build ; popd
 pushd 04a_crc ; alr build ; popd
 pushd 05_button ; alr build ; popd
 pushd 06_pot ; alr build ; popd
-
+pushd 07_timers ; alr build ; popd

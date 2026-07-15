@@ -10,3 +10,4 @@ pushd 04_crc ; source ../makedoc.sh ; popd
 pushd 04a_crc ; source ../makedoc.sh ; popd
 pushd 05_button ; source ../makedoc.sh ; popd
 pushd 06_pot ; source ../makedoc.sh ; popd
+pushd 07_timers ; source ../makedoc.sh ; popd

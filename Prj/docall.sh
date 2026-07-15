@@ -8,3 +8,4 @@ pushd 04_crc/doc ; quarto render  ; popd
 pushd 04a_crc/doc ; quarto render  ; popd
 pushd 05_button/doc ; quarto render  ; popd
 pushd 06_pot/doc ; quarto render  ; popd
+pushd 07_timers/doc ; quarto render ; popd
