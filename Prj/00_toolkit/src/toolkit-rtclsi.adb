@@ -26,7 +26,7 @@ package body toolkit.rtclsi is
       -- Step 3: Enable LSI (Low Speed Internal oscillator)
       RCC_Periph.CSR.LSION := True;
 
-      -- Step 4: Wait for LSI to be ready (usually very fast, ~100ÃÂÃÂ¼s)
+      -- Step 4: Wait for LSI to be ready (usually very fast, ~100ÃÂÃÂÃÂÃÂ¼s)
       while not RCC_Periph.CSR.LSIRDY loop
          null;
       end loop;

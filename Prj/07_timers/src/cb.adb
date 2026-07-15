@@ -21,7 +21,7 @@ package body cb is
          Target => myname,
          drop   => Ada.Strings.Right,
          pad    => ' ');
-   -- codemd: begin segment=ticker caption="Report ticker value"
+      -- codemd: begin segment=ticker caption="Report ticker value"
       loop
          delay 1.0;
          if oldcounter /= LED_Toggle_Count then
@@ -30,7 +30,7 @@ package body cb is
               ("Ticker " & oldcounter'Image, source => myname);
          end if;
       end loop;
-   -- codemd: end
+      -- codemd: end
    end TimeReporter;
    procedure LED_Toggle_Callback (timerno : Integer) is
    begin
@@ -40,19 +40,18 @@ package body cb is
       end if;
    end LED_Toggle_Callback;
 
-   procedure SetDutyCycle_Callback( timerno : Integer ) is
+   procedure SetDutyCycle_Callback (timerno : Integer) is
    begin
       if timerno = 6 then
-         if dutycycle < DutyCycleRange'Last
-         then
+         if dutycycle < DutyCycleRange'Last then
             dutycycle := @ + 1;
          else
-            dutycycle := DutyCycleRange'first ;
-         end if ;   
+            dutycycle := DutyCycleRange'first;
+         end if;
       end if;
    end SetDutyCycle_Callback;
 
--- codemd: begin segment=event caption="Eventflag interface"
+   -- codemd: begin segment=event caption="Eventflag interface"
    procedure SensorsOnboard_Callback (timerno : Integer) is
    begin
       if timerno = 6 then
@@ -60,6 +59,6 @@ package body cb is
          Ada.Synchronous_Task_Control.Set_True (TimeToReadSensors);
       end if;
    end SensorsOnboard_Callback;
--- codemd: end
+   -- codemd: end
 
 end cb;

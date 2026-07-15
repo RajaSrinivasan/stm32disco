@@ -27,7 +27,7 @@ package body toolkit.timers is
          -- The user callback can focus on its own functions
          STM32.Timers.Clear_Pending_Interrupt
            (STM32.Device.Timer_7, STM32.Timers.Timer_Update_Interrupt);
-         -- invoke user callback. The callback should also be extremely fast 
+         -- invoke user callback. The callback should also be extremely fast
          ucb_isr7.all (7);
       end ISR7;
       -- codemd: end
@@ -50,9 +50,11 @@ package body toolkit.timers is
          when One_Hz =>
             stm32.Timers.Configure
               (tmr.all, Prescaler => 8399, Period => 9999);
+
          when One_KHz =>
             stm32.Timers.Configure
-              (tmr.all, Prescaler => 16799 , Period => 499 );
+              (tmr.all, Prescaler => 16799, Period => 499);
+
          when One_Fourth_Hz =>
             stm32.Timers.Configure
               (tmr.all, Prescaler => 41999, Period => 7999);
@@ -65,15 +67,13 @@ package body toolkit.timers is
 
    end SetupBasic;
 
-
    procedure SetupPWM
-   (modulator : in out STM32.PWM.PWM_Modulator;
+     (modulator : in out STM32.PWM.PWM_Modulator;
       tmr       : not null access STM32.Timers.Timer;
       Channel   : STM32.Timers.Timer_Channel;
       Point     : STM32.GPIO.GPIO_Point;
       Alternate : STM32.GPIO_Alternate_Function;
-      Cadence   : STM32.PWM.Hertz := 30_000)
-   is
+      Cadence   : STM32.PWM.Hertz := 30_000) is
    begin
       --  1. Gate peripheral clocks
       STM32.Device.Enable_Clock (tmr.all);
@@ -84,7 +84,7 @@ package body toolkit.timers is
 
       --  3. Attach channel to GPIO pin with alternate function
       STM32.PWM.Attach_PWM_Channel
-      (modulator,
+        (modulator,
          tmr,
          Channel,
          Point,

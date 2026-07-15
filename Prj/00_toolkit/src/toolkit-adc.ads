@@ -14,8 +14,7 @@ package toolkit.adc is
 
    -- codemd: begin segment=tempfixed caption="Match the measurement accuracy"
    type Temperature_Type is delta 0.1 digits 3;
-   function Raw_To_Celsius (Raw : Unsigned_16) 
-            return Temperature_Type;
+   function Raw_To_Celsius (Raw : Unsigned_16) return Temperature_Type;
    -- codemd: end
 
    function Connect
