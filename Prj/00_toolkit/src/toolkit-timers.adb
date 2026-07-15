@@ -50,7 +50,9 @@ package body toolkit.timers is
          when One_Hz =>
             stm32.Timers.Configure
               (tmr.all, Prescaler => 8399, Period => 9999);
-
+         when One_KHz =>
+            stm32.Timers.Configure
+              (tmr.all, Prescaler => 16799 , Period => 499 );
          when One_Fourth_Hz =>
             stm32.Timers.Configure
               (tmr.all, Prescaler => 41999, Period => 7999);
@@ -63,4 +65,38 @@ package body toolkit.timers is
 
    end SetupBasic;
 
+
+   procedure SetupPWM
+   (modulator : in out STM32.PWM.PWM_Modulator;
+      tmr       : not null access STM32.Timers.Timer;
+      Channel   : STM32.Timers.Timer_Channel;
+      Point     : STM32.GPIO.GPIO_Point;
+      Alternate : STM32.GPIO_Alternate_Function;
+      Cadence   : STM32.PWM.Hertz := 30_000)
+   is
+   begin
+      --  1. Gate peripheral clocks
+      STM32.Device.Enable_Clock (tmr.all);
+      STM32.Device.Enable_Clock (Point.Periph.all);
+
+      --  2. Configure timer frequency for requested cadence
+      STM32.PWM.Configure_PWM_Timer (tmr, Cadence);
+
+      --  3. Attach channel to GPIO pin with alternate function
+      STM32.PWM.Attach_PWM_Channel
+      (modulator,
+         tmr,
+         Channel,
+         Point,
+         Alternate,
+         Polarity => STM32.Timers.High,
+         AF_Speed => STM32.GPIO.Speed_High);
+
+      --  4. Start the counter
+      STM32.Timers.Enable (tmr.all);
+
+      --  5. Enable PWM output and set default duty cycle
+      modulator.Enable_Output;
+      modulator.Set_Duty_Cycle (50);
+   end SetupPWM;
 end toolkit.timers;

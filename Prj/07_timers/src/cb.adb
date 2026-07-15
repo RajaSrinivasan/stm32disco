@@ -40,6 +40,18 @@ package body cb is
       end if;
    end LED_Toggle_Callback;
 
+   procedure SetDutyCycle_Callback( timerno : Integer ) is
+   begin
+      if timerno = 6 then
+         if dutycycle < DutyCycleRange'Last
+         then
+            dutycycle := @ + 1;
+         else
+            dutycycle := DutyCycleRange'first ;
+         end if ;   
+      end if;
+   end SetDutyCycle_Callback;
+
 -- codemd: begin segment=event caption="Eventflag interface"
    procedure SensorsOnboard_Callback (timerno : Integer) is
    begin
