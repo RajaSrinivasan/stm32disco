@@ -13,6 +13,8 @@ buildapp:
   stage: build
   script:
     - git submodule status
+    - apt-get update
+    - apt-get install -y python3.14-venv
     - cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc
   artifacts:
     paths:
