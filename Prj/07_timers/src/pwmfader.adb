@@ -27,6 +27,7 @@ begin
       toolkit.timers.One_KHz);
    toolkit.timers.SetupBasic
      (toolkit.timers.basic_2, cb.LED_Toggle_Callback'Access);
+   -- codemd: begin segment=pwmfader caption="Setup the PWM enabled timer"
    toolkit.timers.SetupPWM
      (modulator,
       toolkit.timers.pwm_1,
@@ -43,5 +44,5 @@ begin
       end if;
       delay 0.1;
    end loop;
-
+   -- codemd: end
 end pwmfader;

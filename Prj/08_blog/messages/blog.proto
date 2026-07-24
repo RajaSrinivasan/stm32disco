@@ -1,0 +1,14 @@
+syntax = "proto2";
+
+message SensorsOnBoard {
+    required int32 Vbat = 1 ;
+    required int32 Temp = 2 ;
+    required double Vbatf = 3 ;
+    required double Tempf = 4 ;
+}
+
+message AnalogInput {
+    required int32 Raw = 5 ;
+    required double Voltage = 6 ;
+}
+

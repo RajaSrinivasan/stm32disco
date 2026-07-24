@@ -1,7 +1,7 @@
 #/bin/bash
 export PATH=$PATH:$HOME/bin
 alr -n toolchain --select gnat_arm_elf
-
+pushd .. ; source setup.sh ; popd
 pushd 00_toolkit ; alr build ; popd
 pushd 01_blinker ; alr build ; popd
 pushd 02_cli ; alr build ; popd
@@ -11,3 +11,5 @@ pushd 04a_crc ; alr build ; popd
 pushd 05_button ; alr build ; popd
 pushd 06_pot ; alr build ; popd
 pushd 07_timers ; alr build ; popd
+pushd 08_blog/messages ; source build.sh ; popd
+pushd 08_blog ; alr build ; popd
