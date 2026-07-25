@@ -15,3 +15,4 @@
 | 05_button | External push button | PD0 |
 | 06_pot | Battery Voltage test | PB0 |
 | | Potentiometer | PB1 |
+| 07_timers | External LED fader with PWM | PC6 |

@@ -4,8 +4,6 @@ with System.Storage_Elements ; use System.Storage_Elements;
 with Interfaces ; use Interfaces ;
 with Ada.Synchronous_Task_Control; use Ada.Synchronous_Task_Control;
 
-
-
 package toolkit.blog is
    pragma Elaborate_Body ;
 
@@ -23,7 +21,8 @@ package toolkit.blog is
    --     Initial State
    --   If the application requires other inputs like setpoints, these
    --      will serve as a heartbeat (instead of Msg_DateTime)
-   -- Supervisor:
+
+   -- Supervisory app:
    --   Initial State:
    --     Upon Startup, send Msg_DateTime to Controller. 
    --     Wait for a complete packet
@@ -40,7 +39,10 @@ package toolkit.blog is
    -- 1 byte payload length
    -- n bytes payload (n = payload length)
    -- 1 byte checksum (sum of all bytes mod 256) 
-
+   --
+   -- Payload is (nano)protobuf encoded. This enables host applications
+   -- and the embedded controller to share the message structure.
+   -- 
    -- Receiver waits for packet begin byte. Discards all other bytes.
    -- Then bytes are captured until payload length is received. 
    --  The payload length bytes are then captured, the last byte
@@ -68,31 +70,45 @@ package toolkit.blog is
    packet_begend : constant Special_Bytes := 16#55# ;
 
    type payload_type is array (integer range <>) of Storage_Element;
+
    Sync_Payload : constant payload_type :=  ( 16#17# , 16#01# , 16#22# , 16#07#) ;
 
+
+   type Error_Conditions is mod 256;
+
+   No_Error_Detected      : constant Error_Conditions := 2#0000_0000#;
+   Parity_Error_Detected  : constant Error_Conditions := 2#0000_0001#;
+   Noise_Error_Detected   : constant Error_Conditions := 2#0000_0010#;
+   Frame_Error_Detected   : constant Error_Conditions := 2#0000_0100#;
+   Overrun_Error_Detected : constant Error_Conditions := 2#0000_1000#;
+   DMA_Error_Detected     : constant Error_Conditions := 2#0001_0000#;
+   
    type BinaryMessage is abstract tagged limited private;
    function Length (This : BinaryMessage'Class) return Storage_Offset with Inline;
    procedure Clear (This : in out BinaryMessage'Class) with
      Post => Length (This) = 0 ,
      Inline;
+   procedure Note_Error (This : in out  BinaryMessage'Class; Condition : Error_Conditions)
+   with Inline;
+
+   -- In the following, payload is nanoprotobuf encoded. Mtype is used to decode
+   -- CRC or checksum is added by this layer and stripped off before returning
+   -- the payload.
 
    procedure Setup( This : in out BinaryMessage'Class ;
-                     Payload : Storage_Array ; 
-                     Mtype : Storage_Element ) with
-                     Pre => Payload'Length <= MAX_PAYLOAD_SIZE ;
-   procedure Next(This : in out BinaryMessage'Class ;
-                  tosend : out Storage_Element ;
-                  done : out boolean );
+                   Payload : Storage_Array ; 
+                   Mtype : Storage_Element ) with
+                   Pre => Payload'Length <= MAX_PAYLOAD_SIZE ;
 
-   procedure Received( This : in out BinaryMessage'Class ;
-                       input : Storage_Element ;
-                       done : out boolean ) ;
-
+  -- The payload is NanoProtobuf encoded. So the receiver needs to decode
+   -- based on Mtype.
+   -- Checksum (or CRC) is already verified and will be stripped before
+   -- returning.
    procedure Get( This : in out BinaryMessage'Class ;
                   Payload : out Storage_Array ;
                   Mtype : out Storage_Element ;
                   Payload_length : out Storage_Offset ) with
-            Pre => Payload'Length >= MAX_PAYLOAD_SIZE ;
+                  Pre => Payload'Length >= MAX_PAYLOAD_SIZE ; 
 
 
 
@@ -108,6 +124,16 @@ private
    record
       Data : Storage_Array (1 .. MAX_PACKET_SIZE ) ;
       Next_Idx : Storage_Offset := 1 ;
+      Error_Status          : Error_Conditions := No_Error_Detected;
    end record;
+
+   procedure Next(This : in out BinaryMessage'Class ;
+                  tosend : out Storage_Element ;
+                  done : out boolean );
+
+   procedure Received( This : in out BinaryMessage'Class ;
+                       input : Storage_Element ;
+                       done : out boolean ) ;
+
 
 end toolkit.blog ;

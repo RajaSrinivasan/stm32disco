@@ -1,16 +1,56 @@
 with Ada.Interrupts;  use Ada.Interrupts;
+with Ada.Interrupts.Names; use Ada.Interrupts.Names;
 with System;          use System;
-with Serial_IO;                    use Serial_IO;
+with stm32; use stm32 ;
+with STM32.Device; use STM32.Device;
+with stm32.GPIO; use STM32.GPIO ;
+
 with stm32.usarts ; use stm32.usarts;
 with stm32_svd.usart; use stm32_svd.usart ;
 package toolkit.blog.serial_io is
+
 
     type Serial_Io_Message is new BinaryMessage with 
     record
       Reception_Complete    : Suspension_Object;
       Transmission_Complete : Suspension_Object;
-      Error_Status          : Error_Conditions := No_Error_Detected;
     end record ; 
+
+    -- Suitable GPIO Pins for this PA9, PA10
+   binlogpin_xmit : STM32.GPIO.GPIO_Point renames stm32.Device.PA9 ;
+   binlogpin_recv : STM32.GPIO.GPIO_Point renames stm32.Device.PA10 ;
+   type Peripheral_Descriptor is record
+      Transceiver    : not null access USART;
+      Transceiver_AF : GPIO_Alternate_Function;
+      Tx_Pin         : GPIO_Point;
+      Rx_Pin         : GPIO_Point;
+   end record;
+
+   Peripheral : constant Peripheral_Descriptor :=
+      (Transceiver    => USART_1'Access,
+      Transceiver_AF => GPIO_AF_USART1_7,
+      Tx_Pin         => binlogpin_xmit ,
+      Rx_Pin         => binlogpin_recv );
+
+   procedure Initialize (Device : Serial_Io.Peripheral_Descriptor);
+   procedure Configure
+     (Device    : access USART;
+      Baud_Rate : Baud_Rates;
+      Parity    : Parities := No_Parity;
+      Data_Bits : Word_Lengths := Word_Length_8;
+      End_Bits  : Stop_Bits := Stopbits_1;
+      Control   : Flow_Control := No_Flow_Control);
+
+   type Serial_Port
+     (Device       : not null access USART;
+      IRQ          : Interrupt_ID;
+      IRQ_Priority : Interrupt_Priority)
+   is
+     limited private;
+
+
+
+private
    protected type Serial_Port
      (Device       : not null access USART;
       IRQ          : Interrupt_ID;
@@ -41,7 +81,9 @@ package toolkit.blog.serial_io is
 
    end Serial_Port;
 
-   procedure Note_Error (This : in out Serial_Io_Message; Condition : Error_Conditions)
-   with Inline;
+   COM_Bin : Serial_Port
+      (Device       => USART_1'Access,
+       IRQ          => USART1_Interrupt,
+       IRQ_Priority => Interrupt_Priority'Last) ;
 
 end toolkit.blog.serial_io ;

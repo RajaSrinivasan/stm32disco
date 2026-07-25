@@ -26,6 +26,20 @@ package body toolkit.blog is
       This.Next_Idx := 1 ;
    end Setup ;
 
+   procedure Get( This : in out BinaryMessage'Class ;
+                  Payload : out Storage_Array ;
+                  Mtype : out Storage_Element ;
+                  Payload_length : out Storage_Offset ) is
+   begin     
+      Mtype := This.Data( TYPE_IDX ) ;
+      for pl in 1..Storage_Offset(This.Data( LEN_IDX ))
+      loop
+         Payload(pl) := This.Data( PAYLOAD_IDX - 1 + pl ) ;
+      end loop ;
+      Payload_Length := Storage_Offset(This.Data( LEN_IDX ));
+      Clear( This ) ;
+   end Get ;
+
    procedure Next(This : in out BinaryMessage'Class ;
                   tosend : out Storage_Element ;
                   done : out boolean ) is
@@ -64,19 +78,9 @@ package body toolkit.blog is
       This.Next_Idx := This.Next_Idx + 1 ;
       done := false ;
    end Received ;
-
-   procedure Get( This : in out BinaryMessage'Class ;
-                  Payload : out Storage_Array ;
-                  Mtype : out Storage_Element ;
-                  Payload_length : out Storage_Offset ) is
-   begin     
-      Mtype := This.Data( TYPE_IDX ) ;
-      for pl in 1..Storage_Offset(This.Data( LEN_IDX ))
-      loop
-         Payload(pl) := This.Data( PAYLOAD_IDX - 1 + pl ) ;
-      end loop ;
-      Payload_Length := Storage_Offset(This.Data( LEN_IDX ));
-      Clear( This ) ;
-   end Get ;
+   procedure Note_Error (This : in out  BinaryMessage'Class; Condition : Error_Conditions) is
+   begin
+      This.Error_Status := This.Error_Status or Condition ;
+   end Note_Error;
 
 end toolkit.blog ;

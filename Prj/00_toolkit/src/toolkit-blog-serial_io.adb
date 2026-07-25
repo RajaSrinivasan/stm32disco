@@ -1,6 +1,48 @@
 with HAL; use HAL ;
 with STM32.Device; use STM32.Device;
+with STM32.GPIO; use STM32.GPIO ;
+with STM32.USARTs; use STM32.USARTs;
 package body toolkit.blog.serial_io is
+
+   procedure Initialize (Device : Peripheral_Descriptor) is
+      Configuration : GPIO_Port_Configuration;
+      Device_Pins   : constant GPIO_Points := Device.Rx_Pin & Device.Tx_Pin;
+   begin
+      Enable_Clock (Device_Pins);
+      Enable_Clock (Device.Transceiver.all);
+      Configuration :=
+        (Mode           => Mode_AF,
+         AF             => Device.Transceiver_AF,
+         AF_Speed       => Speed_50MHz,
+         AF_Output_Type => Push_Pull,
+         Resistors      => Pull_Up);
+      Configure_IO (Device_Pins, Configuration);
+   end Initialize ;
+
+
+   procedure Configure
+     (Device    : access USART;
+      Baud_Rate : Baud_Rates;
+      Parity    : Parities := No_Parity;
+      Data_Bits : Word_Lengths := Word_Length_8;
+      End_Bits  : Stop_Bits := Stopbits_1;
+      Control   : Flow_Control := No_Flow_Control)
+   is
+      --  this is a convenience procedure, but the convenience includes
+      --  ensuring that the device is disabled and enabled at the appropriate
+      --  points
+   begin
+      Device.Disable;
+
+      Device.Set_Baud_Rate (Baud_Rate);
+      Device.Set_Mode (Tx_Rx_Mode);
+      Device.Set_Stop_Bits (End_Bits);
+      Device.Set_Word_Length (Data_Bits);
+      Device.Set_Parity (Parity);
+      Device.Set_Flow_Control (Control);
+
+      Device.Enable;
+   end Configure;
 
    ----------------------------------
    -- Signal_Transmission_Complete --
@@ -19,12 +61,6 @@ package body toolkit.blog.serial_io is
    begin
       Set_True (This.Reception_Complete);
    end Signal_Reception_Complete;
-
-   procedure Note_Error (This : in out Serial_Io_Message; Condition : Error_Conditions)
-   is
-   begin
-      This.Error_Status := This.Error_Status or Condition;
-   end Note_Error;
 
    protected body Serial_Port is
 
