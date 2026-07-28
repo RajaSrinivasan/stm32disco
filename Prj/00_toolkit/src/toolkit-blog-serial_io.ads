@@ -48,7 +48,26 @@ package toolkit.blog.serial_io is
    is
      limited private;
 
+   -- Initiate transmission of the payload. Payload is nanoprotobuf encoded.
+   -- Wait for the Transmission_Complete before transmitting another message
+   -- Attempts to Transmit will fail
+   procedure Transmit( port : in out Serial_Port ;
+                       Mtype : Message_Type ;
+                       Payload : System.Storage_Elements.Storage_Array ) ;
 
+   -- Receive (Retrieve) the received message
+   -- Wait for Reception_Complete before receiving the message.
+   -- Received message is nanoprotobuf encoded.
+   -- Failure otherwise
+   procedure Receive( port : in out Serial_Port ;
+                      mtype : out Message_Type ;
+                      Payload : in out System.Storage_Elements.Storage_Array ;
+                      payloadlen : out System.Storage_Elements.Storage_Count );
+
+   COM_Bin : Serial_Port
+      (Device       => USART_1'Access,
+       IRQ          => USART1_Interrupt,
+       IRQ_Priority => Interrupt_Priority'Last) ;
 
 private
    protected type Serial_Port
@@ -69,10 +88,12 @@ private
       Outgoing_Msg : Serial_Io_Message;
       Incoming_Msg :  Serial_Io_Message;
 
-      procedure Handle_Transmission
+      procedure Start_Transmission
       with Inline;
-      procedure Handle_Reception
+
+      procedure Start_Reception
       with Inline;
+      
       procedure Detect_Errors (Is_Xmit_IRQ : Boolean)
       with Inline;
 
@@ -81,9 +102,6 @@ private
 
    end Serial_Port;
 
-   COM_Bin : Serial_Port
-      (Device       => USART_1'Access,
-       IRQ          => USART1_Interrupt,
-       IRQ_Priority => Interrupt_Priority'Last) ;
+
 
 end toolkit.blog.serial_io ;

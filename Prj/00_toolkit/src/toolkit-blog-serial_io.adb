@@ -44,6 +44,21 @@ package body toolkit.blog.serial_io is
       Device.Enable;
    end Configure;
 
+   procedure Transmit( port : in out Serial_Port ;
+                       Payload : System.Storage_Elements.Storage_Array ;
+                       Mtype : Storage_Element ) is 
+   begin
+      Setup( Port.Outgoing_Message , Payload , Mtype ) ;
+      Port.Start_Transmission ;      
+   end Transmit;
+
+   procedure Receive( port : in out Serial_Port ;
+                      Payload : in out System.Storage_Elements.Storage_Array ;
+                      payloadlen : out System.Storage_Elements.Storage_Count ) is
+   begin
+      null ;
+   end Receive ;
+
    ----------------------------------
    -- Signal_Transmission_Complete --
    ----------------------------------

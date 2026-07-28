@@ -82,7 +82,7 @@ package toolkit.blog is
    Frame_Error_Detected   : constant Error_Conditions := 2#0000_0100#;
    Overrun_Error_Detected : constant Error_Conditions := 2#0000_1000#;
    DMA_Error_Detected     : constant Error_Conditions := 2#0001_0000#;
-   
+
    type BinaryMessage is abstract tagged limited private;
    function Length (This : BinaryMessage'Class) return Storage_Offset with Inline;
    procedure Clear (This : in out BinaryMessage'Class) with
@@ -90,25 +90,6 @@ package toolkit.blog is
      Inline;
    procedure Note_Error (This : in out  BinaryMessage'Class; Condition : Error_Conditions)
    with Inline;
-
-   -- In the following, payload is nanoprotobuf encoded. Mtype is used to decode
-   -- CRC or checksum is added by this layer and stripped off before returning
-   -- the payload.
-
-   procedure Setup( This : in out BinaryMessage'Class ;
-                   Payload : Storage_Array ; 
-                   Mtype : Storage_Element ) with
-                   Pre => Payload'Length <= MAX_PAYLOAD_SIZE ;
-
-  -- The payload is NanoProtobuf encoded. So the receiver needs to decode
-   -- based on Mtype.
-   -- Checksum (or CRC) is already verified and will be stripped before
-   -- returning.
-   procedure Get( This : in out BinaryMessage'Class ;
-                  Payload : out Storage_Array ;
-                  Mtype : out Storage_Element ;
-                  Payload_length : out Storage_Offset ) with
-                  Pre => Payload'Length >= MAX_PAYLOAD_SIZE ; 
 
 
 
@@ -123,7 +104,7 @@ private
    type BinaryMessage is abstract tagged limited
    record
       Data : Storage_Array (1 .. MAX_PACKET_SIZE ) ;
-      Next_Idx : Storage_Offset := 1 ;
+      Next_Idx : Storage_Offset := 0 ;
       Error_Status          : Error_Conditions := No_Error_Detected;
    end record;
 
@@ -135,5 +116,23 @@ private
                        input : Storage_Element ;
                        done : out boolean ) ;
 
+   -- In the following, payload is nanoprotobuf encoded. Mtype is used to decode
+   -- CRC or checksum is added by this layer and stripped off before returning
+   -- the payload.
 
+   procedure Setup( This : in out BinaryMessage'Class ;
+                   Payload : Storage_Array ; 
+                   Mtype : Storage_Element ) with
+                   Pre => Payload'Length <= MAX_PAYLOAD_SIZE and
+                   This.Next_Idx = 1 ;
+
+  -- The payload is NanoProtobuf encoded. So the receiver needs to decode
+   -- based on Mtype.
+   -- Checksum (or CRC) is already verified and will be stripped before
+   -- returning.
+   procedure Get( This : in out BinaryMessage'Class ;
+                  Payload : out Storage_Array ;
+                  Mtype : out Storage_Element ;
+                  Payload_length : out Storage_Offset ) with
+                  Pre => Payload'Length >= MAX_PAYLOAD_SIZE ; 
 end toolkit.blog ;
