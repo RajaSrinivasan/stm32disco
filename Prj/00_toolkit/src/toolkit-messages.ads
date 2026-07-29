@@ -6,6 +6,44 @@ with Serial_IO; use Serial_IO;
 package toolkit.messages is
    pragma Elaborate_Body;
 
+   -- Application message types should be chosen not to clash with
+   -- standard message types - identified as #8x#
+   subtype Message_Type is Storage_Element ;
+   Msg_Sync : constant Message_Type      := 16#80# ;
+   Msg_DateTime : constant Message_Type  := 16#81# ;
+   
+
+   subtype Special_Bytes is Storage_Element ;
+   packet_begin : constant Special_Bytes := 16#55# ;
+   packet_escape : constant Special_Bytes := 16#aa# ;          -- reserved for future
+   packet_end : constant Special_Bytes := 16#00# ;
+
+   -- Application uses these Indices into the buffer to set the message type
+   -- and Length
+   -- Payload is nanoprotobuf encoded payload.
+   -- Checksum follows the Payload
+
+   -- +-------------+
+   -- |     #55#    |     <- Implicitly transmitted
+   -- |    MTYPE    |
+   -- |   LENGTH    |     <- No overheads. Payload only
+   -- |   PAYLOAD   |     <- Begin Checksum calc here
+   -- |     ..      |
+   -- |     ..      |     <- End of Checksum calc
+   -- |   CHECKSUM  |
+   -- +-------------+
+
+   TYPE_IDX : constant Storage_Offset := 1;
+   LEN_IDX : constant Storage_Offset := 2;
+   PAYLOAD_IDX : constant Storage_Offset := 3 ;
+
+   subtype Status_Type is Storage_Element ;
+   Buffer_Empty : constant Status_Type := 16#01# ;
+   Transmitting : constant Status_Type := 16#10# ;
+
+   Receiving : constant Status_Type := 16#20# ;
+   ChecksumError : constant Status_TYpe := 16#21# ;
+
    type Buffer (MAX_SIZE : Storage_Offset := 128) is 
                     tagged limited private;
 
@@ -20,17 +58,24 @@ package toolkit.messages is
       with Post => Length (This) = 0 , 
       Inline;
 
-   procedure Set (This : in out Buffer ; To : Storage_Array )
+   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type )
    with
      Pre =>  To'Length <= This.MAX_SIZE and Length(This) < Natural(This.MAX_SIZE) ,
      Post => Length( This ) <= Natural(This.MAX_SIZE) ,
      Inline;
-   procedure Get( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean) ;
+
+   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type)
+   with
+     Pre =>  Length(This) <= Natural(This.MAX_SIZE) ,
+     Post => Length(This) = toLen ,
+     Inline;
 
    procedure Append (This : in out Buffer; Value : Storage_Element)
    with
      Post => Content (This, Length (This)) = Value ,
      Inline;
+
+   procedure Get( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean) ;
 
    procedure Get (This : in out Buffer ; To : in out Storage_Array ; Stored : out Natural ; Empty : out Boolean)
    with
@@ -65,10 +110,17 @@ package toolkit.messages is
      (This : Buffer; Condition : Error_Conditions) return Boolean
    with Inline;
 
+   procedure Set_Status( This : in out Buffer ; to : Status_Type )
+   with inline ;
+
+   function Buffer_Status( This : Buffer ) return Status_Type
+   with inline ;
+
 private
 
    type Buffer (MAX_SIZE : Storage_Offset := 128) is tagged limited 
    record
+      Status : Status_Type := Buffer_Empty ;
       Storage : Storage_Array( 1..MAX_SIZE );
       Stored : Storage_Count := 0 ;
       Next_Out : Storage_Offset := 0 ;
@@ -76,5 +128,9 @@ private
       Transmission_Complete : Suspension_Object;
       Error_Status          : Error_Conditions := No_Error_Detected;     
    end record ;
+
+   procedure CalcChecksum( This : in out Buffer );                      -- Calculate and store the checksum
+   procedure VerifyChecksum( This : in out Buffer );                     -- Calc checksum and compare with received checksum
+                                                                        -- Clear the buffer and drop if checksum fails
 
 end toolkit.messages;

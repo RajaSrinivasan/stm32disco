@@ -1,3 +1,4 @@
+with toolkit.messages;
 package body toolkit.messages is
 
    function Length (This : Buffer) return Natural is
@@ -22,19 +23,41 @@ package body toolkit.messages is
       This.Storage( This.Stored ) := Value ;
    end Append ;
 
-   procedure Set (This : in out Buffer ; To : Storage_Array ) is
+   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type ) is
    begin
+      This.Storage( TYPE_IDX ) := Mtype ;
       This.Stored := To'Length ;
-      This.Storage( 1..To'Length ) := To ;
+      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+To'Length ) := To ;
+      CalcChecksum (This) ;
       This.Next_Out := 0 ;
+   end Set ;
+
+   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type ) is
+      ToStorage : System.Storage_Elements.Storage_Array( 1..Storage_Offset(ToLen) );
+      for ToStorage'Address use To ;
+   begin
+      Set( This , ToStorage , Mtype );
    end Set ;
 
    procedure Get( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean ) is
    begin
+      If This.Stored = 0
+      then
+         Next_Out := packet_end ;
+         empty := true ;
+         return ;
+      end if ;
+      If This.Next_Out = 0
+      then
+         Next_Out := packet_begin ;
+         This.Next_Out := 1 ;
+         empty := false ;
+         return ;
+      end if ;
       If This.Next_Out < This.Stored
       then
          Next_Out := This.Storage( This.Next_Out );
-         Next_Out := @ + 1 ;
+         This.Next_Out := @ + 1 ;
          Empty := false ;
       else
          Empty := true ;
@@ -94,5 +117,29 @@ package body toolkit.messages is
    begin
       return (This.Error_Status and Condition) /= 0;
    end Has_Error;
+
+
+   procedure CalcChecksum( This : in out Buffer ) is
+      CSUM_IDX : Storage_Offset ;
+   begin
+      CSUM_IDX := PAYLOAD_IDX + Storage_Offset(This.Storage( LEN_IDX ));
+      This.Storage( CSUM_IDX ) := 0 ;
+      This.Stored := CSUM_IDX ;
+   end CalcChecksum ;
+
+   procedure VerifyChecksum( This : in out Buffer ) is
+   begin
+      null ;
+   end VerifyChecksum;
+
+   function Buffer_Status( This : Buffer ) return Status_Type is
+   begin
+      return This.Status ;
+   end Buffer_Status;
+
+   procedure Set_Status( This : in out Buffer ; to : Status_Type) is
+   begin
+      This.Status := To ;
+   end Set_Status;
 
 end toolkit.messages;
