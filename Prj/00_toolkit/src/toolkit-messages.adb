@@ -14,6 +14,7 @@ package body toolkit.messages is
    procedure Clear (This : in out Buffer) is
    begin
       This.Stored := 0 ;
+      This.Status := Buffer_Empty ;
       Clear_Errors(This) ;
    end Clear ;
 
@@ -22,6 +23,15 @@ package body toolkit.messages is
       This.Stored := @ + 1 ;
       This.Storage( This.Stored ) := Value ;
    end Append ;
+
+   procedure Set (This : in out Buffer ; To : Buffer ) is
+   begin
+      This.Stored := Storage_Count(Length(To)) ;
+      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+This.Stored ) := To.Storage ;
+      CalcChecksum (This) ;
+      This.Status := Transmitting ;
+      This.Next_Out := 0 ;
+   end Set ;
 
    procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type ) is
    begin
@@ -141,5 +151,11 @@ package body toolkit.messages is
    begin
       This.Status := To ;
    end Set_Status;
+
+   function State( This : Buffer ) return Status_Type 
+   is
+   begin
+      return This.Status ;
+   end State ;
 
 end toolkit.messages;

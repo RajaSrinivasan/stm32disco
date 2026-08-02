@@ -40,9 +40,11 @@ package toolkit.messages is
    subtype Status_Type is Storage_Element ;
    Buffer_Empty : constant Status_Type := 16#01# ;
    Transmitting : constant Status_Type := 16#10# ;
+   Transmitted : constant Status_Type := 16#11# ;
 
    Receiving : constant Status_Type := 16#20# ;
-   ChecksumError : constant Status_TYpe := 16#21# ;
+   Received : constant Status_Type := 16#21# ;
+   ChecksumError : constant Status_TYpe := 16#22# ;
 
    type Buffer (MAX_SIZE : Storage_Offset := 128) is 
                     tagged limited private;
@@ -57,6 +59,11 @@ package toolkit.messages is
    procedure Clear (This : in out Buffer)
       with Post => Length (This) = 0 , 
       Inline;
+
+   function State( This : Buffer ) return Status_Type 
+      with Inline ;
+      
+   procedure Set (This : in out Buffer ; To : Buffer) ;
 
    procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type )
    with
