@@ -27,7 +27,7 @@ package body toolkit.messages is
    procedure Set (This : in out Buffer ; To : Buffer ) is
    begin
       This.Stored := Storage_Count(Length(To)) ;
-      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+This.Stored ) := To.Storage ;
+      This.Storage( 1..This.Stored ) := To.Storage(1..This.Stored ) ;
       CalcChecksum (This) ;
       This.Status := Transmitting ;
       This.Next_Out := 0 ;
@@ -36,8 +36,9 @@ package body toolkit.messages is
    procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type ) is
    begin
       This.Storage( TYPE_IDX ) := Mtype ;
+      This.Storage( LEN_IDX ) := To'Length ;
       This.Stored := To'Length ;
-      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+To'Length ) := To ;
+      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+To'Length -1 ) := To ;
       CalcChecksum (This) ;
       This.Next_Out := 0 ;
    end Set ;

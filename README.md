@@ -15,3 +15,6 @@
 | 05_button | External push button | PD0 |
 | 06_pot | Battery Voltage test | PB0 |
 | | Potentiometer | PB1 |
+| 08_blog | Binary Log output | USART_3 , AF_USART3_7
+| | | TX = PB10 |
+| | (input) | RX = PB11 |

@@ -1,4 +1,7 @@
+
+
 with System.Storage_Elements ; use System.Storage_Elements ;
+with Interfaces; use Interfaces;
 with Interfaces.C ; use Interfaces.C ;
 
 with Ada.Strings.Fixed; use Ada.Strings.Fixed;
@@ -8,13 +11,21 @@ with toolkit.led;
 pragma Elaborate (toolkit.led);
 with toolkit.led.health ;
 pragma Elaborate (toolkit.led.health) ;
+
 with toolkit.logs;
 pragma Elaborate (toolkit.logs);
-
+with toolkit.messages ;
+pragma Elaborate( toolkit.messages );
+with toolkit.datalogs ; use toolkit.datalogs ;
+pragma Elaborate( toolkit.datalogs );
+with toolkit.adc ;
+pragma Elaborate( toolkit.adc );
+with serial_io;
+with serial_io.Binary;
 with getset ;
 procedure Blog is
     myname : toolkit.logs.Source_Name_Type := "......";
-    buffer : aliased System.Storage_Elements.Storage_Array(1..512) ;
+    buffer : aliased System.Storage_Elements.Storage_Array(1..128) ;
     buflen : aliased System.Storage_Elements.Storage_Count ;
 
     Status : Int;
@@ -22,10 +33,12 @@ procedure Blog is
     raw : Int ;
     voltage : Interfaces.C.double ;
 
-    vbat, temp : Int ;
+    vbat, temp : Unsigned_16 ;
     vbatf, tempf : Interfaces.C.double ;
 
    i : Integer ;
+
+   binmsg : aliased toolkit.messages.Buffer (64) ;
 
 begin
    Move
@@ -33,60 +46,32 @@ begin
       Target => myname,
       drop   => Ada.Strings.Right,
       pad    => ' ');
-
+   toolkit.adc.Initialize_Onboard_Channels;
    loop  
       I := I + 1 ;
       if I > 3600
       then
          I := 1 ;
       end if ;
-      Status := getset.SetAnalogInput (buffer(buffer'first)'Address , Int(buffer'length), Int(i) , Interfaces.C.double(2*i) );
-      if Status <= 0
-      then
-          toolkit.logs.logger.Put_Line
-                    ("Error packing" , source => myname);
-      else
-          toolkit.logs.logger.Put_Line
-                    ("Packed Length " & Status'Image , source => myname);
-          status := getset.GetAnalogInput (buffer(buffer'first)'Address , Status , raw , voltage );
-          if Status < 0
-          then
-            toolkit.logs.logger.Put_Line
-                  ("Error unpacking" , source => myname);
-          else
-            toolkit.logs.logger.Put_Line
-                  ("Raw " & raw'image & " Voltage " & voltage'Image , source => myname);
-          end if ;
-      end if ;
-
+      toolkit.adc.Read (VBat , Temp ); 
+      VBatf := double(toolkit.adc.Raw_To_Volts_Vbat (VBat)) ;
+      TempF := double(toolkit.adc.Raw_To_Celsius (Temp));
       Status := getset.SetSensorsOnBoard (buffer(buffer'first)'Address , Int(buffer'length), 
-                                         Int(3 * i ) , Int( 4 * i ) ,
-                                         Interfaces.C.double(5*i) , Interfaces.C.double(6 * i) );
+                                         Int(vbat) , Int(temp) ,
+                                         vbatf , tempf );
       if Status <= 0
       then
-          toolkit.logs.logger.Put_Line
+         toolkit.logs.logger.Put_Line
                     ("Error packing SensorsOnBoard" , source => myname);
       else
-          toolkit.logs.logger.Put_Line
+         toolkit.logs.logger.Put_Line
                     ("Packed Length " & Status'Image , source => myname);
-
-          status := getset.GetSensorsOnBoard (buffer(buffer'first)'Address , Status , vbat , temp , vbatf , tempf );
-          if Status < 0
-          then
-            toolkit.logs.logger.Put_Line
-                  ("Error unpacking SensorsOnBoard " , source => myname);
-          else
-            toolkit.logs.logger.Put_Line
-                  ("VBat " & Vbat'Image & "VBatf " & VBatf'Image , source => myname );
-
-            toolkit.logs.logger.Put_Line                  
-                  ("Temp " & Temp'Image & "Tempf " & Tempf'Image , source => myname);
-          end if ;
+         binmsg.Clear;
+         toolkit.messages.Set( binmsg , buffer(buffer'first)'Address , Integer(Status) , 16#10# );
+         toolkit.datalogs.Logger.Send (binmsg'access) ;
       end if ;
 
       delay 1.0 ;
    end loop ;
-
- 
 
 end Blog;

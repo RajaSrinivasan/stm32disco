@@ -14,9 +14,6 @@ package toolkit.datalogs is
       -- interfering with each other. The entry serializes the access to this
       -- object or facility
       procedure Send(Msg : not null access Buffer);
-
-   private
-      initialized : Boolean := False;
    end Logger;
   
    --task type Service_Type;

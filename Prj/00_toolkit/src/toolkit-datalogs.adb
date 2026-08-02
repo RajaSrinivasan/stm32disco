@@ -12,13 +12,13 @@ package body toolkit.datalogs is
    Outgoing : aliased Buffer ;
 
    BinaryPort : serial_io.Peripheral_Descriptor := 
-      (Transceiver    => USART_1'Access,
-       Transceiver_AF => GPIO_AF_USART1_7,
-       Tx_Pin         => PA10,
-       Rx_Pin         => PA9 ); 
+      (Transceiver    => USART_3'Access,
+       Transceiver_AF => GPIO_AF_USART3_7,
+       Tx_Pin         => PB10 ,
+       Rx_Pin         => PB11 ); 
 
    DataLogCom : serial_io.Binary.Serial_Port ( Device => BinaryPort.Transceiver,
-        IRQ => USART1_Interrupt,
+        IRQ => USART3_Interrupt,
         IRQ_Priority => Interrupt_Priority'Last);
    protected body Logger
       with Priority => System.Priority'Last

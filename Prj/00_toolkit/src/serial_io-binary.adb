@@ -49,10 +49,10 @@ package body Serial_IO.Binary is
 
       procedure Start_Sending (Msg : not null access Buffer) is
       begin
-         if Length( Outgoing_Msg ) > 0
-         then
-            Outgoing_Msg.Await_Transmission_Complete ;
-         end if ;
+         --if Length( Outgoing_Msg ) > 0
+         --then
+         --   Outgoing_Msg.Await_Transmission_Complete ;
+         --end if ;
          Set( Outgoing_Msg , Msg.all );
 
          Device.Enable_Interrupts (Parity_Error);
