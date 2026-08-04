@@ -8,13 +8,17 @@ package toolkit.datalogs is
 
    pragma Elaborate_Body;
    protected Logger
-     with Priority => System.Priority'Last
+     --with Priority => System.Priority'Last
    is
       -- Application interface. Enables different tasks to send datalogs without
       -- interfering with each other. The entry serializes the access to this
       -- object or facility
-      procedure Send(Msg : not null access Buffer);
+      Entry Send(Msg : not null toolkit.messages.BufferPtr);
+      Entry Get(msg : out toolkit.messages.BufferPtr);
+   private
+      nxtmsg : toolkit.messages.BufferPtr ;
+      available : boolean := false ;
    end Logger;
   
-   --task type Service_Type;
+   task type Service_Type;
 end toolkit.datalogs ;

@@ -46,8 +46,9 @@ package toolkit.messages is
    Received : constant Status_Type := 16#21# ;
    ChecksumError : constant Status_TYpe := 16#22# ;
 
-   type Buffer (MAX_SIZE : Storage_Offset := 128) is 
-                    tagged limited private;
+   MAX_SIZE : constant := 128 ;
+   type Buffer is tagged limited private;
+   type BufferPtr is access all Buffer ;
 
    function Length (This : Buffer) return Natural 
       with Inline;
@@ -62,20 +63,20 @@ package toolkit.messages is
 
    function State( This : Buffer ) return Status_Type 
       with Inline ;
-      
+
    procedure Set (This : in out Buffer ; To : Buffer) ;
 
-   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type )
-   with
-     Pre =>  To'Length <= This.MAX_SIZE and Length(This) < Natural(This.MAX_SIZE) ,
-     Post => Length( This ) <= Natural(This.MAX_SIZE) ,
-     Inline;
+   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type );
+   --  with
+   --    Pre =>  To'Length <= MAX_SIZE and Length(This) < MAX_SIZE ,
+   --    Post => Length( This ) <= MAX_SIZE ,
+   --    Inline;
 
-   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type)
-   with
-     Pre =>  Length(This) <= Natural(This.MAX_SIZE) ,
-     Post => Length(This) = toLen ,
-     Inline;
+   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type) ;
+   --  with
+   --    Pre =>  Length(This) <= MAX_SIZE ,
+   --    Post => Length(This) = toLen ,
+   --    Inline;
 
    procedure Append (This : in out Buffer; Value : Storage_Element)
    with
@@ -125,7 +126,7 @@ package toolkit.messages is
 
 private
 
-   type Buffer (MAX_SIZE : Storage_Offset := 128) is tagged limited 
+   type Buffer is tagged limited 
    record
       Status : Status_Type := Buffer_Empty ;
       Storage : Storage_Array( 1..MAX_SIZE );

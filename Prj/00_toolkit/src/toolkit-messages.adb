@@ -13,8 +13,11 @@ package body toolkit.messages is
 
    procedure Clear (This : in out Buffer) is
    begin
+      This.Next_Out := 0 ;
       This.Stored := 0 ;
       This.Status := Buffer_Empty ;
+      This.Storage := (others => 0);
+      Set_False (This.Transmission_Complete);
       Clear_Errors(This) ;
    end Clear ;
 
@@ -26,8 +29,9 @@ package body toolkit.messages is
 
    procedure Set (This : in out Buffer ; To : Buffer ) is
    begin
-      This.Stored := Storage_Count(Length(To)) ;
-      This.Storage( 1..This.Stored ) := To.Storage(1..This.Stored ) ;
+      This.Clear ;
+      This.Stored := To.Stored - 1 ;
+      This.Storage( 1..This.Stored ) := To.Storage(1..To.Stored - 1) ;
       CalcChecksum (This) ;
       This.Status := Transmitting ;
       This.Next_Out := 0 ;
@@ -37,9 +41,13 @@ package body toolkit.messages is
    begin
       This.Storage( TYPE_IDX ) := Mtype ;
       This.Storage( LEN_IDX ) := To'Length ;
-      This.Stored := To'Length ;
-      This.Storage( PAYLOAD_IDX..PAYLOAD_IDX+To'Length -1 ) := To ;
+      This.Stored := PAYLOAD_IDX + To'Length - 1 ;
+      for i in 0..To'length-1 
+      loop
+         This.Storage( Storage_Offset(Integer(PAYLOAD_IDX)+i) ) := To( Storage_Offset(I+1) );
+      end loop ;
       CalcChecksum (This) ;
+      This.Status := Transmitting ;
       This.Next_Out := 0 ;
    end Set ;
 
@@ -65,13 +73,13 @@ package body toolkit.messages is
          empty := false ;
          return ;
       end if ;
-      If This.Next_Out < This.Stored
+      If This.Next_Out <= This.Stored
       then
          Next_Out := This.Storage( This.Next_Out );
          This.Next_Out := @ + 1 ;
          Empty := false ;
       else
-         Empty := true ;
+         Clear (This) ;
       end if ;
    end Get ;
 
@@ -79,6 +87,7 @@ package body toolkit.messages is
    begin
       if This.Stored = 0
       then
+         Stored := 0;
          Empty := true ;
          return ;
       end if ;
@@ -131,11 +140,9 @@ package body toolkit.messages is
 
 
    procedure CalcChecksum( This : in out Buffer ) is
-      CSUM_IDX : Storage_Offset ;
    begin
-      CSUM_IDX := PAYLOAD_IDX + Storage_Offset(This.Storage( LEN_IDX ));
-      This.Storage( CSUM_IDX ) := 0 ;
-      This.Stored := CSUM_IDX ;
+      This.Stored := @ + 1 ;
+      This.Storage( This.Stored ) := 0 ;
    end CalcChecksum ;
 
    procedure VerifyChecksum( This : in out Buffer ) is
