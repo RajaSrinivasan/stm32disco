@@ -13,16 +13,13 @@ procedure Capture is
    package Byte_IO is new Ada.Sequential_IO (System.Storage_Elements.Storage_Element);
    ttybytesF : Byte_IO.File_Type;
    byte : System.Storage_Elements.Storage_Element ;
-   count : Integer := 0 ;
 begin
    Byte_IO.Open( ttybytesF , Byte_Io.In_File , tty );
    loop
       Byte_IO.Read( ttybytesF , byte );
       Put( hex.Image(Unsigned_8(byte))) ;
-      count := count + 1 ;
       if Byte = 16#0a#
       then
-         count := 0 ;
          Put_Line(">");
       end if ;
    end loop ;
