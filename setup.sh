@@ -2,5 +2,6 @@
 alr toolchain --select gnat_arm_elf
 export TOP=`realpath ./`
 export PRJ=$TOP/Prj
+export TOOLKIT=$PRJ/00_toolkit
 export ADL=$TOP/adl
 export NANOPBDIR=$TOP/nanopb

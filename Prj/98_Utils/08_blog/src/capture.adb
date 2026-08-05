@@ -1,10 +1,11 @@
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_Io; use Ada.Text_Io ;
-with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
-
+--with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
+with hex ; use hex ;
 with Ada.Sequential_IO;
 
 with System.Storage_Elements ; use System.Storage_Elements;
+with Interfaces; use Interfaces;
 with Interfaces.C ; use Interfaces.C;
 with getset ;
 procedure Capture is
@@ -17,12 +18,12 @@ begin
    Byte_IO.Open( ttybytesF , Byte_Io.In_File , tty );
    loop
       Byte_IO.Read( ttybytesF , byte );
-      Put( Integer(byte) , base => 16 );
+      Put( hex.Image(Unsigned_8(byte))) ;
       count := count + 1 ;
-      if count > 80
+      if Byte = 16#0a#
       then
          count := 0 ;
-         New_Line ;
+         Put_Line(">");
       end if ;
    end loop ;
 end Capture;
