@@ -1,13 +1,29 @@
+with Ada.Command_Line; use Ada.Command_Line;
+with Ada.Text_Io; use Ada.Text_Io ;
+with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
+
+with Ada.Sequential_IO;
+
 with System.Storage_Elements ; use System.Storage_Elements;
 with Interfaces.C ; use Interfaces.C;
 with getset ;
 procedure Capture is
-    buffer : aliased System.Storage_Elements.Storage_Array(1..128) ;
-    vbat, temp : Integer ;
-    vbatf, tempf : Interfaces.C.double ;
-    Status : Int ;
+   tty : constant String := Ada.Command_Line.Argument(1);
+   package Byte_IO is new Ada.Sequential_IO (System.Storage_Elements.Storage_Element);
+   ttybytesF : Byte_IO.File_Type;
+   byte : System.Storage_Elements.Storage_Element ;
+   count : Integer := 0 ;
 begin
-      Status := getset.SetSensorsOnBoard (buffer(buffer'first)'Address , Int(buffer'length), 
-                                         Int(vbat) , Int(temp) ,
-                                         vbatf , tempf );
+   Byte_IO.Open( ttybytesF , Byte_Io.In_File , tty );
+   loop
+      Byte_IO.Read( ttybytesF , byte );
+      Put( Integer(byte) , base => 16 );
+      count := count + 1 ;
+      if count > 80
+      then
+         count := 0 ;
+         New_Line ;
+      end if ;
+   end loop ;
 end Capture;
+
