@@ -28,7 +28,7 @@ with getset ;
 procedure Blog is
     myname : toolkit.logs.Source_Name_Type := "......";
     buffer : aliased System.Storage_Elements.Storage_Array(1..128) ;
-    buflen : aliased System.Storage_Elements.Storage_Count ;
+    --buflen : aliased System.Storage_Elements.Storage_Count ;
 
     Status : Int;
 
