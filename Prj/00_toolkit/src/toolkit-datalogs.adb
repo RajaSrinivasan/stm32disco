@@ -3,7 +3,6 @@ with System.Storage_Elements ; use System.Storage_Elements ;
 with Ada.Interrupts.Names ; use Ada.Interrupts.Names ;
 with STM32.Device; use STM32.Device;
 with stm32.GPIO ; use stm32.GPIO ;
-with stm32.Board ; use stm32.Board ;
 
 with HAL; use HAL ;
 
@@ -19,12 +18,6 @@ package body toolkit.datalogs is
        Transceiver_AF => GPIO_AF_USART3_7,
        Tx_Pin         => PB10 ,
        Rx_Pin         => PB11 ); 
-
-   --  BinaryPort : serial_io.Peripheral_Descriptor := 
-   --     (Transceiver    => USART_1'Access,
-   --      Transceiver_AF => GPIO_AF_USART1_7,
-   --      Tx_Pin         => PB6 ,
-   --      Rx_Pin         => PB7 ); 
 
    DataLogCom : serial_io.Binary.Serial_Port ( Device => BinaryPort.Transceiver,
         IRQ => USART3_Interrupt,
@@ -63,12 +56,9 @@ package body toolkit.datalogs is
    begin
       loop
          Logger.Get (nxtmsg);
-         stm32.GPIO.Toggle( stm32.Board.Red_LED );
          toolkit.messages.Set( Outgoing , nxtmsg.all );
          Serial_Io.Binary.Send(DataLogCom , Outgoing'unchecked_access ) ;
-         stm32.GPIO.Toggle( stm32.Board.Blue_LED );
          Outgoing.Await_Transmission_Complete ;
-         stm32.GPIO.Toggle( stm32.Board.Orange_LED );
       end loop;
    end Service_Type;
 
