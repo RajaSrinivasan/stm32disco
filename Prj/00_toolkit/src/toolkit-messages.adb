@@ -30,9 +30,9 @@ package body toolkit.messages is
    procedure Set (This : in out Buffer ; To : Buffer ) is
    begin
       This.Clear ;
-      This.Stored := To.Stored - 1 ;
-      This.Storage( 1..This.Stored ) := To.Storage(1..To.Stored - 1) ;
-      CalcChecksum (This) ;
+      This.Storage( 1..To.Stored ) := To.Storage(1..To.Stored) ;
+      This.Stored := To.Stored ;
+      -- CalcChecksum (This) ;
       This.Status := Transmitting ;
       This.Next_Out := 0 ;
    end Set ;
@@ -79,6 +79,8 @@ package body toolkit.messages is
          This.Next_Out := @ + 1 ;
          Empty := false ;
       else
+         Next_Out := packet_end ;
+         empty := true ;
          Clear (This) ;
       end if ;
    end Get ;
@@ -142,6 +144,7 @@ package body toolkit.messages is
    procedure CalcChecksum( This : in out Buffer ) is
    begin
       This.Stored := @ + 1 ;
+      This.Storage( LEN_IDX ) := @ + 1 ;
       This.Storage( This.Stored ) := 0 ;
    end CalcChecksum ;
 
