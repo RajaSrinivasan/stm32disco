@@ -1,3 +1,5 @@
+with Interfaces ; use Interfaces ;
+
 with toolkit.messages;
 package body toolkit.messages is
 
@@ -142,10 +144,15 @@ package body toolkit.messages is
 
 
    procedure CalcChecksum( This : in out Buffer ) is
+      cs : Unsigned_8 := 0 ;
    begin
+      for b in 1..This.Stored
+      loop
+         cs := @ + Unsigned_8( This.Storage( b ) );
+      end loop ;
       This.Stored := @ + 1 ;
       This.Storage( LEN_IDX ) := @ + 1 ;
-      This.Storage( This.Stored ) := 0 ;
+      This.Storage( This.Stored ) := Storage_Element(cs) ;
    end CalcChecksum ;
 
    procedure VerifyChecksum( This : in out Buffer ) is
