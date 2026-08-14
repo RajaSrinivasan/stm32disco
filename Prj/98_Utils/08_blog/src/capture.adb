@@ -22,7 +22,7 @@ procedure Capture is
          then
             return ;
          end if ;
-         Put("? "); Put(hex.Image(Unsigned_8(mtype))) ; Put(" ");
+         Put("? "); Put(hex.Image(Unsigned_8(byte))) ; Put(" ");
       end loop ;      
    end Begin_Packet;
 
@@ -41,6 +41,7 @@ procedure Capture is
          Byte_Io.Read( ttybytesF , byte );
          Put( hex.Image(Unsigned_8(byte))) ;
       end loop ;
+      Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" ");
    end Packet_Body ;
 
 begin
