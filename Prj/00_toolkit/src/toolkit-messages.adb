@@ -60,7 +60,7 @@ package body toolkit.messages is
       Set( This , ToStorage , Mtype );
    end Set ;
 
-   procedure Get( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean ) is
+   procedure GetNextOut( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean ) is
    begin
       If This.Stored = 0
       then
@@ -68,6 +68,7 @@ package body toolkit.messages is
          empty := true ;
          return ;
       end if ;
+      -- codemd: begin segment=getnextout caption="Determine the next byte to send out"
       If This.Next_Out = 0
       then
          Next_Out := packet_begin ;
@@ -83,9 +84,9 @@ package body toolkit.messages is
       else
          Next_Out := packet_end ;
          empty := true ;
-         Clear (This) ;
       end if ;
-   end Get ;
+      -- codemd: end
+   end GetNextOut ;
 
    procedure Get (This : in out Buffer ; To : in out Storage_Array ; Stored : out Natural ; Empty : out Boolean) is
    begin
@@ -142,22 +143,36 @@ package body toolkit.messages is
       return (This.Error_Status and Condition) /= 0;
    end Has_Error;
 
-
-   procedure CalcChecksum( This : in out Buffer ) is
+   function CalcChecksum( This : in out Buffer ) return Storage_Element is
       cs : Unsigned_8 := 0 ;
    begin
       for b in 1..This.Stored
       loop
          cs := @ + Unsigned_8( This.Storage( b ) );
       end loop ;
-      This.Stored := @ + 1 ;
-      This.Storage( LEN_IDX ) := @ + 1 ;
-      This.Storage( This.Stored ) := Storage_Element(cs) ;
+      return Storage_Element(cs) ;
    end CalcChecksum ;
 
-   procedure VerifyChecksum( This : in out Buffer ) is
+   procedure CalcChecksum( This : in out Buffer ) is
    begin
-      null ;
+      This.Stored := @ + 1 ;
+      This.Storage( LEN_IDX ) := @ + 1 ;
+      This.Storage( This.Stored ) := CalcChecksum(This) ;
+   end CalcChecksum ;
+
+   function VerifyChecksum( This : in out Buffer ) return Boolean is
+      cs : Storage_Element ;
+      oldcs : Storage_Element ;
+   begin
+      oldcs := This.Storage( This.Stored );
+      This.Stored := @ - 1 ;
+      cs := CalcChecksum(This);
+      This.Stored := @ + 1 ;
+      if cs = oldcs
+      then
+         return true ;
+      end if ;
+      return false ;
    end VerifyChecksum;
 
    function Buffer_Status( This : Buffer ) return Status_Type is

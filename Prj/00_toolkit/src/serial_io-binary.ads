@@ -16,6 +16,7 @@ package Serial_IO.Binary is
 
 private
 
+   -- codemd: begin segment=binserport caption="ADL support adapted for binary transmission"
    protected type Serial_Port
      (Device       : not null access USART;
       IRQ          : Interrupt_ID;
@@ -35,5 +36,6 @@ private
       with Attach_Handler => IRQ;
 
    end Serial_Port;
-
+   -- codemd: end
+   
 end Serial_IO.Binary ;
