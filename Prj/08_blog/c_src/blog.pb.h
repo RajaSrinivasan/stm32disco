@@ -11,15 +11,15 @@
 
 /* Struct definitions */
 typedef struct _SensorsOnBoard {
-    int32_t Vbat;
+    int32_t Vbat; /* raw digitized value */
     int32_t Temp;
-    double Vbatf;
+    double Vbatf; /* converted into voltage */
     double Tempf;
 } SensorsOnBoard;
 
 typedef struct _AnalogInput {
-    int32_t Raw;
-    double Voltage;
+    int32_t Raw; /* raw digitized value */
+    double Voltage; /* converted into voltage */
 } AnalogInput;
 
 

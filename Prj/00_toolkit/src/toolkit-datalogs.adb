@@ -1,6 +1,12 @@
 
+with Interfaces; use Interfaces;
 with System.Storage_Elements ; use System.Storage_Elements ;
 with Ada.Interrupts.Names ; use Ada.Interrupts.Names ;
+with Ada.Strings.Fixed; use Ada.Strings.Fixed ;
+with GNAT.Source_Info ; use GNAT.Source_Info ;
+
+with hex ; use hex ;
+
 with STM32.Device; use STM32.Device;
 with stm32.GPIO ; use stm32.GPIO ;
 
@@ -8,6 +14,8 @@ with HAL; use HAL ;
 
 with Serial_Io; use Serial_IO;
 with Serial_Io.Binary ; use Serial_IO.Binary ;
+
+with toolkit.logs ;
 package body toolkit.datalogs is
 
    Incoming : aliased Buffer ;
@@ -51,18 +59,42 @@ package body toolkit.datalogs is
       Initialize_Hardware( BinaryPort );
       Configure (DataLogCom.Device, Baud_Rate => 115_200);
    end Initialize ;
-   task body Service_Type is
+   task body Sender_Service is
       nxtmsg : BufferPtr ;
    begin
+      --codemd: begin segment=outmsg caption="Message Sender"
       loop
          Logger.Get (nxtmsg);
          toolkit.messages.Set( Outgoing , nxtmsg.all );
          Serial_Io.Binary.Send(DataLogCom , Outgoing'unchecked_access ) ;
          Outgoing.Await_Transmission_Complete ;
       end loop;
-   end Service_Type;
+      --codemd: end
+   end Sender_Service;
+   task body Receiver_Service is
+      myname : toolkit.logs.Source_Name_Type := "......";
+      mt, mlen : Storage_Element ;
+   begin
+      Move (Source => Enclosing_Entity,
+            Target => myname,
+            drop   => Ada.Strings.Right,
+            pad    => ' ');
+      --codemd: begin segment=inmsg caption="Message Receivers"
+      loop
+         Incoming.Clear;
+         Serial_Io.Binary.Receive( DataLogCom , Incoming'access);
+         Incoming.Await_Reception_Complete;
+         mt := Incoming.Content( Integer(toolkit.messages.TYPE_IDX) );
+         mlen := Incoming.Content( Integer(toolkit.messages.LEN_IDX) );
+         toolkit.logs.logger.Put_Line
+                    ("Message Type : " & hex.Image(Unsigned_8(mt)) & " Length " & hex.Image(Unsigned_8(mlen)) , source => myname);
+      end loop;
+      --codemd: end
+   end Receiver_Service;
 
-   service : Service_Type ;
+   service : Sender_Service ;
+   receiver : Receiver_Service ;
+
 begin
    Initialize ;
 end toolkit.datalogs;

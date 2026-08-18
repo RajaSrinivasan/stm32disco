@@ -59,6 +59,7 @@ begin
           end if ;
       end if ;
 
+-- codemd: begin  segment=pbusage caption="Convert raw data to protobuf"
       Status := getset.SetSensorsOnBoard (buffer(buffer'first)'Address , Int(buffer'length), 
                                          Int(3 * i ) , Int( 4 * i ) ,
                                          Interfaces.C.double(5*i) , Interfaces.C.double(6 * i) );
@@ -83,7 +84,7 @@ begin
                   ("Temp " & Temp'Image & "Tempf " & Tempf'Image , source => myname);
           end if ;
       end if ;
-
+-- codemd: end
       delay 1.0 ;
    end loop ;
 

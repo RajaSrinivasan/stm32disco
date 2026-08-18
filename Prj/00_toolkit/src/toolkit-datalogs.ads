@@ -20,5 +20,7 @@ package toolkit.datalogs is
       available : boolean := false ;
    end Logger;
   
-   task type Service_Type;
+   task type Sender_Service;
+   task type Receiver_Service;
+   
 end toolkit.datalogs ;

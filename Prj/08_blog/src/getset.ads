@@ -15,7 +15,7 @@ package getset is
                               voltage : out Interfaces.C.double ) return int
    with Import => True , Convention => C , External_name => "GetAnalogInput" ;
 
-
+-- codemd: begin  segment=adaapi caption="API to pack values into the buffer"
    function SetSensorsOnBoard(buffer: System.Address ; 
                               buflen : Int ; 
                               vbat : Int ;
@@ -33,6 +33,6 @@ package getset is
                               tempf : out Interfaces.C.double )                              
                            return int
    with Import => True , Convention => C , External_name => "GetSensorsOnBoard";
-
+-- codemd: end
 
 end getset ;
