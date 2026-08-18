@@ -82,7 +82,11 @@ The package **serial-io.binary" implements the data send/receive as well as erro
 
 {{< include ../.codemd/handlexmit.md >}}
 
-and
+The UART pins when monitored using a scope or a tool such as [**pulseView**](https://sigrok.org/wiki/PulseView) might exhibit:
+
+![PulseView capture](pulseviewcap.png)
+
+Similar handler for reception:
 
 {{< include ../.codemd/handlerecv.md >}}
 
