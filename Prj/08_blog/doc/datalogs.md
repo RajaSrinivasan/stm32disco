@@ -100,8 +100,22 @@ with an analogous operation for packet reception.
 > 
 > - For example 98_Utils/03_logger contains the projectlet ***capture*** that receives text log transmission on a host.
 >  
-> - 98_Utils/blog similarly contains the projectlet ***capture*** designed to recive binary packets in the above format and unpack the protobuf data and display. In most applications these packets will be written to external files for later analysis using an appropriate tool. **Julia** and **R** will be used in this effort for illustration.
->
+> - 98_Utils/blog similarly contains the projectlet ***capture*** designed to recive binary packets in the above format and unpack the protobuf data and display. 
+> 
+```
+MType 10 Len 19 08fc0a10a40819000000000000124021cdcccccccc4c4f4056 Checksum : 56 >
+Vbat  1404 Vbatf  4.50E+00 Temp  1060 Tempf  6.26E+01
+MType 10 Len 19 08840b10a508190000000000001240210000000000804f4017 Checksum : 17 >
+Vbat  1412 Vbatf  4.50E+00 Temp  1061 Tempf  6.30E+01
+MType 10 Len 19 088a0b10a508190000000000001240210000000000804f401d Checksum : 1d >
+Vbat  1418 Vbatf  4.50E+00 Temp  1061 Tempf  6.30E+01
+MType 10 Len 19 08fe0a10a508190000000000001240210000000000804f4090 Checksum : 90 >
+Vbat  1406 Vbatf  4.50E+00 Temp  1061 Tempf  6.30E+01
+MType 10 Len 19 08f80a10a70819000000000000124021cdcccccccccc4f40d5 Checksum : d5 >
+Vbat  1400 Vbatf  4.50E+00 Temp  1063 Tempf  6.36E+01
+```
+
+In most systems these packets will be written to external files for later analysis using an appropriate tool. **Julia** and **R** will be used in this effort for illustration.
 
 ## Development Insights
 

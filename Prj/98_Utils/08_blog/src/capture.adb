@@ -1,5 +1,6 @@
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_Io; use Ada.Text_Io ;
+with Ada.Float_Text_IO ; use Ada.Float_Text_IO ;
 --with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
 with hex ; use hex ;
 with Ada.Sequential_IO;
@@ -42,11 +43,14 @@ procedure Capture is
       vbat, temp : Int ;
       vbatf, tempf : Interfaces.C.double ;
    begin
-      pktlen := 0 ;
+      buffer(1) := mtype ;
+      buffer(2) := packetlen ;
+      pktlen := 2 ;
       for numbytes in 1..Integer(packetlen)
       loop
          Byte_Io.Read( ttybytesF , byte );
          pktlen := pktlen + 1 ;
+         buffer(pktlen) := byte ;
          Put(hex.Image(Unsigned_8(byte))) ;
       end loop ;
       Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
@@ -55,7 +59,11 @@ procedure Capture is
       then
          Put_Line("Error unpacking " & Status'Image ); 
       else
-         Put_Line ("Vbat " & Vbat'Image & " Vbatf " & Vbatf'Image & " Temp " & Temp'Image & " Tempf " & Tempf'Image );
+         Put("Vbat " & Vbat'Image & " Vbatf " );
+         Put(Float(Vbatf),aft=>2) ;
+         Put( " Temp " & Temp'Image & " Tempf " );
+         Put(Float(Tempf),aft=>2);
+         New_Line;
       end if ;
    end Packet_Body ;
 
