@@ -25,8 +25,32 @@ package body toolkit.messages is
 
    procedure Append (This : in out Buffer; Value : Storage_Element) is
    begin
-      This.Stored := @ + 1 ;
-      This.Storage( This.Stored ) := Value ;
+      -- Wait for a packet begin. Drop everything else
+      if This.Stored = 0
+      then
+         if Value /= packet_begin
+         then
+            return ;
+         end if ;
+         This.Next_In := 1 ;
+         return ;
+      end if ;
+
+      If This.Next_In < PAYLOAD_IDX
+      then
+         This.Stored := @ + 1 ;
+         This.Storage( This.Next_In ) := Value ;
+         This.Next_In := @ + 1 ;
+         return ;
+      end if ;
+
+      if This.Stored < Storage_Count(This.Storage( LEN_IDX )) + PAYLOAD_IDX - 1
+      then      
+         This.Stored := @ + 1 ;
+         This.Storage( This.Next_In ) := Value ;
+         This.Next_In := @ + 1 ;
+      end if ;
+
    end Append ;
 
    procedure Set (This : in out Buffer ; To : Buffer ) is
@@ -190,5 +214,14 @@ package body toolkit.messages is
    begin
       return This.Status ;
    end State ;
+
+   function PacketComplete( This : Buffer ) return Boolean is
+   begin
+      if This.Stored = Storage_Count(This.Storage( LEN_IDX ))
+      then
+         return true ;
+      end if ;
+      return false ;
+   end PacketComplete;
 
 end toolkit.messages;
