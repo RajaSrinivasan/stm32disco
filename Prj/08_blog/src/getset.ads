@@ -23,7 +23,9 @@ package getset is
                               vbatf : Interfaces.C.double ;
                               tempf : Interfaces.C.double )                              
                            return int
-   with Import => True , Convention => C , External_name => "SetSensorsOnBoard";
+            with Import => True , 
+                 Convention => C , 
+                 External_name => "SetSensorsOnBoard";
 
    function GetSensorsOnBoard(buffer: System.Address ; 
                               buflen : Int ; 
@@ -32,7 +34,9 @@ package getset is
                               vbatf : out Interfaces.C.double ;
                               tempf : out Interfaces.C.double )                              
                            return int
-   with Import => True , Convention => C , External_name => "GetSensorsOnBoard";
+            with Import => True , 
+                 Convention => C , 
+                 External_name => "GetSensorsOnBoard";
 -- codemd: end
 
 end getset ;

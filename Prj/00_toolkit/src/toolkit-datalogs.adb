@@ -87,7 +87,9 @@ package body toolkit.datalogs is
          mt := Incoming.Content( Integer(toolkit.messages.TYPE_IDX) );
          mlen := Incoming.Content( Integer(toolkit.messages.LEN_IDX) );
          toolkit.logs.logger.Put_Line
-                    ("Message Type : " & hex.Image(Unsigned_8(mt)) & " Length " & hex.Image(Unsigned_8(mlen)) , source => myname);
+                    ("Message Type : " & hex.Image(Unsigned_8(mt)) 
+                    & " Length " & hex.Image(Unsigned_8(mlen)) 
+                    , source => myname);
       end loop;
       --codemd: end
    end Receiver_Service;
