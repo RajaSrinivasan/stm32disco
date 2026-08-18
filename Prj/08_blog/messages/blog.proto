@@ -1,14 +1,15 @@
+// codemd: begin  segment=pbspec caption="Messaging Spec"
 syntax = "proto2";
 
 message SensorsOnBoard {
-    required int32 Vbat = 1 ;
+    required int32 Vbat = 1 ;       // raw digitized value
     required int32 Temp = 2 ;
-    required double Vbatf = 3 ;
+    required double Vbatf = 3 ;     // converted into voltage
     required double Tempf = 4 ;
 }
 
 message AnalogInput {
-    required int32 Raw = 5 ;
-    required double Voltage = 6 ;
+    required int32 Raw = 5 ;       // raw digitized value
+    required double Voltage = 6 ;  // converted into voltage
 }
-
+//codemd: end
