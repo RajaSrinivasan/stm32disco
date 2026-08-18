@@ -24,6 +24,7 @@ book:
     - button.qmd
     - analog.qmd
     - timers.qmd
+    - datalogs.qmd
   appendices:
     - appendix-a.qmd
 
