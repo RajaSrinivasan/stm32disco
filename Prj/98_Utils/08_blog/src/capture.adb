@@ -14,6 +14,9 @@ procedure Capture is
    ttybytesF : Byte_IO.File_Type;
    byte, mtype, packetlen : System.Storage_Elements.Storage_Element ;
 
+   buffer : array( 1..128 ) of System.Storage_Elements.Storage_Element ;
+   pktlen : Integer ;
+
    procedure Begin_Packet is
    begin
       loop
@@ -35,13 +38,24 @@ procedure Capture is
    end Packet_Header ;
 
    procedure Packet_Body is
+      Status : Int;
+      vbat, temp : Int ;
+      vbatf, tempf : Interfaces.C.double ;
    begin
+      pktlen := 0 ;
       for numbytes in 1..Integer(packetlen)
       loop
          Byte_Io.Read( ttybytesF , byte );
-         Put( hex.Image(Unsigned_8(byte))) ;
+         pktlen := pktlen + 1 ;
+         Put(hex.Image(Unsigned_8(byte))) ;
       end loop ;
-      Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" ");
+      Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
+      status := getset.GetSensorsOnBoard (buffer(buffer'first)'Address , Int(pktlen) , vbat , temp , vbatf , tempf );
+      if Status < 0
+      then
+         Put_Line("Error unpacking " & Status'Image ); 
+         Put_Line ("Vbat " & Vbat'Image & " Vbatf " & Vbatf'Image & " Temp " & Temp'Image & " Tempf " & Tempf'Image );
+      end if ;
    end Packet_Body ;
 
 begin
@@ -50,7 +64,6 @@ begin
       Begin_Packet ;
       Packet_Header ;
       Packet_Body ;
-      Put_Line(">");
    end loop ;
 end Capture;
 
