@@ -7,7 +7,7 @@ project Capture is
    NANOPBDIR := External ("NANOPBDIR", "");
    PRJ := External( "PRJ" , "") ;
    PRJEMB := PRJ & "/08_blog" ;
-
+   
    for Source_Dirs use ("src/", "config/" , TOOLKIT & "/src" , PRJEMB & "/src" , PRJEMB & "/c_src" , NANOPBDIR ) ;
    -- for Source_Dirs use ("src/", "config/" ) ;
 

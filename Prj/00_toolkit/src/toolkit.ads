@@ -36,4 +36,8 @@ package Toolkit is
    bss_end : System.Address;
    pragma Import (Asm, bss_end, "__bss_end");
 
+   type centigrade_type is new Float ;
+   type fahrenheit_type is new Float ;
+   function Convert( c : centigrade_type ) return fahrenheit_type ;
+   function Convert( f : fahrenheit_type ) return centigrade_type ;
 end Toolkit;
