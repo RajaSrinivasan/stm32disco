@@ -6,16 +6,16 @@ with hal.i2c ; use hal.i2c ;
 
 package stts22h is
 
-    addr : constant := 16#78# ;   -- STTS22H_ADDR = (0x3C << 1)
+    addr : constant := 16#78# ;   
 
     -- Registers
-   REG_WHOAMI : constant := 16#01# ;
-   REG_TEMP_H_LIMIT : constant := 16#02# ;
-   REG_TEMP_L_LIMIT : constant := 16#03# ;
-   REG_CTRL : constant := 16#04# ;
-   REG_STATUS : constant := 16#05# ;
-   REG_TEMP_L_OUT : constant := 16#06# ;
-   REG_TEMP_H_OUT : constant := 16#07# ;
+   REG_WHOAMI : constant HAL.UInt16 := 16#01# ;
+   REG_TEMP_H_LIMIT : constant HAL.UInt16 := 16#02# ;
+   REG_TEMP_L_LIMIT : constant HAL.UInt16 := 16#03# ;
+   REG_CTRL : constant HAL.UInt16 := 16#04# ;
+   REG_STATUS : constant HAL.UInt16 := 16#05# ;
+   REG_TEMP_L_OUT : constant HAL.UInt16 := 16#06# ;
+   REG_TEMP_H_OUT : constant HAL.UInt16 := 16#07# ;
 
    RESP_WHOAMI : constant := 16#a0# ;
 

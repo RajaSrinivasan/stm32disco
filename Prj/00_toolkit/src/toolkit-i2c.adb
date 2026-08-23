@@ -5,6 +5,7 @@ with stm32.board ;         use stm32.board ;
 with toolkit.led ; use toolkit.led ;
 package body toolkit.i2c is
 
+   port : stm32.i2c.i2c_port renames stm32.Device.i2c_3 ;
 
    procedure Init_I2C3_GPIO is
    begin
@@ -39,10 +40,37 @@ package body toolkit.i2c is
       cfg.Mode := stm32.i2c.I2C_Mode ;
       cfg.Addressing_Mode := stm32.i2c.Addressing_Mode_10bit ;
       cfg.Own_Address := 0;
-      stm32.i2c.Configure (stm32.device.I2C_3 , cfg );
-      stm32.i2c.Set_State(stm32.device.I2c_3 , true );
+      stm32.i2c.Configure (stm32.Device.i2c_3 , cfg );
+      stm32.i2c.Set_State(stm32.Device.i2c_3 , true );
       pragma Debug(stm32.GPIO.Set(stm32.board.Red_LED));
    end Attach ;
 
+   procedure Read ( stat : out hal.i2c.I2C_Status ;
+                    addr : hal.i2c.I2C_Address ; 
+                    reg : hal.UInt16 ;
+                    result : in out hal.i2c.i2c_data ) is
+      Status : hal.i2c.i2c_status ;
+   begin
+      stm32.i2c.Mem_Read
+         (This => port ,
+          Addr => addr ,                       -- HAL.I2C.I2C_Address;
+          Mem_Addr => Reg ,
+          Mem_Addr_Size => HAL.I2C.Memory_Size_8b ,
+          Data => result ,
+          Status => status );
+      stat := Status ;
+   end Read ;
+
+   procedure Write ( stat : out hal.i2c.I2C_Status ;
+                    addr : hal.i2c.I2C_Address ; 
+                    reg : hal.UInt16 ;
+                    data: in out hal.i2c.i2c_data ) is
+   begin
+     stm32.i2c.Mem_Write( port , addr , 
+                  Mem_Addr => reg ,
+                  Mem_Addr_Size => HAL.I2C.Memory_Size_8b ,
+                  Data => data ,
+                  Status => Stat );
+   end Write ;
 end toolkit.i2c ;
 

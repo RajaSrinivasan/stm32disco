@@ -40,4 +40,5 @@ package Toolkit is
    type fahrenheit_type is new Float ;
    function Convert( c : centigrade_type ) return fahrenheit_type ;
    function Convert( f : fahrenheit_type ) return centigrade_type ;
+   
 end Toolkit;
