@@ -54,7 +54,7 @@ procedure Capture is
          Put(hex.Image(Unsigned_8(byte))) ;
       end loop ;
       Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
-      status := getset.GetSensorsOnBoard (buffer(buffer'first)'Address , Int(pktlen-1) , vbat , temp , vbatf , tempf );
+      status := getset.GetSensorsOnBoard (buffer(3)'Address , Int(pktlen-3) , vbat , temp , vbatf , tempf );
       if Status < 0
       then
          Put_Line("Error unpacking " & Status'Image ); 

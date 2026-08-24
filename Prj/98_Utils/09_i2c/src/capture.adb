@@ -54,7 +54,7 @@ procedure Capture is
          Put(hex.Image(Unsigned_8(byte))) ;
       end loop ;
       Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
-      status := getset.GetTemperature (buffer(buffer'first)'Address , Int(pktlen-1) , 
+      status := getset.GetTemperature (buffer(3)'Address , Int(pktlen-3) , 
                                        yy , mm , dd , hh , min , ss , value);
       
 
