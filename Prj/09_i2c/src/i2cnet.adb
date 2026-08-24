@@ -1,23 +1,33 @@
+with System.Storage_Elements ; use System.Storage_Elements ;
 with Ada.Strings.Fixed ; use Ada.Strings.Fixed ;
 with GNAT.Source_Info ; use GNAT.Source_Info ;
 with Interfaces; use Interfaces;
-with hex ; use hex ;
+with Interfaces.C ; use Interfaces.C ;
 
+with hex ; use hex ;
+with hal ; use hal ;
 with hal.i2c ; use hal.i2c ;
 with stm32.GPIO;
 with stm32.i2c; use stm32.i2c;
 with stm32.board; use stm32.board;
 
 with toolkit ; use toolkit ;
-
+with toolkit.rtclsi ; use toolkit.rtclsi ;
 with toolkit.led ;
 with toolkit.led.health ;
 pragma Elaborate (toolkit.led.health) ;
 
 with toolkit.logs; use toolkit.logs ;
 pragma Elaborate( toolkit.logs );
+
+with toolkit.messages ; use toolkit.messages ;
+with toolkit.datalogs ; use toolkit.datalogs ;
+pragma Elaborate( toolkit.datalogs );
+
 WITH STTS22H ; use STTS22H ;
 pragma Elaborate( stts22h );
+
+with getset ;
 
 procedure I2cnet is
     myname : toolkit.logs.Source_Name_Type := "......";
@@ -27,6 +37,15 @@ procedure I2cnet is
     s : hal.i2c.i2c_status ;
     low,high : Unsigned_8 ;
     who,ctrl : Unsigned_8 ;
+
+   buffer : aliased System.Storage_Elements.Storage_Array(1..128) ;
+   Status : Int;
+
+   yy,mm,dd,wd : UInt8 ;
+   hh,min,ss : UInt8 ;
+
+   binmsg : toolkit.messages.BufferPtr := new toolkit.messages.Buffer ;
+
 begin
    Move
      (Source => Enclosing_Entity,
@@ -52,7 +71,23 @@ begin
                      " or in deg F " & tf'image  
                      -- " " & low'Image & " " & high'Image 
                      ,source => myname);
-
+      toolkit.rtclsi.Get_Date( yy , mm , dd , wd );
+      toolkit.rtclsi.Get_Time( hh , min , ss ) ;
+      --Status := getset.SetTimestamp(buffer(buffer'first)'Address , Int(buffer'length), 
+      --                                Int(yy) , Int(mm) , Int(dd) , Int(hh) , Int(min) , Int(ss) );
+      Status := getset.SetTemperature(buffer(buffer'first)'Address , Int(buffer'length), 
+                                      Int(yy) , Int(mm) , Int(dd) , Int(hh) , Int(min) , Int(ss) , double(tf) );    
+      if Status <= 0
+      then
+         toolkit.logs.logger.Put_Line
+                    ("Error packing Temperature" , source => myname);
+      else
+         toolkit.logs.logger.Put_Line
+                    ("Temperature packed " & Status'Image , source => myname);
+                             binmsg.Clear;
+         toolkit.messages.Set( binmsg.all , buffer(buffer'first)'Address , Integer(Status) , 16#11# );
+         toolkit.datalogs.Logger.Send (binmsg) ;
+      end if ;
       delay 1.0 ;
    end loop ;
 end I2cnet;
