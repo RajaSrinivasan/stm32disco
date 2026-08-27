@@ -58,8 +58,8 @@ begin
    loop
       stm32.GPIO.Toggle(stm32.board.Orange_LED) ;
       who := stts22h.WhoRU (s) ;
-      toolkit.logs.logger.Put_Line
-                    ("STTS22H Status " & s'Image & " Who " & hex.Image(who) , source => myname);   
+      pragma Debug(toolkit.logs.logger.Put_Line
+                    ("STTS22H Status " & s'Image & " Who " & hex.Image(who) , source => myname));   
       ctrl := stts22h.Ctrl(s);
       toolkit.logs.logger.Put_Line
                     ("STTS22H Ctrl " & s'Image & " Ctrl " & hex.Image(ctrl) , source => myname);   
@@ -73,8 +73,6 @@ begin
                      ,source => myname);
       toolkit.rtclsi.Get_Date( yy , mm , dd , wd );
       toolkit.rtclsi.Get_Time( hh , min , ss ) ;
-      --Status := getset.SetTimestamp(buffer(buffer'first)'Address , Int(buffer'length), 
-      --                                Int(yy) , Int(mm) , Int(dd) , Int(hh) , Int(min) , Int(ss) );
       Status := getset.SetTemperature(buffer(buffer'first)'Address , Int(buffer'length), 
                                       Int(yy) , Int(mm) , Int(dd) , Int(hh) , Int(min) , Int(ss) , double(tf) );    
       if Status <= 0
@@ -84,7 +82,7 @@ begin
       else
          toolkit.logs.logger.Put_Line
                     ("Temperature packed " & Status'Image , source => myname);
-                             binmsg.Clear;
+         binmsg.Clear;
          toolkit.messages.Set( binmsg.all , buffer(buffer'first)'Address , Integer(Status) , 16#11# );
          toolkit.datalogs.Logger.Send (binmsg) ;
       end if ;

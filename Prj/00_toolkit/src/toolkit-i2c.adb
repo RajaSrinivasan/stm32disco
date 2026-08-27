@@ -36,9 +36,9 @@ package body toolkit.i2c is
       Enable_Clock (GPIO_C);
       Enable_Clock (I2C_3);
       Init_I2c3_GPIO ;
-      cfg.Clock_Speed := 100_000 ;
+      cfg.Clock_Speed := 100_000 ; -- 50_000 ;
       cfg.Mode := stm32.i2c.I2C_Mode ;
-      cfg.Addressing_Mode := stm32.i2c.Addressing_Mode_10bit ;
+      cfg.Addressing_Mode := stm32.i2c.Addressing_Mode_7bit ;
       cfg.Own_Address := 0;
       stm32.i2c.Configure (stm32.Device.i2c_3 , cfg );
       stm32.i2c.Set_State(stm32.Device.i2c_3 , true );
