@@ -273,4 +273,27 @@ end Illuminate_Char;
          Status => Status);
    end Update_Display;
 
+   protected body Display is
+      procedure Put_Line( Status : out HAL.I2C.I2C_Status ; str : String ) is
+      begin
+         if not initialized
+         then
+            Initialize (Device.all, Status => Status) ;
+            if Status = HAL.I2C.Ok
+            then
+               initialized := true ;
+            else
+               return ;
+            end if ;
+         end if ;
+         Status := HAL.I2C.Ok ;
+         Clear (device.all) ;
+         Write_String(device.all , str ) ;
+         Update_Display (device.all) ;
+      end Put_Line;
+   end Display ;
+   procedure Put_Line( Status : out hal.i2c.i2c_status ; str : String ) is
+   begin
+      mydisplay.Put_Line (Status, str);
+   end Put_Line ;
 end HT16K33_Alpha;

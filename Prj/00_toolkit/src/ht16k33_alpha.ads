@@ -14,6 +14,7 @@ with STM32.I2C;
 with HAL; use HAL;
 with HAL.I2C; use HAL.I2C;
 
+with stm32.device ; use stm32.device;
 package HT16K33_Alpha is
 
    type HT16K33_Display (Port : not null access STM32.I2C.I2C_Port'Class) is
@@ -74,17 +75,25 @@ Seg_DP : constant UInt16 := 16#4000#;
    --  the reference library's updateDisplay(), rather than only the
    --  8 bytes strictly needed for 4 digits.
 
+
+   procedure Put_Line( Status : out hal.i2c.i2c_status ; str : String );
 private
 
    --  8 words (16 bytes) of RAM, matching the physical HT16K33/
    --  VK16K33 RAM layout, even though this 4-digit display only
    --  drives the first 4 words.
    type Display_RAM is array (0 .. 15) of UInt8;
-
    type HT16K33_Display (Port : not null access STM32.I2C.I2C_Port'Class) is
    limited record
       Addr : hal.i2c.I2C_Address:= Default_Address;
       RAM  : Display_RAM := (others => 0);
    end record;
+   disp : aliased HT16K33_Display (stm32.device.i2c_3'access) ;
+   protected type Display( device : access HT16K33_Display) is
+      procedure Put_Line( status : out HAL.I2C.I2C_Status ; str : String );
+   private
+      initialized : boolean := false ;
+   end Display ;
 
+   mydisplay : Display( disp'access ) ;
 end HT16K33_Alpha;
