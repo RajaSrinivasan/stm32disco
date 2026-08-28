@@ -93,7 +93,6 @@ procedure I2cnet is
       pad    => ' ');
       pragma Debug(stm32.GPIO.Toggle(stm32.board.Red_LED)) ;
 
-      stm32.GPIO.Toggle(stm32.board.Orange_LED) ;
       ht16k33_alpha.Put_Line( Status , disptext(Integer(d)..Integer(d+3)) );
       toolkit.logs.logger.Put_Line
                      ("Put_Line Status " & Status'Image , source => myname) ;
