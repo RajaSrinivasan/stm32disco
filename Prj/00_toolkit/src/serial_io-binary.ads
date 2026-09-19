@@ -1,8 +1,9 @@
-with toolkit.messages ; use toolkit.messages ;
-with Ada.Interrupts;  use Ada.Interrupts;
-with System;          use System;
+with toolkit.messages; use toolkit.messages;
+with Ada.Interrupts;   use Ada.Interrupts;
+with System;           use System;
 
 package Serial_IO.Binary is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
    type Serial_Port
@@ -30,12 +31,12 @@ private
      with Interrupt_Priority => IRQ_Priority
    is
       --procedure Initialize ;
-      procedure Start_Sending (Msg : not null access Buffer );
-      procedure Start_Receiving (Msg : not null access Buffer );
+      procedure Start_Sending (Msg : not null access Buffer);
+      procedure Start_Receiving (Msg : not null access Buffer);
 
    private
-      Outgoing_Msg : access Buffer ;
-      Incoming_Msg : access Buffer ;
+      Outgoing_Msg : access Buffer;
+      Incoming_Msg : access Buffer;
       procedure Handle_Transmission
       with Inline;
       procedure Detect_Errors (Is_Xmit_IRQ : Boolean)
@@ -46,5 +47,5 @@ private
 
    end Serial_Port;
    -- codemd: end
-   
-end Serial_IO.Binary ;
+
+end Serial_IO.Binary;

@@ -1,99 +1,114 @@
-with System.Storage_Elements ; use System.Storage_Elements ;
+with System.Storage_Elements;      use System.Storage_Elements;
 with Ada.Synchronous_Task_Control; use Ada.Synchronous_Task_Control;
 
 with Serial_IO; use Serial_IO;
 
+with Toolkit.Packets;
+
+--  A message buffer: a packet plus the two suspension objects that the
+--  serial drivers signal on.
+--
+--  This package is deliberately outside SPARK. It is tagged, so its
+--  primitives dispatch, and it holds suspension objects, which SPARK will not
+--  accept as components of a non-synchronized record. Neither restriction can
+--  be worked around without changing the interface its callers rely on.
+--
+--  All of the arithmetic that could actually fail at run time - framing,
+--  cursors, payload copying, checksum - lives in Toolkit.Packets, which is in
+--  SPARK and is proved. Everything below either forwards to it or touches a
+--  suspension object. The contracts are repeated here so that they are still
+--  checked at run time when assertions are enabled.
+
 package toolkit.messages is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
-   -- codemd: begin segment=msgspec caption="Specification for messages"
-   -- Application message types should be chosen not to clash with
-   -- standard message types - identified as #8x#
-   subtype Message_Type is Storage_Element ;
-   Msg_Sync : constant Message_Type      := 16#80# ;
-   Msg_DateTime : constant Message_Type  := 16#81# ;
-   
-   subtype Special_Bytes is Storage_Element ;
-   packet_begin : constant Special_Bytes := 16#55# ;
-   packet_escape : constant Special_Bytes := 16#aa# ; -- future
-   packet_end : constant Special_Bytes := 16#00# ;    -- future
+   --  The wire format is defined in Toolkit.Packets and re-exported unchanged
+   --  so that existing "toolkit.messages.TYPE_IDX" style references keep
+   --  working.
+   subtype Message_Type is Toolkit.Packets.Message_Type;
+   Msg_Sync     : constant Message_Type := Toolkit.Packets.Msg_Sync;
+   Msg_DateTime : constant Message_Type := Toolkit.Packets.Msg_DateTime;
 
-   -- Payload is nanoprotobuf encoded payload.
-   -- Checksum follows the Payload
+   subtype Special_Bytes is Toolkit.Packets.Special_Bytes;
+   packet_begin  : constant Special_Bytes := Toolkit.Packets.packet_begin;
+   packet_escape : constant Special_Bytes := Toolkit.Packets.packet_escape;
+   packet_end    : constant Special_Bytes := Toolkit.Packets.packet_end;
 
-   -- +-------------+
-   -- |     #55#    |     <- Implicitly transmitted
-   -- |    MTYPE    |
-   -- |   LENGTH    |     <- No overheads. Payload only
-   -- |   PAYLOAD   |     <- Begin Checksum calc here
-   -- |     ..      |
-   -- |     ..      |     <- End of Checksum calc
-   -- |   CHECKSUM  |
-   -- +-------------+
-   -- codemd: end
+   TYPE_IDX    : constant Storage_Offset := Toolkit.Packets.TYPE_IDX;
+   LEN_IDX     : constant Storage_Offset := Toolkit.Packets.LEN_IDX;
+   PAYLOAD_IDX : constant Storage_Offset := Toolkit.Packets.PAYLOAD_IDX;
 
-   TYPE_IDX : constant Storage_Offset := 1;
-   LEN_IDX : constant Storage_Offset := 2;
-   PAYLOAD_IDX : constant Storage_Offset := 3 ;
-   -- codemd: end
+   subtype Status_Type is Toolkit.Packets.Status_Type;
+   Buffer_Empty : constant Status_Type := Toolkit.Packets.Buffer_Empty;
+   Transmitting : constant Status_Type := Toolkit.Packets.Transmitting;
+   Transmitted  : constant Status_Type := Toolkit.Packets.Transmitted;
 
-   subtype Status_Type is Storage_Element ;
-   Buffer_Empty : constant Status_Type := 16#01# ;
-   Transmitting : constant Status_Type := 16#10# ;
-   Transmitted : constant Status_Type := 16#11# ;
+   Receiving     : constant Status_Type := Toolkit.Packets.Receiving;
+   Received      : constant Status_Type := Toolkit.Packets.Received;
+   ChecksumError : constant Status_Type := Toolkit.Packets.ChecksumError;
 
-   Receiving : constant Status_Type := 16#20# ;
-   Received : constant Status_Type := 16#21# ;
-   ChecksumError : constant Status_TYpe := 16#22# ;
+   MAX_SIZE : constant := Toolkit.Packets.MAX_SIZE;
+   OVERHEAD : constant := Toolkit.Packets.OVERHEAD;
+   MAX_PAYLOAD : constant := Toolkit.Packets.MAX_PAYLOAD;
 
-   MAX_SIZE : constant := 128 ;
    type Buffer is tagged limited private;
-   type BufferPtr is access all Buffer ;
+   type BufferPtr is access all Buffer;
 
-   function Length (This : Buffer) return Natural 
-      with Inline;
+   function Length (This : Buffer) return Natural
+   with Post => Length'Result <= MAX_SIZE, Inline;
 
-   function Content( This : Buffer ; IDX : Natural ) return Storage_Element
-      with Pre => IDX <= Length(This) ,
-      Inline;
+   function Content (This : Buffer; IDX : Natural) return Storage_Element
+   with Pre => IDX in 1 .. Length (This), Inline;
 
    procedure Clear (This : in out Buffer)
-      with Post => Length (This) = 0 , 
-      Inline;
+   with Post => Length (This) = 0 and State (This) = Buffer_Empty, Inline;
 
-   function State( This : Buffer ) return Status_Type 
-      with Inline ;
+   function State (This : Buffer) return Status_Type
+   with Inline;
 
-   procedure Set (This : in out Buffer ; To : Buffer) 
-   with 
-      Post => Length(This) = Length(To) ;
+   procedure Set (This : in out Buffer; To : Buffer)
+   with Post => Length (This) = Length (To);
 
-   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type )
+   procedure Set
+     (This : in out Buffer; To : Storage_Array; Mtype : Message_Type)
    with
-       Pre =>  To'Length <= MAX_SIZE and Length(This) < MAX_SIZE ,
-       Post => Length( This ) <= MAX_SIZE ;
+     Pre => To'Length <= MAX_PAYLOAD,
+     Post => Length (This) = To'Length + OVERHEAD;
 
-   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type) 
-     with
-       Pre =>  Length(This) <= MAX_SIZE ,
-       Post => Length(This) = toLen ;
+   procedure Set
+     (This  : in out Buffer;
+      To    : System.Address;
+      ToLen : Natural;
+      Mtype : Message_Type)
+   with Pre => ToLen <= MAX_PAYLOAD, Post => Length (This) = toLen + OVERHEAD;
 
    procedure Append (This : in out Buffer; Value : Storage_Element)
+   with Inline;
+
+   procedure GetNextOut
+     (This     : in out Buffer;
+      Next_Out : out Storage_Element;
+      Empty    : out Boolean);
+   procedure Get
+     (This     : in out Buffer;
+      Next_Out : out Storage_Element;
+      Empty    : out Boolean);
+   procedure Get
+     (This   : in out Buffer;
+      To     : in out Storage_Array;
+      Stored : out Natural;
+      Empty  : out Boolean)
    with
-     Post => Content (This, Length (This)) = Value ,
+     Pre =>
+       To'First >= 1
+       and then To'First <= Storage_Offset'Last - Storage_Offset (MAX_SIZE)
+       and then To'Last >= To'First + Storage_Offset (Length (This)) - 1,
+     Post => Length (This) = 0 and Stored <= MAX_SIZE,
      Inline;
 
-   procedure GetNextOut( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean) ;
-   procedure Get( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean) 
-             renames GetNextOut ;
-   procedure Get (This : in out Buffer ; To : in out Storage_Array ; Stored : out Natural ; Empty : out Boolean)
-   with
-     Pre =>  Length(This) < Natural(To'Length) ,
-     Post => Length(This) = 0 ,
-     Inline;
-
-   function PacketComplete( This : Buffer ) return Boolean 
-   with inline ;
+   function PacketComplete (This : Buffer) return Boolean
+   with inline;
    procedure Await_Transmission_Complete (This : in out Buffer)
    with Inline;
    procedure Await_Reception_Complete (This : in out Buffer)
@@ -112,27 +127,17 @@ package toolkit.messages is
    function Has_Error
      (This : Buffer; Condition : Error_Conditions) return Boolean
    with Inline;
-   procedure Set_Status( This : in out Buffer ; to : Status_Type )
-   with inline ;
-   function Buffer_Status( This : Buffer ) return Status_Type
-   with inline ;
+   procedure Set_Status (This : in out Buffer; to : Status_Type)
+   with inline;
+   function Buffer_Status (This : Buffer) return Status_Type
+   with inline;
 
 private
-   -- codemd: begin segment=bufdef caption="Message Buffer Definition"
-   type Buffer is tagged limited 
-   record
-      Status : Status_Type := Buffer_Empty ;
-      Storage : Storage_Array( 1..MAX_SIZE );
-      Stored : Storage_Count := 0 ;
-      Next_Out : Storage_Offset := 0 ;
-      Next_In : Storage_Offset := 0 ;
+
+   type Buffer is tagged limited record
+      Data                  : Toolkit.Packets.Packet;
       Reception_Complete    : Suspension_Object;
       Transmission_Complete : Suspension_Object;
-      Error_Status          : Error_Conditions := No_Error_Detected;     
-   end record ;
-   function CalcChecksum( This : in out Buffer ) return Storage_Element ;
-   procedure CalcChecksum( This : in out Buffer );                     
-   function VerifyChecksum( This : in out Buffer ) return Boolean ;    
-                                                                       
-   -- codemd: end
+   end record;
+
 end toolkit.messages;

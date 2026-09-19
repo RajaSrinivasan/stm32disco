@@ -13,3 +13,5 @@ pushd 06_pot ; alr build ; popd
 pushd 07_timers ; alr build ; popd
 pushd 08_blog/messages ; source build.sh ; popd
 pushd 08_blog ; alr build ; popd
+pushd 09_i2c/messages ; source build.sh ; popd
+pushd 09_i2c ; alr build ; popd

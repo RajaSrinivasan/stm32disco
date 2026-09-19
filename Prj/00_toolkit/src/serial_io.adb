@@ -32,6 +32,7 @@
 with STM32.Device; use STM32.Device;
 
 package body Serial_IO is
+   pragma SPARK_Mode (Off);
 
    -------------------------
    -- Initialize_Hardware --

@@ -1,4 +1,5 @@
 package body toolkit.button is
+   pragma SPARK_Mode (Off);
 
    -- codemd: begin segment=btnconn caption="Connect and initialize external pushbutton"
    procedure Connect_Ext_Button (point : GPIO_Point := Ext_Button_Point) is

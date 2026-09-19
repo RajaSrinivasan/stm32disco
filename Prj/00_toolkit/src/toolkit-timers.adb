@@ -2,6 +2,7 @@ with stm32.Device;
 with Ada.Interrupts.Names;
 
 package body toolkit.timers is
+   pragma SPARK_Mode (Off);
 
    ucb_isr6 : UserCallback;
    ucb_isr7 : UserCallback;

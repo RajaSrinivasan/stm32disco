@@ -1,6 +1,7 @@
 with HAL; use HAL;
 
 package toolkit.rtclsi is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
    type day_name is

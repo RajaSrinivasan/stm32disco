@@ -5,6 +5,7 @@ with stm32.rcc;
 with STM32_SVD.CRC; use STM32_SVD.CRC;
 
 package body toolkit.crc is
+   pragma SPARK_Mode (Off);
 
    procedure Reset_Calculator is
       Old : CR_Register := CRC_Periph.CR;

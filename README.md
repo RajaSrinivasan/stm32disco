@@ -18,3 +18,6 @@
 | 08_blog | Binary Log output | USART_3 , AF_USART3_7
 | | | TX = PB10 |
 | | (input) | RX = PB11 |
+ 09_i2c | I2C Network | I2C3
+| | (Yellow) I2C3_SCL | PA8 |
+| | (Blue) I2C3_SDA | PC9 |

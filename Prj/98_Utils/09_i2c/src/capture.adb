@@ -38,6 +38,7 @@ procedure Capture is
       Put("Len "); Put(hex.Image(Unsigned_8(packetlen))) ; Put(" ");
    end Packet_Header ;
 
+   -- codemd: begin segment=tempunpack caption="Unpack the nanoprotobuf buffer and extract the temperature"
    procedure Packet_Body is
       Status : Int;
       yy , mm , dd , hh , min , ss  : Int ;
@@ -56,14 +57,17 @@ procedure Capture is
       Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
       status := getset.GetTemperature (buffer(3)'Address , Int(pktlen-3) , 
                                        yy , mm , dd , hh , min , ss , value);
-      
+      -- codemd: end
 
       if Status < 0
       then
          Put_Line("Error unpacking " & Status'Image ); 
       else
+         Put( hh'Image ) ; Put(":") ;
+         Put( min'Image ) ; Put(":") ;
+         Put( ss'Image ) ; Put(": ") ; 
          Put( " Temp " );
-         Put(Float(value),aft=>2);
+         Put(Float(value),aft=>2,exp=>0);
          New_Line;
       end if ;
    end Packet_Body ;

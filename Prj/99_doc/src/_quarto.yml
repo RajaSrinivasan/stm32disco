@@ -25,6 +25,7 @@ book:
     - analog.qmd
     - timers.qmd
     - datalogs.qmd
+    - i2c.qmd
   appendices:
     - appendix-a.qmd
 

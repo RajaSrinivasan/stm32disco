@@ -3,6 +3,7 @@ with STM32_SVD.PWR; use STM32_SVD.PWR;
 with STM32_SVD.RTC; use STM32_SVD.RTC;
 
 package body toolkit.rtclsi is
+   pragma SPARK_Mode (Off);
 
    function BCD_To_Binary (Value : UInt8) return UInt8 is
    begin
@@ -26,7 +27,7 @@ package body toolkit.rtclsi is
       -- Step 3: Enable LSI (Low Speed Internal oscillator)
       RCC_Periph.CSR.LSION := True;
 
-      -- Step 4: Wait for LSI to be ready (usually very fast, ~100ÃÂÃÂÃÂÃÂ¼s)
+      -- Step 4: Wait for LSI to be ready (usually very fast, ~100ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¼s)
       while not RCC_Periph.CSR.LSIRDY loop
          null;
       end loop;

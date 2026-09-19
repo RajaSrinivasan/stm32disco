@@ -7,6 +7,7 @@ with Message_Buffers;       use Message_Buffers;
 with toolkit.cli.cmd;
 
 package body toolkit.cli is
+   pragma SPARK_Mode (Off);
    prompt : constant String := "cli> ";
 
    Incoming :

@@ -30,6 +30,7 @@
 ------------------------------------------------------------------------------
 
 package body Message_Buffers is
+   pragma SPARK_Mode (Off);
 
    -------------
    -- Content --

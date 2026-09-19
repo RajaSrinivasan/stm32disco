@@ -1,6 +1,7 @@
 with Message_Buffers;
 
 package Toolkit.Logs is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
    subtype message_level_type is Natural;
 
