@@ -7,6 +7,7 @@ with stm32_svd.adc;
 with toolkit.logs;
 
 package body toolkit.adc is
+   pragma SPARK_Mode (Off);
 
    --codemd: begin segment=adcchan caption="Setup the ADC channels"
    procedure Initialize_Onboard_Channels is

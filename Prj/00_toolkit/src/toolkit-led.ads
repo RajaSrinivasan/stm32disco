@@ -5,6 +5,7 @@ with STM32.GPIO;   use STM32.GPIO;
 with toolkit.rtclsi;
 
 package toolkit.led is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
    type spec_type is record

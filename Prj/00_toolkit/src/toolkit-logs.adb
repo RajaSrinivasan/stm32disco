@@ -14,6 +14,7 @@ with Message_Buffers; use Message_Buffers;
 with toolkit.rtclsi;
 
 package body toolkit.logs is
+   pragma SPARK_Mode (Off);
 
    Incoming        :
      aliased message_buffers.Message (Physical_Size => 4);  -- arbitrary size

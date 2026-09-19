@@ -2,6 +2,7 @@ with Interfaces; use Interfaces;
 with System;
 
 package toolkit.crc is
+   pragma SPARK_Mode (Off);
 
    pragma Elaborate_Body (toolkit.crc);
 

@@ -4,6 +4,7 @@ with stm32.GPIO;
 with stm32.PWM;
 
 package toolkit.timers is
+   pragma SPARK_Mode (Off);
    -- codemd: begin segment=basictimer caption="Basic Timers"
 
    -- Following provide a very basic timer on the STM32F4 Discovery board

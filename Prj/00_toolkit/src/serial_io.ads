@@ -29,11 +29,14 @@
 --                                                                          --
 ------------------------------------------------------------------------------
 
+with Serial_IO_Errors;
+
 with STM32;        use STM32;
 with STM32.GPIO;   use STM32.GPIO;
 with STM32.USARTs; use STM32.USARTs;
 
 package Serial_IO is
+   pragma SPARK_Mode (Off);
 
    type Peripheral_Descriptor is record
       Transceiver    : not null access USART;
@@ -53,13 +56,34 @@ package Serial_IO is
       End_Bits  : Stop_Bits := Stopbits_1;
       Control   : Flow_Control := No_Flow_Control);
 
-   type Error_Conditions is mod 256;
+   --  Re-exported from Serial_IO_Errors so that SPARK code can name the type
+   --  without depending on this package. Same type, same values.
+   subtype Error_Conditions is Serial_IO_Errors.Error_Conditions;
 
-   No_Error_Detected      : constant Error_Conditions := 2#0000_0000#;
-   Parity_Error_Detected  : constant Error_Conditions := 2#0000_0001#;
-   Noise_Error_Detected   : constant Error_Conditions := 2#0000_0010#;
-   Frame_Error_Detected   : constant Error_Conditions := 2#0000_0100#;
-   Overrun_Error_Detected : constant Error_Conditions := 2#0000_1000#;
-   DMA_Error_Detected     : constant Error_Conditions := 2#0001_0000#;
+   No_Error_Detected      : constant Error_Conditions :=
+     Serial_IO_Errors.No_Error_Detected;
+   Parity_Error_Detected  : constant Error_Conditions :=
+     Serial_IO_Errors.Parity_Error_Detected;
+   Noise_Error_Detected   : constant Error_Conditions :=
+     Serial_IO_Errors.Noise_Error_Detected;
+   Frame_Error_Detected   : constant Error_Conditions :=
+     Serial_IO_Errors.Frame_Error_Detected;
+   Overrun_Error_Detected : constant Error_Conditions :=
+     Serial_IO_Errors.Overrun_Error_Detected;
+   DMA_Error_Detected     : constant Error_Conditions :=
+     Serial_IO_Errors.DMA_Error_Detected;
+
+   --  The bitwise operators come with the type, so re-export them too and
+   --  "use Serial_IO" keeps working exactly as before.
+   function "and" (Left, Right : Error_Conditions) return Error_Conditions
+   renames Serial_IO_Errors."and";
+   function "or" (Left, Right : Error_Conditions) return Error_Conditions
+   renames Serial_IO_Errors."or";
+   function "xor" (Left, Right : Error_Conditions) return Error_Conditions
+   renames Serial_IO_Errors."xor";
+   function "not" (Right : Error_Conditions) return Error_Conditions
+   renames Serial_IO_Errors."not";
+   function "=" (Left, Right : Error_Conditions) return Boolean
+   renames Serial_IO_Errors."=";
 
 end Serial_IO;

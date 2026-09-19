@@ -1,129 +1,83 @@
-with Interfaces ; use Interfaces ;
-
-with toolkit.messages;
 package body toolkit.messages is
+   pragma SPARK_Mode (Off);
+
+   package Pk renames Toolkit.Packets;
 
    function Length (This : Buffer) return Natural is
    begin
-      return Natural( This.Stored );
-   end Length ;
+      return Pk.Length (This.Data);
+   end Length;
 
-   function Content( This : Buffer ; IDX : Natural ) return Storage_Element is
+   function Content (This : Buffer; IDX : Natural) return Storage_Element is
    begin
-      return This.Storage( Storage_Offset( IDX ) ) ;
-   end Content ;
+      return Pk.Content (This.Data, IDX);
+   end Content;
 
    procedure Clear (This : in out Buffer) is
    begin
-      This.Next_Out := 0 ;
-      This.Stored := 0 ;
-      This.Status := Buffer_Empty ;
-      This.Storage := (others => 0);
+      Pk.Clear (This.Data);
       Set_False (This.Transmission_Complete);
-      Clear_Errors(This) ;
-   end Clear ;
+   end Clear;
 
    procedure Append (This : in out Buffer; Value : Storage_Element) is
    begin
-      -- Wait for a packet begin. Drop everything else
-      if This.Stored = 0
-      then
-         if Value /= packet_begin
-         then
-            return ;
-         end if ;
-         This.Next_In := 1 ;
-         return ;
-      end if ;
+      Pk.Append (This.Data, Value);
+   end Append;
 
-      If This.Next_In < PAYLOAD_IDX
-      then
-         This.Stored := @ + 1 ;
-         This.Storage( This.Next_In ) := Value ;
-         This.Next_In := @ + 1 ;
-         return ;
-      end if ;
-
-      if This.Stored < Storage_Count(This.Storage( LEN_IDX )) + PAYLOAD_IDX - 1
-      then      
-         This.Stored := @ + 1 ;
-         This.Storage( This.Next_In ) := Value ;
-         This.Next_In := @ + 1 ;
-      end if ;
-
-   end Append ;
-
-   procedure Set (This : in out Buffer ; To : Buffer ) is
+   procedure Set (This : in out Buffer; To : Buffer) is
    begin
-      This.Clear ;
-      This.Storage( 1..To.Stored ) := To.Storage(1..To.Stored) ;
-      This.Stored := To.Stored ;
-      -- CalcChecksum (This) ;
-      This.Status := Transmitting ;
-      This.Next_Out := 0 ;
-   end Set ;
+      Set_False (This.Transmission_Complete);
+      Pk.Set (This.Data, To.Data);
+   end Set;
 
-   procedure Set (This : in out Buffer ; To : Storage_Array ; Mtype : Message_Type ) is
+   procedure Set
+     (This : in out Buffer; To : Storage_Array; Mtype : Message_Type) is
    begin
-      This.Storage( TYPE_IDX ) := Mtype ;
-      This.Storage( LEN_IDX ) := To'Length ;
-      This.Stored := PAYLOAD_IDX + To'Length - 1 ;
-      for i in 0..To'length-1 
-      loop
-         This.Storage( Storage_Offset(Integer(PAYLOAD_IDX)+i) ) := To( Storage_Offset(I+1) );
-      end loop ;
-      CalcChecksum (This) ;
-      This.Status := Transmitting ;
-      This.Next_Out := 0 ;
-   end Set ;
+      Pk.Set (This.Data, To, Mtype);
+   end Set;
 
-   procedure Set (This : in out Buffer ; To : System.Address ; ToLen : Natural ; Mtype : Message_Type ) is
-      ToStorage : System.Storage_Elements.Storage_Array( 1..Storage_Offset(ToLen) );
-      for ToStorage'Address use To ;
+   --  An overlay onto caller-supplied storage is outside SPARK; this is the
+   --  boundary, and what it forwards to is proved.
+   procedure Set
+     (This  : in out Buffer;
+      To    : System.Address;
+      ToLen : Natural;
+      Mtype : Message_Type)
+   is
+      ToStorage :
+        System.Storage_Elements.Storage_Array (1 .. Storage_Offset (ToLen));
+      for ToStorage'Address use To;
    begin
-      Set( This , ToStorage , Mtype );
-   end Set ;
+      Set (This, ToStorage, Mtype);
+   end Set;
 
-   procedure GetNextOut( This : in out Buffer ; Next_Out : out Storage_Element ; Empty : out Boolean ) is
+   procedure GetNextOut
+     (This     : in out Buffer;
+      Next_Out : out Storage_Element;
+      Empty    : out Boolean) is
    begin
-      If This.Stored = 0
-      then
-         Next_Out := packet_end ;
-         empty := true ;
-         return ;
-      end if ;
-      -- codemd: begin segment=getnextout caption="Determine the next byte to send out"
-      If This.Next_Out = 0
-      then
-         Next_Out := packet_begin ;
-         This.Next_Out := 1 ;
-         empty := false ;
-         return ;
-      end if ;
-      If This.Next_Out <= This.Stored
-      then
-         Next_Out := This.Storage( This.Next_Out );
-         This.Next_Out := @ + 1 ;
-         Empty := false ;
-      else
-         Next_Out := packet_end ;
-         empty := true ;
-      end if ;
-      -- codemd: end
-   end GetNextOut ;
+      Pk.GetNextOut (This.Data, Next_Out, Empty);
+   end GetNextOut;
 
-   procedure Get (This : in out Buffer ; To : in out Storage_Array ; Stored : out Natural ; Empty : out Boolean) is
+   procedure Get
+     (This     : in out Buffer;
+      Next_Out : out Storage_Element;
+      Empty    : out Boolean) is
    begin
-      if This.Stored = 0
-      then
-         Stored := 0;
-         Empty := true ;
-         return ;
-      end if ;
-      To(To'First .. To'First + This.Stored - 1 ) := This.Storage(1..This.Stored);
-      Stored := Natural(This.Stored) ;
-      Clear(This) ;
-   end Get ;
+      Pk.GetNextOut (This.Data, Next_Out, Empty);
+   end Get;
+
+   procedure Get
+     (This   : in out Buffer;
+      To     : in out Storage_Array;
+      Stored : out Natural;
+      Empty  : out Boolean) is
+   begin
+      Pk.Get (This.Data, To, Stored, Empty);
+      if not Empty then
+         Set_False (This.Transmission_Complete);
+      end if;
+   end Get;
 
    procedure Await_Transmission_Complete (This : in out Buffer) is
    begin
@@ -145,83 +99,45 @@ package body toolkit.messages is
       Set_True (This.Reception_Complete);
    end Signal_Reception_Complete;
 
-   procedure Note_Error (This : in out Buffer; Condition : Error_Conditions)
-   is
+   procedure Note_Error (This : in out Buffer; Condition : Error_Conditions) is
    begin
-      This.Error_Status := This.Error_Status or Condition;
+      Pk.Note_Error (This.Data, Condition);
    end Note_Error;
 
    function Errors_Detected (This : Buffer) return Error_Conditions is
    begin
-      return This.Error_Status;
+      return Pk.Errors_Detected (This.Data);
    end Errors_Detected;
 
    procedure Clear_Errors (This : in out Buffer) is
    begin
-      This.Error_Status := No_Error_Detected;
+      Pk.Clear_Errors (This.Data);
    end Clear_Errors;
 
    function Has_Error
-     (This : Buffer ; Condition : Error_Conditions) return Boolean is
+     (This : Buffer; Condition : Error_Conditions) return Boolean is
    begin
-      return (This.Error_Status and Condition) /= 0;
+      return Pk.Has_Error (This.Data, Condition);
    end Has_Error;
 
-   function CalcChecksum( This : in out Buffer ) return Storage_Element is
-      cs : Unsigned_8 := 0 ;
+   function Buffer_Status (This : Buffer) return Status_Type is
    begin
-      for b in 1..This.Stored
-      loop
-         cs := @ + Unsigned_8( This.Storage( b ) );
-      end loop ;
-      return Storage_Element(cs) ;
-   end CalcChecksum ;
-
-   procedure CalcChecksum( This : in out Buffer ) is
-   begin
-      This.Stored := @ + 1 ;
-      This.Storage( LEN_IDX ) := @ + 1 ;
-      This.Storage( This.Stored ) := CalcChecksum(This) ;
-   end CalcChecksum ;
-
-   function VerifyChecksum( This : in out Buffer ) return Boolean is
-      cs : Storage_Element ;
-      oldcs : Storage_Element ;
-   begin
-      oldcs := This.Storage( This.Stored );
-      This.Stored := @ - 1 ;
-      cs := CalcChecksum(This);
-      This.Stored := @ + 1 ;
-      if cs = oldcs
-      then
-         return true ;
-      end if ;
-      return false ;
-   end VerifyChecksum;
-
-   function Buffer_Status( This : Buffer ) return Status_Type is
-   begin
-      return This.Status ;
+      return Pk.State (This.Data);
    end Buffer_Status;
 
-   procedure Set_Status( This : in out Buffer ; to : Status_Type) is
+   procedure Set_Status (This : in out Buffer; to : Status_Type) is
    begin
-      This.Status := To ;
+      Pk.Set_Status (This.Data, To);
    end Set_Status;
 
-   function State( This : Buffer ) return Status_Type 
-   is
+   function State (This : Buffer) return Status_Type is
    begin
-      return This.Status ;
-   end State ;
+      return Pk.State (This.Data);
+   end State;
 
-   function PacketComplete( This : Buffer ) return Boolean is
+   function PacketComplete (This : Buffer) return Boolean is
    begin
-      if This.Stored = Storage_Count(This.Storage( LEN_IDX ))
-      then
-         return true ;
-      end if ;
-      return false ;
+      return Pk.PacketComplete (This.Data);
    end PacketComplete;
 
 end toolkit.messages;

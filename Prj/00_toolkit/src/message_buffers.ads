@@ -33,6 +33,7 @@ with Serial_IO;                    use Serial_IO;
 with Ada.Synchronous_Task_Control; use Ada.Synchronous_Task_Control;
 
 package Message_Buffers is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
    type Message (Physical_Size : Positive) is tagged limited private;

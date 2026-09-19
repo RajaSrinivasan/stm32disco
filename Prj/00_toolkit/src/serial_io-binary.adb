@@ -1,23 +1,26 @@
-with System.Storage_Elements ; use System.Storage_Elements;
+with System.Storage_Elements; use System.Storage_Elements;
 
-with HAL; use HAL;
+with HAL;          use HAL;
 with STM32.Device; use STM32.Device;
 
-with stm32.board ; use stm32.board ;
-with toolkit.LED ;
+with stm32.board; use stm32.board;
+with toolkit.LED;
+
 package body Serial_IO.Binary is
+   pragma SPARK_Mode (Off);
 
    procedure Initialize (This : in out Serial_Port) is
    begin
-      null ;
-   end Initialize ;
+      null;
+   end Initialize;
 
    procedure Send (This : in out Serial_Port; Msg : not null access Buffer) is
    begin
       This.Start_Sending (Msg);
    end Send;
 
-   procedure Receive (This : in out Serial_Port; Msg : not null access Buffer) is
+   procedure Receive (This : in out Serial_Port; Msg : not null access Buffer)
+   is
    begin
       This.Start_Receiving (Msg);
    end Receive;
@@ -25,18 +28,17 @@ package body Serial_IO.Binary is
    protected body Serial_Port is
       -- codemd: begin segment=handlexmit caption="Character Transmission"
       procedure Handle_Transmission is
-         Next_Out : Storage_Element ;
-         Empty : Boolean ;
+         Next_Out : Storage_Element;
+         Empty    : Boolean;
       begin
-         Outgoing_Msg.Get( Next_Out , Empty ) ;
-         If Empty
-         then
+         Outgoing_Msg.Get (Next_Out, Empty);
+         if Empty then
             Device.Disable_Interrupts (Source => Transmission_Complete);
             Outgoing_Msg.Signal_Transmission_Complete;
-            Outgoing_Msg := null ;
+            Outgoing_Msg := null;
          else
-            Device.Transmit (UInt9(Next_Out)) ;
-         end if ;
+            Device.Transmit (UInt9 (Next_Out));
+         end if;
       end Handle_Transmission;
       -- codemd: end
 
@@ -45,9 +47,8 @@ package body Serial_IO.Binary is
          Received_Byte : constant Storage_Element :=
            Storage_Element (Device.Current_Input);
       begin
-         Incoming_Msg.Append( Received_Byte );
-         If Incoming_Msg.PacketComplete
-         then
+         Incoming_Msg.Append (Received_Byte);
+         if Incoming_Msg.PacketComplete then
             loop
                --  wait for device to clear the status
                exit when not Device.Status (Read_Data_Register_Not_Empty);
@@ -55,14 +56,14 @@ package body Serial_IO.Binary is
             Device.Disable_Interrupts (Source => Received_Data_Not_Empty);
             Incoming_Msg.Signal_Reception_Complete;
             Incoming_Msg := null;
-         end if ;
+         end if;
       end Handle_Reception;
       -- codemd: end
 
       procedure ISR is
          Xmit_Done : constant Boolean :=
-               Device.Status (Transmission_Complete_Indicated)
-                  and then Device.Interrupt_Enabled (Transmission_Complete);
+           Device.Status (Transmission_Complete_Indicated)
+           and then Device.Interrupt_Enabled (Transmission_Complete);
       begin
          --  check for data arrival
          if Device.Status (Read_Data_Register_Not_Empty)
@@ -73,7 +74,7 @@ package body Serial_IO.Binary is
             Device.Clear_Status (Read_Data_Register_Not_Empty);
          end if;
          if Xmit_Done then
-            Detect_Errors (Is_Xmit_IRQ => true );
+            Detect_Errors (Is_Xmit_IRQ => true);
             Device.Clear_Status (Transmission_Complete_Indicated);
             Handle_Transmission;
          end if;
@@ -82,11 +83,11 @@ package body Serial_IO.Binary is
       -- codemd: begin segment=startsend caption="Initiating packet transmission"
       procedure Start_Sending (Msg : not null access Buffer) is
       begin
-         Outgoing_Msg := Msg ;
+         Outgoing_Msg := Msg;
          Device.Enable_Interrupts (Parity_Error);
          Device.Enable_Interrupts (Error);
          Device.Enable_Interrupts (Transmission_Complete);
-         Handle_Transmission ;
+         Handle_Transmission;
       end Start_Sending;
       -- codemd: end
 
@@ -140,4 +141,4 @@ package body Serial_IO.Binary is
 
    end Serial_Port;
 
-end Serial_IO.Binary ;
+end Serial_IO.Binary;

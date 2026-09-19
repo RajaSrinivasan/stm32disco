@@ -1,102 +1,104 @@
+with Interfaces;              use Interfaces;
+with System.Storage_Elements; use System.Storage_Elements;
+with Ada.Interrupts.Names;    use Ada.Interrupts.Names;
+with Ada.Strings.Fixed;       use Ada.Strings.Fixed;
+with GNAT.Source_Info;        use GNAT.Source_Info;
 
-with Interfaces; use Interfaces;
-with System.Storage_Elements ; use System.Storage_Elements ;
-with Ada.Interrupts.Names ; use Ada.Interrupts.Names ;
-with Ada.Strings.Fixed; use Ada.Strings.Fixed ;
-with GNAT.Source_Info ; use GNAT.Source_Info ;
-
-with hex ; use hex ;
+with hex; use hex;
 
 with STM32.Device; use STM32.Device;
-with stm32.GPIO ; use stm32.GPIO ;
+with stm32.GPIO;   use stm32.GPIO;
 
-with HAL; use HAL ;
+with HAL; use HAL;
 
-with Serial_Io; use Serial_IO;
-with Serial_Io.Binary ; use Serial_IO.Binary ;
+with Serial_Io;        use Serial_IO;
+with Serial_Io.Binary; use Serial_IO.Binary;
 
-with toolkit.logs ;
+with toolkit.logs;
+
 package body toolkit.datalogs is
+   pragma SPARK_Mode (Off);
 
-   Incoming : aliased Buffer ;
-   Outgoing : aliased Buffer ;
+   Incoming : aliased Buffer;
+   Outgoing : aliased Buffer;
 
-   BinaryPort : serial_io.Peripheral_Descriptor := 
-      (Transceiver    => USART_3'Access,
-       Transceiver_AF => GPIO_AF_USART3_7,
-       Tx_Pin         => PB10 ,
-       Rx_Pin         => PB11 ); 
+   BinaryPort : serial_io.Peripheral_Descriptor :=
+     (Transceiver    => USART_3'Access,
+      Transceiver_AF => GPIO_AF_USART3_7,
+      Tx_Pin         => PB10,
+      Rx_Pin         => PB11);
 
-   DataLogCom : serial_io.Binary.Serial_Port ( Device => BinaryPort.Transceiver,
+   DataLogCom :
+     serial_io.Binary.Serial_Port
+       (Device => BinaryPort.Transceiver,
         IRQ => USART3_Interrupt,
         IRQ_Priority => Interrupt_Priority'Last);
-   protected body Logger
-   is
+   protected body Logger is
       -- Application interface. Enables different tasks to send datalogs without
       -- interfering with each other. The entry serializes the access to this
       -- object or facility
-      Entry Send(Msg : not null toolkit.messages.BufferPtr) 
-         when not available 
+      entry Send (Msg : not null toolkit.messages.BufferPtr) when not available
       is
       begin
-         nxtmsg := msg ;
-         available := true ;
-      end Send ;
+         nxtmsg := msg;
+         available := true;
+      end Send;
 
-      Entry Get( msg : out toolkit.messages.BufferPtr )
-         when available
-      is
+      entry Get (msg : out toolkit.messages.BufferPtr) when available is
       begin
-         msg := nxtmsg ;
-         available := false ;
-         nxtmsg := null ;
-      end Get ;
+         msg := nxtmsg;
+         available := false;
+         nxtmsg := null;
+      end Get;
 
-   end Logger ;
+   end Logger;
 
    procedure Initialize is
    begin
-      Initialize_Hardware( BinaryPort );
+      Initialize_Hardware (BinaryPort);
       Configure (DataLogCom.Device, Baud_Rate => 115_200);
-   end Initialize ;
+   end Initialize;
    task body Sender_Service is
-      nxtmsg : BufferPtr ;
+      nxtmsg : BufferPtr;
    begin
       --codemd: begin segment=outmsg caption="Message Sender"
       loop
          Logger.Get (nxtmsg);
-         toolkit.messages.Set( Outgoing , nxtmsg.all );
-         Serial_Io.Binary.Send(DataLogCom , Outgoing'unchecked_access ) ;
-         Outgoing.Await_Transmission_Complete ;
+         toolkit.messages.Set (Outgoing, nxtmsg.all);
+         Serial_Io.Binary.Send (DataLogCom, Outgoing'unchecked_access);
+         Outgoing.Await_Transmission_Complete;
       end loop;
       --codemd: end
    end Sender_Service;
    task body Receiver_Service is
-      myname : toolkit.logs.Source_Name_Type := "......";
-      mt, mlen : Storage_Element ;
+      myname   : toolkit.logs.Source_Name_Type := "......";
+      mt, mlen : Storage_Element;
    begin
-      Move (Source => Enclosing_Entity,
-            Target => myname,
-            drop   => Ada.Strings.Right,
-            pad    => ' ');
+      Move
+        (Source => Enclosing_Entity,
+         Target => myname,
+         drop   => Ada.Strings.Right,
+         pad    => ' ');
       --codemd: begin segment=inmsg caption="Message Receivers"
       loop
          Incoming.Clear;
-         Serial_Io.Binary.Receive( DataLogCom , Incoming'access);
+         Serial_Io.Binary.Receive (DataLogCom, Incoming'access);
          Incoming.Await_Reception_Complete;
-         mt := Incoming.Content( Integer(toolkit.messages.TYPE_IDX) );
-         mlen := Incoming.Content( Integer(toolkit.messages.LEN_IDX) );
+         mt := Incoming.Content (Integer (toolkit.messages.TYPE_IDX));
+         mlen := Incoming.Content (Integer (toolkit.messages.LEN_IDX));
          toolkit.logs.logger.Put_Line
-                    ("Message Type : " & hex.Image(Unsigned_8(mt)) 
-                    & " Length " & hex.Image(Unsigned_8(mlen)) 
-                    , source => myname);
+           ("Message Type : "
+            & hex.Image (Unsigned_8 (mt))
+            & " Length "
+            & hex.Image (Unsigned_8 (mlen)),
+            source => myname);
       end loop;
       --codemd: end
    end Receiver_Service;
 
-   service : Sender_Service ;
-   receiver : Receiver_Service ;
+   service  : Sender_Service;
+   receiver : Receiver_Service;
 
 begin
-   Initialize ;
+   Initialize;
 end toolkit.datalogs;

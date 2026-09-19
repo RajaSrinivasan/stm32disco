@@ -47,6 +47,7 @@ with Ada.Interrupts;  use Ada.Interrupts;
 with System;          use System;
 
 package Serial_IO.Nonblocking is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
 
    type Serial_Port

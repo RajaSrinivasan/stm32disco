@@ -6,6 +6,7 @@ with toolkit.crc;
 with toolkit.rtclsi;
 
 package body toolkit.cli.cmd is
+   pragma SPARK_Mode (Off);
 
    type SplitterType is record
       length : Integer := 0;

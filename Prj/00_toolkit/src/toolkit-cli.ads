@@ -9,6 +9,7 @@ with Serial_IO.Nonblocking;
 with Serial_Io;
 
 package toolkit.cli is
+   pragma SPARK_Mode (Off);
    -- pragma Elaborate_Body;
    --  the USART selection is arbitrary but the AF number and the pins must
    --  be those required by that USART

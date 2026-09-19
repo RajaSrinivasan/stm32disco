@@ -4,6 +4,7 @@ with STM32.ADC;
 with STM32.GPIO;
 
 package toolkit.adc is
+   pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
    procedure Initialize_Onboard_Channels;
    procedure Read (VBat : out Unsigned_16; Temp : out Unsigned_16);

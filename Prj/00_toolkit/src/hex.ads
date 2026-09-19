@@ -24,10 +24,12 @@ is
                  => C in '0' .. '9' | 'a' .. 'f' | 'A' .. 'F'),
      Post => Value'Result'Length = Arg'Length / 2;
 
+   --  The bounds, not just the length: these results get concatenated, and
+   --  without a known 'First the prover cannot bound the concatenation.
    function Image (bin : Interfaces.Unsigned_8) return String
-   with Post => Image'Result'Length = 2;
+   with Post => Image'Result'First = 1 and Image'Result'Last = 2;
    function Image (bin : Interfaces.Unsigned_32) return String
-   with Post => Image'Result'Length = 8;
+   with Post => Image'Result'First = 1 and Image'Result'Last = 8;
    function Image (binptr : System.Address; Length : Integer) return String
    with Pre => Length > 0, Post => Image'Result'Length = 2 * Length;
 

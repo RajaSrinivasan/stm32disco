@@ -2,6 +2,7 @@ with stm32.Board;
 with STM32.GPIO;
 
 package body toolkit.led is
+   pragma SPARK_Mode (Off);
 
    procedure Initialize (dev : in out STM32.Board.User_LED) is
    begin
