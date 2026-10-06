@@ -20,8 +20,8 @@ message Light {
     required Timestamp ts = 10;
     required uint32 ch0 = 11;
     required uint32 ch1 = 12 ;
-    required double lux = 13;
-    required double luxir = 14;
+    required double lux = 13;                       // lux value
+    required double luxir = 14;                     // IR ratio
 }
 
 // Incoming message from host

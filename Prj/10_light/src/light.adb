@@ -24,6 +24,8 @@ procedure Light is
    myname : toolkit.logs.Source_Name_Type := "......";
 
    buffer : aliased System.Storage_Elements.Storage_Array (1 .. 128);
+   binmsg : toolkit.messages.BufferPtr := new toolkit.messages.Buffer;
+
    Status : Int;
    who : Unsigned_8 := 0 ;
    ls : tsl2591x.TSL2591X_LightSensor ;
@@ -65,16 +67,6 @@ procedure Light is
    end Diagnostics;
 
 begin
-   Status :=
-        getset.SetTimestamp
-          (buffer (buffer'first)'Address,
-           Int (buffer'length),
-           Int (0),
-           Int (0),
-           Int (0),
-           Int (0),
-           Int (0),
-           Int (0));
    Move
      (Source => Enclosing_Entity,
       Target => myname,
@@ -109,6 +101,17 @@ begin
 
       toolkit.rtclsi.Get_Date (yy, mm, dd, wd);
       toolkit.rtclsi.Get_Time (hh, min, ss);
+
+      Status := getset.SetLight( buffer (buffer'first)'Address, Int (buffer'length),
+                     Unsigned_32(ch0) , Unsigned_32(ch1) , Interfaces.C.double(lux) , Interfaces.C.double(irratio) );
+      binmsg.Clear;
+      toolkit.messages.Set
+           (binmsg.all,
+            buffer (buffer'first)'Address,
+            Integer (Status),
+            16#11#);
+      toolkit.datalogs.Logger.Send (binmsg);
+
       delay 1.0 ;
    end loop ;
 end Light;
