@@ -28,8 +28,8 @@ package getset is
    function GetLight
      (buffer      : System.Address;
       buflen      : int;
-            ch0, ch1    : Unsigned_32 ;
-      lux, luxir  : Interfaces.C.double ) return int
+      ch0, ch1    : out Unsigned_32 ;
+      lux, luxir  : out Interfaces.C.double ) return int
    with Import => True, Convention => C, External_name => "GetLight";
 
    function SetLightConfig
