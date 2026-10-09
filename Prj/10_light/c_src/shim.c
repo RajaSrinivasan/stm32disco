@@ -51,13 +51,48 @@ int GetTimestamp(void *buffer, int buflen,
 int SetLight( void *buffer, int buflen,
                 uint32_t ch0, uint32_t ch1, double lux, double luxir ) 
 {
-    return 0 ;
+    bool status = true ;
+    int msglen ;
+
+    Light msg = Light_init_zero ;
+    pb_ostream_t stream = pb_ostream_from_buffer(buffer, buflen);
+    msg.ch0 = ch0 ;
+    msg.ch1 = ch1 ;
+    msg.lux = lux ;
+    msg.luxir = luxir ;
+
+    status = pb_encode(&stream, Light_fields, &msg );
+    if (!status)
+    {
+        // printf("Encoding failed: %s\n", PB_GET_ERROR(&stream));
+        return status ;
+    }
+    
+    msglen = stream.bytes_written;
+    return msglen;
+
 }
 
 int GetLight( void *buffer, int buflen, 
                 uint32_t *ch0, uint32_t *ch1, double *lux, double *luxir ) 
 {
-    return 0 ;
+    bool status ;
+
+    Light msg = Light_init_zero ;
+    pb_istream_t stream = pb_istream_from_buffer(buffer, buflen);
+
+    status = pb_decode(&stream, Light_fields, &msg);
+    if (!status)
+    {
+        return -1 ;
+    }
+
+    *ch0 = msg.ch0 ;
+    *ch1 = msg.ch1 ;
+    *lux = msg.lux ;
+    *luxir = msg.luxir ;
+
+    return 0;
 }
 
 int SetLightConfig( void *buffer, int buflen,

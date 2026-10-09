@@ -104,14 +104,20 @@ begin
 
       Status := getset.SetLight( buffer (buffer'first)'Address, Int (buffer'length),
                      Unsigned_32(ch0) , Unsigned_32(ch1) , Interfaces.C.double(lux) , Interfaces.C.double(irratio) );
-      binmsg.Clear;
-      toolkit.messages.Set
-           (binmsg.all,
-            buffer (buffer'first)'Address,
-            Integer (Status),
-            16#11#);
-      toolkit.datalogs.Logger.Send (binmsg);
-
+      if Status <= 0 then
+         toolkit.logs.logger.Put_Line
+           ("Error packing Light values ", source => myname);
+      else
+         toolkit.logs.logger.Put_Line
+           ("Light packed " & Status'Image, source => myname);
+         binmsg.Clear;
+         toolkit.messages.Set
+              (binmsg.all,
+               buffer (buffer'first)'Address,
+               Integer (Status),
+               16#11#);
+         toolkit.datalogs.Logger.Send (binmsg);
+      end if ;
       delay 1.0 ;
    end loop ;
 end Light;
