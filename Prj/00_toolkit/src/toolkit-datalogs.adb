@@ -8,14 +8,14 @@ with hex; use hex;
 
 with STM32.Device; use STM32.Device;
 with stm32.GPIO;   use stm32.GPIO;
-
+with STM32.Board ;
 with HAL; use HAL;
 
 with Serial_Io;        use Serial_IO;
 with Serial_Io.Binary; use Serial_IO.Binary;
 
 with toolkit.logs;
-
+with toolkit.led ;
 package body toolkit.datalogs is
    pragma SPARK_Mode (Off);
 
@@ -40,6 +40,7 @@ package body toolkit.datalogs is
       entry Send (Msg : not null toolkit.messages.BufferPtr) when not available
       is
       begin
+         pragma Debug(stm32.gpio.Toggle ( stm32.Board.Red_LED ) ) ;
          nxtmsg := msg;
          available := true;
       end Send;
