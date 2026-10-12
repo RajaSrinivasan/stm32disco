@@ -1,0 +1,15 @@
+with System.Storage_Elements ; use System.Storage_Elements ;
+with pkts ;
+package services is
+
+   protected InPacket is
+      Entry Get( inp : in out pkts.Packet );
+      Entry Gotc( c : Storage_Element );
+   private
+      inpkt : pkts.Packet ;
+   end InPacket ;
+
+   task Receiver is
+      Entry StartReceiving( devicespec : String ) ;
+   end Receiver ;
+end services ;

@@ -9,6 +9,7 @@ with System.Storage_Elements ; use System.Storage_Elements;
 with Interfaces; use Interfaces;
 with Interfaces.C ; use Interfaces.C;
 with getset ;
+with services ;
 
 procedure light is
    tty : constant String := Ada.Command_Line.Argument(1);

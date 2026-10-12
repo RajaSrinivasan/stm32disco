@@ -4,6 +4,10 @@ with Interfaces ; use Interfaces ;
 with Interfaces.C ; use Interfaces.C ;
 with Ada.Strings.Fixed ; use Ada.Strings.Fixed ;
 with gnat.Source_Info ; use gnat.Source_Info ;
+with toolkit.led;
+with toolkit.led.health;
+pragma Elaborate (toolkit.led.health);
+
 with toolkit.i2c;
 with toolkit.logs ; use toolkit.logs ;
 with toolkit.rtclsi; use toolkit.rtclsi;
@@ -106,7 +110,7 @@ begin
                      Unsigned_32(ch0) , Unsigned_32(ch1) , Interfaces.C.double(lux) , Interfaces.C.double(irratio) );
       if Status <= 0 then
          toolkit.logs.logger.Put_Line
-           ("Error packing Light values ", source => myname);
+           ("Error packing Light values " , source => myname);
       else
          toolkit.logs.logger.Put_Line
            ("Light packed " & Status'Image, source => myname);
