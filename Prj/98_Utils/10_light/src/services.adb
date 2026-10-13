@@ -6,7 +6,7 @@ package body services is
          inp.Set(inpkt) ;
          pkts.Clear(inpkt);
       end Get ;
-      Entry Gotc( c : Storage_Element ) when inpkt.Status /= pkts.Received is
+      procedure Gotc( c : Storage_Element ) is
       begin
          inpkt.Append( c );
       end Gotc ;

@@ -4,7 +4,7 @@ package services is
 
    protected InPacket is
       Entry Get( inp : in out pkts.Packet );
-      Entry Gotc( c : Storage_Element );
+      procedure Gotc( c : Storage_Element );
    private
       inpkt : pkts.Packet ;
    end InPacket ;
