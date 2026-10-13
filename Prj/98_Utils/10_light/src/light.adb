@@ -1,18 +1,22 @@
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_Io; use Ada.Text_Io ;
 with Ada.Float_Text_IO ; use Ada.Float_Text_IO ;
---with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
+
 with hex ; use hex ;
 with Ada.Sequential_IO;
 
 with System.Storage_Elements ; use System.Storage_Elements;
 with Interfaces; use Interfaces;
 with Interfaces.C ; use Interfaces.C;
+with Ada.Calendar ;
+with Gnat.Calendar ;
+with Gnat.Calendar.Time_Io ;
 with getset ;
-with services ;
 
 procedure light is
    tty : constant String := Ada.Command_Line.Argument(1);
+   csvfile : Ada.Text_Io.File_TYpe ;
+
    package Byte_IO is new Ada.Sequential_IO (System.Storage_Elements.Storage_Element);
    ttybytesF : Byte_IO.File_Type;
    byte, mtype, packetlen : System.Storage_Elements.Storage_Element ;
@@ -46,6 +50,7 @@ procedure light is
       yy , mm , dd , hh , min , ss  : Int ;
       ch0, ch1 : Unsigned_32 ;
       lux, luxir : Interfaces.C.double ;
+      now : constant Ada.Calendar.Time := Ada.Calendar.Clock ;
    begin
       buffer(1) := mtype ;
       buffer(2) := packetlen ;
@@ -66,6 +71,7 @@ procedure light is
       then
          Put_Line("Error unpacking " & Status'Image ); 
       else
+         Put( gnat.Calendar.Time_Io.Image(now , "%Y-%m-%dT%H:%M:%S ") ); 
          Put( " Lux " );
          Put( ch0'Image ); Put(" ");
          Put( ch1'Image ); Put(" ");
