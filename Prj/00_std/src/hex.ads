@@ -30,6 +30,9 @@ is
    with Post => Image'Result'First = 1 and Image'Result'Last = 2;
    function Image (bin : Interfaces.Unsigned_32) return String
    with Post => Image'Result'First = 1 and Image'Result'Last = 8;
+   function Image( bin: System.Storage_Elements.Storage_Element ) return String
+   with Post => Image'Result'First = 1 and Image'Result'Last = 2;
+
    function Image (binptr : System.Address; Length : Integer) return String
    with Pre => Length > 0, Post => Image'Result'Length = 2 * Length;
 

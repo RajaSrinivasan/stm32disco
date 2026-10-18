@@ -133,17 +133,17 @@ is
    --  To'Length and To'First + Length (This) can overflow it; the first two
    --  conjuncts rule that out, and the third is the actual capacity
    --  requirement. Any real destination array satisfies all three.
+
+   -- Payload retrieval.
+   --   
    procedure Retrieve
      (This   : in out Packet;
-      To     : in out Storage_Array;
-      Stored : out Natural;
-      Empty  : out Boolean)
+      payload     : in out Storage_Array;
+      payloadlen : out System.Storage_Elements.Storage_Count ;
+      mtype : out System.Storage_Elements.Storage_Element )
    with
-     Pre =>
-       To'First >= 1
-       and then To'First <= Storage_Offset'Last - Storage_Offset (MAX_SIZE)
-       and then To'Last >= To'First + Storage_Offset (Length (This)) - 1,
-     Post => Length (This) = 0 and Stored <= MAX_SIZE,
+     Pre => payload'First = 1 , 
+     Post => payloadlen <= MAX_SIZE and then Length (This) = 0 ,
      Inline;
 
    function PacketComplete (This : Packet) return Boolean

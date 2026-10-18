@@ -1,5 +1,6 @@
 with Interfaces; use Interfaces;
-
+with Ada.Text_Io ; use Ada.Text_Io ;
+with hex ; use hex ;
 package body pkts
   with SPARK_Mode => On
 is
@@ -48,6 +49,7 @@ is
    procedure Append (This : in out Packet; Value : Storage_Element) is
       Slot : Buffer_Index;
    begin
+
       if This.Status = Buffer_Empty
       then
          if Value = packet_begin then
@@ -61,20 +63,11 @@ is
          return ;
       end if ;
 
-      -- Once MTYPE and LENGTH are in, stop at the announced length.
-      -- LENGTH counts the payload plus the trailing checksum byte.
-      if This.Stored >= PAYLOAD_IDX - 1
-        and then This.Stored
-                 >= Storage_Count (This.Storage (LEN_IDX)) + PAYLOAD_IDX - 1
-      then
-         return;
-      end if;
-
       Slot := This.Stored + 1;
       This.Storage (Slot) := Value;
       This.Stored := Slot;
 
-      if This.Stored = Storage_Count(This.Storage(LEN_IDX))
+      if This.Stored = Storage_Count(This.Storage(LEN_IDX)) + PAYLOAD_IDX - 1
       then
          if VerifyChecksum(This)
          then
@@ -82,6 +75,12 @@ is
          else
             This.Status := ChecksumError ;
          end if ;
+         Put( hex.Image(Unsigned_8(Value)) ); Put("?"); 
+         Put( hex.Image(Unsigned_8(This.Status)) & "?" &
+              hex.Image(This.Storage(LEN_IDX)) & "?" &
+              hex.Image(Unsigned_8(This.Stored)) & "?" &
+              hex.Image(This.Storage(Slot)) ) ; 
+         Flush ;   
       end if ;
    end Append;
 
@@ -112,24 +111,29 @@ is
       end if;
       -- codemd: end
    end GetNextOut;
-
    procedure Retrieve
      (This   : in out Packet;
-      To     : in out Storage_Array;
-      Stored : out Natural;
-      Empty  : out Boolean) is
+      payload     : in out Storage_Array;
+      payloadlen : out System.Storage_Elements.Storage_Count ;
+      mtype : out System.Storage_Elements.Storage_Element ) is
    begin
       if This.Stored = 0 then
-         Stored := 0;
-         Empty := true;
+         payloadlen := 0;
+         payload := (others => 0) ;
+         mtype := 0 ;
+         Clear(This) ;
          return;
       end if;
-      To (To'First .. To'First + This.Stored - 1) :=
-        This.Storage (1 .. This.Stored);
-      Stored := Natural (This.Stored);
-      --  The old code left Empty unset on this path.
-      Empty := false;
-      Clear (This);
+      mtype := This.Storage( TYPE_IDX ) ;
+      payloadlen := Storage_Count(This.Storage( LEN_IDX )) ;
+      Put( mtype'Image ); Put( " ! ");
+      Put( payloadlen'Image ); Put( " ! ");
+      Put( Payload'Length'Image ); Put( " ! "); 
+      Put( Integer(This.Storage(LEN_IDX))'Image ) ; Put(" ! "); Flush ;
+      payload(payload'first..payloadlen) := 
+                    This.Storage( PAYLOAD_IDX..
+                                  PAYLOAD_IDX + Storage_Offset(This.Storage(LEN_IDX)) - 1 );
+      Clear(This) ;
    end Retrieve ;
 
    function CalcChecksum
