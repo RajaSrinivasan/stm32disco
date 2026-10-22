@@ -14,14 +14,19 @@ with System.Storage_Elements; use System.Storage_Elements;
 package pkts
   with SPARK_Mode => On
 is
-
+   Debug : boolean := false ;
    -- codemd: begin segment=msgspec caption="Specification for messages"
    -- Application message types should be chosen not to clash with
    -- standard message types - identified as #8x#
    subtype Message_Type is Storage_Element;
-   Msg_Sync     : constant Message_Type := 16#80#;
-   Msg_DateTime : constant Message_Type := 16#81#;
 
+   msg_Temp     : constant Message_Type := 16#11# ;
+   msg_Light    : constant Message_Type := 16#21# ;
+   msg_LightTs  : constant Message_Type := 16#22# ;
+
+   Msg_Sync     : constant Message_Type := 16#80# ;
+   Msg_DateTime : constant Message_Type := 16#81# ;
+   
    subtype Special_Bytes is Storage_Element;
    packet_begin  : constant Special_Bytes := 16#55#;
    packet_escape : constant Special_Bytes := 16#aa#; -- future
@@ -47,6 +52,7 @@ is
 
    subtype Status_Type is Storage_Element;
    Buffer_Empty : constant Status_Type := 16#01#;
+   Buffer_Set : constant Status_Type   := 16#02# ;
    Transmitting : constant Status_Type := 16#10#;
    Transmitted  : constant Status_Type := 16#11#;
 

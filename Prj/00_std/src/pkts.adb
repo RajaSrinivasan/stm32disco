@@ -24,7 +24,7 @@ is
       Clear (This);
       This.Storage (1 .. To.Stored) := To.Storage (1 .. To.Stored);
       This.Stored := To.Stored;
-      This.Status := Buffer_Empty ;
+      This.Status := Buffer_Set ;
       This.Next_Out := 0;
    end Set;
 
@@ -75,12 +75,15 @@ is
          else
             This.Status := ChecksumError ;
          end if ;
-         Put( hex.Image(Unsigned_8(Value)) ); Put("?"); 
-         Put( hex.Image(Unsigned_8(This.Status)) & "?" &
-              hex.Image(This.Storage(LEN_IDX)) & "?" &
-              hex.Image(Unsigned_8(This.Stored)) & "?" &
-              hex.Image(This.Storage(Slot)) ) ; 
-         Flush ;   
+         if Debug
+         then
+            Put( hex.Image(Unsigned_8(Value)) ); Put("?"); 
+            Put( hex.Image(Unsigned_8(This.Status)) & "?" &
+               hex.Image(This.Storage(LEN_IDX)) & "?" &
+               hex.Image(Unsigned_8(This.Stored)) & "?" &
+               hex.Image(This.Storage(Slot)) ) ; 
+            Flush ;   
+         end if ;
       end if ;
    end Append;
 
@@ -126,10 +129,13 @@ is
       end if;
       mtype := This.Storage( TYPE_IDX ) ;
       payloadlen := Storage_Count(This.Storage( LEN_IDX )) ;
-      Put( mtype'Image ); Put( " ! ");
-      Put( payloadlen'Image ); Put( " ! ");
-      Put( Payload'Length'Image ); Put( " ! "); 
-      Put( Integer(This.Storage(LEN_IDX))'Image ) ; Put(" ! "); Flush ;
+      if Debug
+      then
+         Put( mtype'Image ); Put( " ! ");
+         Put( payloadlen'Image ); Put( " ! ");
+         Put( Payload'Length'Image ); Put( " ! "); 
+         Put( Integer(This.Storage(LEN_IDX))'Image ) ; Put(" ! "); Flush ;
+      end if ;
       payload(payload'first..payloadlen) := 
                     This.Storage( PAYLOAD_IDX..
                                   PAYLOAD_IDX + Storage_Offset(This.Storage(LEN_IDX)) - 1 );

@@ -15,6 +15,7 @@ with getset ;
 
 procedure light is
    tty : constant String := Ada.Command_Line.Argument(1);
+   csvstart : Ada.Calendar.Time := Ada.Calendar.Clock ;
    csvfile : Ada.Text_Io.File_TYpe ;
 
    package Byte_IO is new Ada.Sequential_IO (System.Storage_Elements.Storage_Element);
@@ -82,6 +83,7 @@ procedure light is
    end Packet_Body ;
 
 begin
+   Ada.Text_Io.Create( csvfile , Out_File , "light_" & Gnat.Calendar.Time_Io.Image(csvstart,"%m_%d_%H:%M") & ".csv" )
    Byte_IO.Open( ttybytesF , Byte_Io.In_File , tty );
    loop
       Begin_Packet ;

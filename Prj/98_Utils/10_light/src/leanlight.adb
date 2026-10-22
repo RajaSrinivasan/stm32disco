@@ -1,7 +1,8 @@
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_Io; use Ada.Text_Io ;
 with Ada.Float_Text_IO ; use Ada.Float_Text_IO ;
-with Ada.Calendar ; use Ada.Calendar ;
+with Ada.Calendar ; 
+with Gnat.Calendar ; use Gnat.Calendar ;
 with gnat.Calendar.Time_Io ;
 --with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
 with hex ; use hex ;
@@ -16,6 +17,7 @@ with pkts ;
 
 procedure LeanLight is
    tty : constant String := Ada.Command_Line.Argument(1);
+
    logfileno : Unsigned_8 := 0 ;
    recordsinlogfile : Integer := 0 ;
    logfilebasename : constant String := "lightlog." ;
@@ -25,6 +27,9 @@ procedure LeanLight is
    mtype : Storage_Element ;
 
    mypkt : pkts.Packet ;
+   Status : Int ;
+
+   pktcount : Integer := 0 ;
 
    function GetLight
      (buffer      : System.Address;
@@ -43,7 +48,7 @@ procedure LeanLight is
    procedure Decode_Packet is
      ch0, ch1 : Unsigned_32 ;
      lux, luxir : Interfaces.C.double ;
-     Status : Int ;
+
      now : Ada.Calendar.Time ;
    begin
       Status := getset.GetLight (buffer(buffer'first)'Address , Int(pktlen) - 1 , ch0 , ch1 , lux , luxir ) ;
@@ -67,8 +72,43 @@ procedure LeanLight is
       end if ;
    end Decode_Packet ;
 
+   procedure Send_Time is
+
+      Year       : Ada.Calendar.Year_Number;
+      Month      : Ada.Calendar.Month_Number;
+      Day        : Ada.Calendar.Day_Number;
+      Hour       : Hour_Number;
+      Minute     : Minute_Number;
+      Second     :  Second_Number;
+      Sub_Second :  Second_Duration ;
+
+      now : Ada.Calendar.Time := Ada.Calendar.Clock ;
+   function SetTimestamp
+     (buffer      : System.Address;
+      buflen      : int;
+      yy, mm, dd  : int;
+      hh, min, ss : int) return int
+   with Import => True, Convention => C, External_name => "SetTimestamp";
+
+   begin
+      Gnat.Calendar.Split( now , Year, Month , Day , Hour, Minute, Second, Sub_Second ) ;
+      Status := getset.SetTimestamp( buffer(buffer'first)'Address , Int(buffer'Length) ,
+               Int(Year) , Int(Month) , Int(Day) , 
+               Int(Hour) , Int(Minute) , Int(Second)) ;
+     if Status <= 0 then
+        Put_Line("Error packing Timestamp");
+        return ;
+      end if ;
+      Put_Line("Timestamp Packed length " & Status'Image) ;
+      mypkt.Set( buffer(1..Storage_Count(Status)) , pkts.Msg_DateTime ) ;
+      services.OutPacket.Send (mypkt ) ;
+      Put_Line("Timestamp Packet Sent") ;
+   end Send_Time ;
+
 begin
-   services.Receiver.StartReceiving (tty) ;
+   services.Set_Device(tty);
+   services.Receiver.StartReceiving  ;
+   services.OutPacket.Init ;
    Create( logfile , Out_File , logfilebasename & hex.Image(logfileno)) ;
    loop
       services.InPacket.Get( mypkt );
@@ -80,8 +120,14 @@ begin
       loop
          put( hex.Image( buffer(Storage_Offset(i)))) ;
       end loop ;      
-      Put_Line(" Another packet") ;
+      New_Line;
+      Pragma Debug(Put_Line(" Another packet")) ;
       Decode_Packet ;
+      pktcount := @ + 1 ;
+      if pktcount mod 120 = 0
+      then
+         Send_Time ;
+      end if ;
    end loop ;
 end Leanlight ;
 
