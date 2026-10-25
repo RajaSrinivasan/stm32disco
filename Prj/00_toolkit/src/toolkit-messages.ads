@@ -55,6 +55,9 @@ package toolkit.messages is
    type Buffer is tagged limited private;
    type BufferPtr is access all Buffer;
 
+   type Message_Processor is access
+        procedure ( msg : BufferPtr ) ;
+        
    function Length (This : Buffer) return Natural
    with Post => Length'Result <= MAX_SIZE, Inline;
 

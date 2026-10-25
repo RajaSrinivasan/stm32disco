@@ -21,4 +21,5 @@ package toolkit.datalogs is
    task type Sender_Service;
    task type Receiver_Service;
 
+   procedure SetProcessor( proc : toolkit.messages.Message_Processor );
 end toolkit.datalogs;

@@ -1,4 +1,4 @@
-with "../00_std/std.gpr" ;
+--with "../00_std/std.gpr" ;
 abstract project common is
    -- This file is used to share common project settings across all the individual projects. 
 

@@ -10,6 +10,7 @@ pragma Elaborate (toolkit.led.health);
 
 with toolkit.i2c;
 with toolkit.logs ; use toolkit.logs ;
+with Toolkit.Packets;
 with toolkit.rtclsi; use toolkit.rtclsi;
 
 with toolkit.messages; use toolkit.messages;
@@ -22,7 +23,7 @@ with hal.i2c ;
 with tsl2591x ;
 
 with getset ;
-
+with services ;
 procedure Light is
 
    myname : toolkit.logs.Source_Name_Type := "......";
@@ -76,6 +77,7 @@ begin
       Target => myname,
       drop   => Ada.Strings.Right,
       pad    => ' ');
+   toolkit.datalogs.SetProcessor( services.processor'access );
    tsl2591x.Initialize (This => ls , 
                         Status => i2cstatus ) ;
    toolkit.logs.logger.Put_Line
@@ -119,7 +121,7 @@ begin
               (binmsg.all,
                buffer (buffer'first)'Address,
                Integer (Status),
-               16#11#);
+               Toolkit.Packets.msg_Light );
          toolkit.datalogs.Logger.Send (binmsg);
       end if ;
       delay 1.0 ;
