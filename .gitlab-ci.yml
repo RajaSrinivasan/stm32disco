@@ -16,6 +16,7 @@ buildapp:
     - apt-get update
     - apt-get install -y python3.14-venv
     - cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc
+    - cd Prj/98_Utils ; ./buildall.sh
   artifacts:
     paths:
       - Prj/99_doc
