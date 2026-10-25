@@ -16,25 +16,13 @@ package body services is
    myname   : toolkit.logs.Source_Name_Type := "......";
    buffer : System.Storage_Elements.Storage_Array(1..toolkit.Packets.MAX_SIZE) ;
 
-   procedure processor( msg : toolkit.messages.BufferPtr ) is
-      mt, mlen : Storage_Element;
+   procedure DateTime (mt : Unsigned_8 ; mlen : Int) is
       Status : Int ;
       yy, mm, dd  : int;
       hh, min, ss : int;
-      Stored : Natural ;
-      empty : boolean ;
+
    begin
-      mt := msg.Content (Integer (toolkit.messages.TYPE_IDX));
-      mlen := msg.Content (Integer (toolkit.messages.LEN_IDX));
-      toolkit.messages.Get( msg.all , buffer , stored , empty );
-      if empty
-      then
-         toolkit.logs.logger.Put_Line
-           ("Unpacking Error - Empty ",
-            source => myname );
-         return ;
-      end if ;
-      Status := getset.GetTimestamp( buffer(toolkit.Packets.PAYLOAD_IDX)'address , Int( mlen ) , 
+         Status := getset.GetTimestamp( buffer(toolkit.Packets.PAYLOAD_IDX)'address , mlen , 
                                      yy , mm , dd, hh , min , ss ) ;
       if Status < 0
       then
@@ -52,8 +40,35 @@ package body services is
             & hex.Image (Unsigned_8 (mlen)),
             source => myname );
          toolkit.rtclsi.Set_Date (UInt8(yy-2000) , UInt8(mm) , Uint8(dd) , 0 ) ;
-         toolkit.rtclsi.Set_Time ( UInt8(hh) , UInt8(min) , UInt8(ss) ) ;
+         toolkit.rtclsi.Set_Time (UInt8(hh) , UInt8(min) , UInt8(ss) ) ;
       end if ;
+   end DateTime;
+
+   procedure processor( msg : toolkit.messages.BufferPtr ) is
+      mt, mlen : Storage_Element;
+      Stored : Natural ;
+      empty : boolean ;
+   begin
+      mt := msg.Content (Integer (toolkit.messages.TYPE_IDX));
+      mlen := msg.Content (Integer (toolkit.messages.LEN_IDX));
+      toolkit.messages.Get( msg.all , buffer , stored , empty );
+      if empty
+      then
+         toolkit.logs.logger.Put_Line
+           ("Unpacking Error - Empty ",
+            source => myname );
+         return ;
+      end if ;
+      case mt is
+         when toolkit.Packets.Msg_DateTime => DateTime (Unsigned_8 (mt) , Int(mlen));
+         when others =>
+               toolkit.logs.logger.Put_Line
+                     ("Unsupported Message Type : "
+            & hex.Image (Unsigned_8 (mt))
+            & " Length "
+            & hex.Image (Unsigned_8 (mlen)),
+            source => myname );
+      end case ;
    end processor ;
 begin
    Move
