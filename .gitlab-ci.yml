@@ -6,6 +6,7 @@ variables:
   GIT_STRATEGY: clone
 stages:
   - build
+  - buildutils
   - docgen
   - deploy
 
@@ -22,6 +23,14 @@ buildapp:
       - Prj/99_doc
     expire_in: 1 week
     
+builtools:
+  stage: buildutils
+  script:
+    - cd Prj/98_Utils ; ./buildall.sh
+  artifacts:
+    paths:
+      - Prj/98_Utils/bin
+    expire_in: 1 week
 
 generatedocs:
   stage: docgen
