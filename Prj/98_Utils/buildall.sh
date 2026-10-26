@@ -1,7 +1,7 @@
 #/bin/bash
 export PATH=$PATH:$HOME/bin
 alr -n toolchain --select gnat_native
-pushd .. ; source setup.sh ; popd
+pushd ../.. ; source setup.sh ; popd
 mkdir bin
 pushd 03_logger ; alr build ; cp -rv bin/* ../bin ; popd
 pushd 08_blog ; alr build ; cp -rv bin/* ../bin ; popd
