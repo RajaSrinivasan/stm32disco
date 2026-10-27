@@ -1,8 +1,11 @@
 #/bin/bash
 export PATH=$PATH:$HOME/bin
-alr -n toolchain --select gnat_native
+
 pushd ../.. ; source setup.sh ; popd
 cd ${CI_PROJECT_DIR}/Prj
+echo "--------------------------"
+alr -n toolchain --select gnat_native
+echo "--------------------------"
 mkdir bin
 pushd 00_std ; alr build ; popd
 pushd 03_logger ; alr build ; cp -rv bin/* ../bin ; popd
