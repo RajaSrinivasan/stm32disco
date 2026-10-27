@@ -2,7 +2,7 @@
 export PATH=$PATH:$HOME/bin
 
 pushd ../.. ; source setup.sh ; popd
-cd ${CI_PROJECT_DIR}/Prj
+cd ${CI_PROJECT_DIR}/Prj/98_Utils
 echo "--------------------------"
 alr -n toolchain --select gnat_native
 echo "--------------------------"
