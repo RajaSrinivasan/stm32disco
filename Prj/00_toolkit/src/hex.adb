@@ -69,7 +69,11 @@ package body Hex is
          2 => Nibble_Hex (Integer (Lnibble) + 1));
    end Image;
    -- codemd: end
-
+   function Image( bin: System.Storage_Elements.Storage_Element ) return String is
+      use Interfaces ;
+   begin
+      return Image( Unsigned_8(bin) );
+   end Image ;
    function Image (bin : Interfaces.Unsigned_32) return String is
       use Interfaces;
    begin

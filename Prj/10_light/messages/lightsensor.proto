@@ -1,0 +1,33 @@
+// codemd: begin  segment=i2ctemp caption="I2C Temperature sensor feedback"
+syntax = "proto2";
+
+message Timestamp {
+    required uint32 yy = 1 ;
+    required uint32 mm = 2 ;
+    required uint32 dd = 3 ;
+
+    required uint32 hh = 4 ;
+    required uint32 min = 5 ;
+    required uint32 ss = 6 ;
+
+}
+
+// CQRobot ambient light sensor
+
+// Periodic feedback
+
+message Light {
+    required Timestamp ts = 10;
+    required uint32 ch0 = 11;
+    required uint32 ch1 = 12 ;
+    required double lux = 13;                       // lux value
+    required double luxir = 14;                     // IR ratio
+}
+
+// Incoming message from host
+message LightConfig {
+    required uint32 gain = 15 ;                     // (Low,Medium,High,Max)
+    required uint32 integtime = 16 ;                // Milliseconds 100..600
+}
+
+//codemd: end

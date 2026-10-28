@@ -1,0 +1,27 @@
+with System.Storage_Elements; use System.Storage_Elements ;
+package toolkit.pkts 
+        with SPARK_Mode => On is
+
+   MAX_SIZE : constant := 128;
+   OVERHEAD : constant := 3;               -- msg_type, payload_size, checksum
+   MAX_PAYLOAD : constant := MAX_SIZE - OVERHEAD;
+
+   subtype Buffer_Index is Storage_Offset range 1 .. MAX_SIZE;
+   subtype Buffer_Count is Storage_Count range 0 .. MAX_SIZE;
+
+   type Pkts_Type is abstract tagged 
+   record
+      Storage      : Storage_Array (Buffer_Index) := (others => 0);
+   end record ;
+
+   type Inbound_Pkt_Type is new Pkts_Type with record
+       Next_Slot : Buffer_Index := Buffer_Index'First ;
+   end record ;
+
+   type Outbound_Pkt_Type is new Pkts_Type with 
+   record
+      Next_Out : Buffer_Index := Buffer_Index'First ;
+   end record ;
+   procedure Set( p : access Outbound_Pkt_Type ; to : Outbound_Pkt_Type );
+   
+end toolkit.pkts ;

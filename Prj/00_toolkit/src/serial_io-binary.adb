@@ -2,7 +2,7 @@ with System.Storage_Elements; use System.Storage_Elements;
 
 with HAL;          use HAL;
 with STM32.Device; use STM32.Device;
-
+with stm32.gpio ; use stm32.gpio ;
 with stm32.board; use stm32.board;
 with toolkit.LED;
 
@@ -57,6 +57,7 @@ package body Serial_IO.Binary is
             Incoming_Msg.Signal_Reception_Complete;
             Incoming_Msg := null;
          end if;
+         stm32.gpio.Toggle(stm32.board.BLUE_LED);
       end Handle_Reception;
       -- codemd: end
 

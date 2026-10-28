@@ -8,14 +8,14 @@ with hex; use hex;
 
 with STM32.Device; use STM32.Device;
 with stm32.GPIO;   use stm32.GPIO;
-
+with STM32.Board ;
 with HAL; use HAL;
 
 with Serial_Io;        use Serial_IO;
 with Serial_Io.Binary; use Serial_IO.Binary;
 
 with toolkit.logs;
-
+with toolkit.led ;
 package body toolkit.datalogs is
    pragma SPARK_Mode (Off);
 
@@ -40,6 +40,7 @@ package body toolkit.datalogs is
       entry Send (Msg : not null toolkit.messages.BufferPtr) when not available
       is
       begin
+         pragma Debug(stm32.gpio.Toggle ( stm32.Board.Red_LED ) ) ;
          nxtmsg := msg;
          available := true;
       end Send;
@@ -70,9 +71,26 @@ package body toolkit.datalogs is
       end loop;
       --codemd: end
    end Sender_Service;
-   task body Receiver_Service is
-      myname   : toolkit.logs.Source_Name_Type := "......";
+   myname   : toolkit.logs.Source_Name_Type := "......";
+   procedure Processor( msg : toolkit.messages.BufferPtr ) is
       mt, mlen : Storage_Element;
+   begin
+      mt := msg.Content (Integer (toolkit.messages.TYPE_IDX));
+      mlen := msg.Content (Integer (toolkit.messages.LEN_IDX));
+      toolkit.logs.logger.Put_Line
+           ("Message Type : "
+            & hex.Image (Unsigned_8 (mt))
+            & " Length "
+            & hex.Image (Unsigned_8 (mlen)),
+            source => myname);
+   end Processor ;
+   msgproc : toolkit.messages.Message_Processor := Processor'access ;
+
+   procedure SetProcessor( proc : toolkit.messages.Message_Processor ) is
+   begin
+      msgproc := proc ;
+   end SetProcessor; 
+   task body Receiver_Service is
    begin
       Move
         (Source => Enclosing_Entity,
@@ -84,14 +102,7 @@ package body toolkit.datalogs is
          Incoming.Clear;
          Serial_Io.Binary.Receive (DataLogCom, Incoming'access);
          Incoming.Await_Reception_Complete;
-         mt := Incoming.Content (Integer (toolkit.messages.TYPE_IDX));
-         mlen := Incoming.Content (Integer (toolkit.messages.LEN_IDX));
-         toolkit.logs.logger.Put_Line
-           ("Message Type : "
-            & hex.Image (Unsigned_8 (mt))
-            & " Length "
-            & hex.Image (Unsigned_8 (mlen)),
-            source => myname);
+         msgproc( Incoming'access );
       end loop;
       --codemd: end
    end Receiver_Service;
