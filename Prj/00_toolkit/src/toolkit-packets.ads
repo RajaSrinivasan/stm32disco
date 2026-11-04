@@ -23,12 +23,12 @@ is
    -- standard message types - identified as #8x#
    subtype Message_Type is Storage_Element;
 
-   --  msg_Temp     : constant Message_Type := 16#11# ;
-   --  msg_Light    : constant Message_Type := 16#21# ;
-   --  msg_LightTs  : constant Message_Type := 16#22# ;
+   msg_Temp     : constant Message_Type := 16#11# ;
+   msg_Light    : constant Message_Type := 16#21# ;
+   msg_LightTs  : constant Message_Type := 16#22# ;
 
-   --  Msg_Sync     : constant Message_Type := 16#80# ;
-   --  Msg_DateTime : constant Message_Type := 16#81# ;
+   Msg_Sync     : constant Message_Type := 16#80# ;
+   Msg_DateTime : constant Message_Type := 16#81# ;
    
    subtype Special_Bytes is Storage_Element;
    packet_begin  : constant Special_Bytes := 16#55#;
