@@ -76,6 +76,7 @@ package body tsl2591x is
       return Unsigned_8 (rawresult (1));
    end WhoRU;
 
+   -- codemd: begin segment=readls caption="Read of raw values from tbe component" ;
    procedure Read
    (This : in out TSL2591X_LightSensor;
       stat : out HAL.I2C.I2C_Status;
@@ -91,7 +92,9 @@ package body tsl2591x is
       CH0 := Unsigned_16 (raw (1)) + Unsigned_16 (raw (2)) * 16#100# ;
       CH1 := Unsigned_16 (raw (3)) + Unsigned_16 (raw (4)) * 16#100# ;
    end Read;
+   -- codemd: end
 
+   -- codemd: begin segment=calclux caption="Calculate the illuminance"
    procedure Calculate_Lux
    (This : TSL2591X_LightSensor;
     CH0  : Unsigned_16;
@@ -117,4 +120,6 @@ package body tsl2591x is
          / cpl ;
 
    end Calculate_Lux;
+   -- codemd: end
+   
 end tsl2591x;
