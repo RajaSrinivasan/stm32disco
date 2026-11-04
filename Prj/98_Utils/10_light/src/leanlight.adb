@@ -109,6 +109,7 @@ begin
    services.Set_Device(tty);
    services.Receiver.StartReceiving  ;
    services.OutPacket.Init ;
+   Send_Time ;
    Create( logfile , Out_File , logfilebasename & hex.Image(logfileno)) ;
    loop
       services.InPacket.Get( mypkt );
