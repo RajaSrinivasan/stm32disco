@@ -123,3 +123,11 @@ There are 2 different applications in this projectlet:
 
 - watch - every second updates the display with the minute and second 
 - disp - displays a rotating display of a long string
+
+## Development Insights
+
+Over the course of developing the projectlets for this book, the ubiquitous AI tools like **ChatGPT** and **Claude** were applied as the search engines for details such as which pins are associated with a certain I2C device and so on. They were extremely helpful but once in a while led me astray. 
+
+In this projectlet, the binary logging support was migrated to **SPARK** and in the process refactored - entirely using the AI tools. The results were rather impressive. The refactoring preserving the user facing specification of the package ***toolkit.messages***, in the process creating a lower level package ***toolkit.packets*** was elegant and paved the way to the development of the supervisory tools.
+
+Migration to **SPARK** (with the help of the AI tools) has rendered the design significantly more robust. In the embedded domain having to deal with interrupts, register access and the like may not always be **SPARK** compatible. The codebase then applies this selectively with some packages being flagges as non SPARK.. 
