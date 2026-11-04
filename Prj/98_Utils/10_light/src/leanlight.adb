@@ -3,6 +3,8 @@ with Ada.Text_Io; use Ada.Text_Io ;
 with Ada.Float_Text_IO ; use Ada.Float_Text_IO ;
 with Ada.Calendar ; 
 with Gnat.Calendar ; use Gnat.Calendar ;
+with Gnat.Calendar.Time_Io; use Gnat.Calendar.Time_IO ;
+
 with gnat.Calendar.Time_Io ;
 --with Ada.Integer_Text_Io; use Ada.Integer_Text_IO ;
 with hex ; use hex ;
@@ -43,6 +45,8 @@ procedure LeanLight is
       Close(logfile) ;
       logfileno := logfileno + 1 ;
       Create( logfile , Out_File , logfilebasename & hex.Image(logfileno)) ;
+      Put_Line( logfile , gnat.Calendar.Time_Io.Image
+                            (Ada.Calendar.Clock, Picture =>  ISO_Date & " " & ISO_Time ) ) ;
       Put_Line("Creating " & Name(logfile) );
    end LogRollover;
    procedure Decode_Packet is
@@ -83,13 +87,8 @@ procedure LeanLight is
       Sub_Second :  Second_Duration ;
 
       now : Ada.Calendar.Time := Ada.Calendar.Clock ;
-   function SetTimestamp
-     (buffer      : System.Address;
-      buflen      : int;
-      yy, mm, dd  : int;
-      hh, min, ss : int) return int
-   with Import => True, Convention => C, External_name => "SetTimestamp";
 
+   -- codemd: segment=updclock caption="Periodically send the time to the micro"
    begin
       Gnat.Calendar.Split( now , Year, Month , Day , Hour, Minute, Second, Sub_Second ) ;
       Status := getset.SetTimestamp( buffer(buffer'first)'Address , Int(buffer'Length) ,
@@ -104,6 +103,7 @@ procedure LeanLight is
       services.OutPacket.Send (mypkt ) ;
       Put_Line("Timestamp Packet Sent") ;
    end Send_Time ;
+   -- codemd: end
 
 begin
    services.Set_Device(tty);
@@ -125,10 +125,12 @@ begin
       Pragma Debug(Put_Line(" Another packet")) ;
       Decode_Packet ;
       pktcount := @ + 1 ;
+      -- codemd: begin segment="timeupdper" caption="Periodic Time Update"
       if pktcount mod 120 = 0
       then
          Send_Time ;
       end if ;
+      -- codemd: end
    end loop ;
 end Leanlight ;
 
