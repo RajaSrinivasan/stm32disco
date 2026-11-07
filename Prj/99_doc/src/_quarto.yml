@@ -26,6 +26,7 @@ book:
     - timers.qmd
     - datalogs.qmd
     - i2c.qmd
+    - setpoints.qmd
   appendices:
     - appendix-a.qmd
 
