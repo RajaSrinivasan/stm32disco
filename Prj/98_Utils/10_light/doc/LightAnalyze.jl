@@ -9,6 +9,7 @@ begin
 	using Pkg
 	using WebIO
 	using JSON
+	using Dates
 	Pkg.status(["Plots", "PlotlyJS", "WebIO", "JSON"])
 end
 
@@ -53,6 +54,7 @@ PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
@@ -72,7 +74,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.12.5"
 manifest_format = "2.0"
-project_hash = "ca0f2c2f9690166483f6b907f369227459438872"
+project_hash = "08c2ff2e11c675a454341c5b6aa4cd6ba63c9ff7"
 
 [[deps.AliasTables]]
 deps = ["PtrArrays", "Random"]

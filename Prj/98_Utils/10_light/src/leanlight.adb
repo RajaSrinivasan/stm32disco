@@ -88,10 +88,12 @@ procedure LeanLight is
 
       now : Ada.Calendar.Time := Ada.Calendar.Clock ;
 
-   -- codemd: segment=updclock caption="Periodically send the time to the micro"
+   -- codemd: begin segment=updclock caption="Periodically send the time to the micro"
    begin
-      Gnat.Calendar.Split( now , Year, Month , Day , Hour, Minute, Second, Sub_Second ) ;
-      Status := getset.SetTimestamp( buffer(buffer'first)'Address , Int(buffer'Length) ,
+      Gnat.Calendar.Split( now , Year, Month 
+                         , Day , Hour, Minute, Second, Sub_Second ) ;
+      Status := getset.SetTimestamp( 
+               buffer(buffer'first)'Address , Int(buffer'Length) ,
                Int(Year) , Int(Month) , Int(Day) , 
                Int(Hour) , Int(Minute) , Int(Second)) ;
      if Status <= 0 then
@@ -125,7 +127,7 @@ begin
       Pragma Debug(Put_Line(" Another packet")) ;
       Decode_Packet ;
       pktcount := @ + 1 ;
-      -- codemd: begin segment="timeupdper" caption="Periodic Time Update"
+      -- codemd: begin segment=timeupdper caption="Periodic Time Update"
       if pktcount mod 120 = 0
       then
          Send_Time ;
