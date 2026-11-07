@@ -13,3 +13,4 @@ pushd 06_pot ; source ../makedoc.sh ; popd
 pushd 07_timers ; source ../makedoc.sh ; popd
 pushd 08_blog ; source ../makedoc.sh ; popd
 pushd 09_i2c ; source ../makedoc.sh ; popd
+pushd 10_light ; source ../makedoc.sh ; popd

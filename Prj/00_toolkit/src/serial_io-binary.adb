@@ -57,7 +57,7 @@ package body Serial_IO.Binary is
             Incoming_Msg.Signal_Reception_Complete;
             Incoming_Msg := null;
          end if;
-         stm32.gpio.Toggle(stm32.board.BLUE_LED);
+         pragma Debug(stm32.gpio.Toggle(stm32.board.BLUE_LED));
       end Handle_Reception;
       -- codemd: end
 

@@ -2,19 +2,41 @@ with Ada.Sequential_IO ;
 with Ada.Streams ; 
 with Ada.Text_Io; use Ada.Text_Io;
 with Interfaces ; use Interfaces ;
+
+with Ada.Synchronous_Task_Control ; use Ada.Synchronous_Task_Control ;
 with GNAT.Serial_Communications;
 
 with hex ; use hex ;
 package body services is
 
+   -- codemd: begin segment=iodevsup caption="Access to the port on the supervisory system"
    ttybytesF : GNAT.Serial_Communications.Serial_Port ;
 
    procedure Set_Device( devspec : String ) is
    begin
       GNAT.Serial_Communications.Open( ttybytesF , GNAT.Serial_Communications.Port_Name(devspec) );
    end Set_Device ;
+   -- codemd: end
 
+   -- codemd: begin segment=inpktsup caption="Packet reception"
    protected body InPacket is
+
+      procedure Init is
+      begin
+         inpkt.Clear ;
+         message_received := false ;
+      end Init ;
+      -- Byte handling - detecting packet boundaries and allow
+      -- the client to retrieve the packet.   
+      procedure Gotc( c : Storage_Element ) is
+      begin
+         inpkt.Append( c );
+         if inpkt.Status = pkts.Received or inpkt.Status = pkts.ChecksumError
+         then
+            message_received := true ;
+         end if ;
+      end Gotc ;
+      -- the caller waits till the message is received
       Entry Get( inp : in out pkts.Packet ) when message_received is
       begin
          pragma Debug(Put_Line("Retrieving")) ;
@@ -22,21 +44,9 @@ package body services is
          inpkt.Clear ;
          message_received := false ;
       end Get ;
-      procedure Init is
-      begin
-         inpkt.Clear ;
-         message_received := false ;
-      end Init ;
-      procedure Gotc( c : Storage_Element ) is
-      begin
-         inpkt.Append( c );
-         -- Put( hex.Image( Unsigned_8(Inpkt.Status) )) ; Put(":") ; Flush ;
-         if inpkt.Status = pkts.Received or inpkt.Status = pkts.ChecksumError
-         then
-            message_received := true ;
-         end if ;
-      end Gotc ;
+
    end InPacket ;
+   -- codemd: end
 
    protected body OutPacket is
       Entry Send( outp : in out pkts.Packet ) when not send_in_progress is

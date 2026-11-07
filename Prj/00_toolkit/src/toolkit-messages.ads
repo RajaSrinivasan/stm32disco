@@ -18,7 +18,9 @@ with Toolkit.Packets;
 --  SPARK and is proved. Everything below either forwards to it or touches a
 --  suspension object. The contracts are repeated here so that they are still
 --  checked at run time when assertions are enabled.
-
+--
+--  The organization is a result of refactoring using AI tools. Hence the duplication of
+--  some names
 package toolkit.messages is
    pragma SPARK_Mode (Off);
    pragma Elaborate_Body;
@@ -26,9 +28,10 @@ package toolkit.messages is
    --  The wire format is defined in Toolkit.Packets and re-exported unchanged
    --  so that existing "toolkit.messages.TYPE_IDX" style references keep
    --  working.
-   subtype Message_Type is Toolkit.Packets.Message_Type;
-   Msg_Sync     : constant Message_Type := Toolkit.Packets.Msg_Sync;
-   Msg_DateTime : constant Message_Type := Toolkit.Packets.Msg_DateTime;
+   subtype Message_Type is Storage_Element ;
+
+   -- Msg_Sync     : constant Message_Type := Toolkit.Packets.Msg_Sync;
+   --   Msg_DateTime : constant Message_Type := Toolkit.Packets.Msg_DateTime;
 
    subtype Special_Bytes is Toolkit.Packets.Special_Bytes;
    packet_begin  : constant Special_Bytes := Toolkit.Packets.packet_begin;
