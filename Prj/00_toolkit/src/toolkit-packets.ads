@@ -171,7 +171,7 @@ is
    with Inline;
 
 private
-   -- codemd: begin segment=bufdef caption="Message Buffer Definition"
+   -- codemd: begin segment=bufdef caption="Message Buffer (packet) Definition"
    type Packet is record
       Status       : Status_Type := Buffer_Empty;
       Storage      : Storage_Array (Buffer_Index) := (others => 0);

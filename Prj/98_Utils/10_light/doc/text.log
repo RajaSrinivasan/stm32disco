@@ -1,0 +1,29 @@
+14:45:32   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3295 Ch1= 758 Lux= 1.59395E+02 IR ratio= 2.30046E-01
+14:45:32   -I-   [Lightf]  Light packed  38
+14:45:43   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3294 Ch1= 757 Lux= 1.59444E+02 IR ratio= 2.29812E-01
+14:45:43   -I-   [Lightf]  Light packed  38
+14:44:59   -I-   [servic]  Unpacked Message Type : 81 Length 0d
+14:45:09   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3285 Ch1= 757 Lux= 1.58748E+02 IR ratio= 2.30441E-01
+14:45:09   -I-   [Lightf]  Light packed  38
+14:45:19   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3286 Ch1= 757 Lux= 1.58826E+02 IR ratio= 2.30371E-01
+14:45:19   -I-   [Lightf]  Light packed  38
+14:45:30   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3290 Ch1= 757 Lux= 1.59135E+02 IR ratio= 2.30091E-01
+14:45:30   -I-   [Lightf]  Light packed  38
+14:45:40   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 3288 Ch1= 757 Lux= 1.58980E+02 IR ratio= 2.30231E-01
+14:45:40   -I-   [Lightf]  Light packed  38
+---------
+15:51:16   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 1255 Ch1= 335 Lux= 5.50329E+01 IR ratio= 2.66932E-01
+15:51:16   -I-   [Lightf]  Light packed  38
+15:51:01   -I-   [servic]  Unpacked Message Type : 81 Length 0d
+15:51:01   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 442 Ch1= 111 Lux= 2.02266E+01 IR ratio= 2.51131E-01
+15:51:01   -I-   [Lightf]  Light packed  37
+15:51:01   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 197 Ch1= 46 Lux= 9.44448E+00 IR ratio= 2.33503E-01
+15:51:01   -I-   [Lightf]  Light packed  37
+15:51:02   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 316 Ch1= 78 Lux= 1.46271E+01 IR ratio= 2.46835E-01
+15:51:02   -I-   [Lightf]  Light packed  37
+15:51:02   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 490 Ch1= 125 Lux= 2.21860E+01 IR ratio= 2.55102E-01
+15:51:02   -I-   [Lightf]  Light packed  37
+15:51:02   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 1527 Ch1= 420 Lux= 6.54857E+01 IR ratio= 2.75049E-01
+15:51:02   -I-   [Lightf]  Light packed  38
+15:51:02   -I-   [Lightf]  TSL2591 Read Status OK value Ch0= 4066 Ch1= 1168 Lux= 1.68546E+02 IR ratio= 2.87260E-01
+15:51:02   -I-   [Lightf]  Light packed  38

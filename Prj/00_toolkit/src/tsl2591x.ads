@@ -8,12 +8,12 @@ with stm32.device; use stm32.device;
 
 package tsl2591x is
       pragma SPARK_Mode (Off);
-
+-- Interface to the LighSensor
+-- https://www.amazon.com/CQRobot-Ambient-Compatible-Raspberry-TSL25911FN/dp/B083KM51DF/ref=ast_sto_dp_puis
    type TSL2591X_LightSensor is
      limited private ;
 
    Addr : constant hal.i2c.I2C_Address := 16#29# * 2 ;
-
    Id : constant := 16#50# ;
 
    REG_BASE : constant HAL.UInt16 := 16#a0# ;
@@ -112,4 +112,5 @@ private
          gain : float ;
          integtime : float ;
       end record ;
+
 end tsl2591x ;

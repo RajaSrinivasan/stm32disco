@@ -1,20 +1,30 @@
 # Development Environment
 
-In the interest of reducing the pedagogic friction arising out of the diverse computing platforms, this book comes with a pre-configured development environment. The development environment is available as **Docker** images, and can be used on any platform that supports Docker. 
+In the interest of reducing the pedagogic friction arising out of the diverse computing platforms, this book comes with a pre-configured development environment that can be used on any platform that supports **Docker**. Used to be that every microcontroller vendor had their own development environment and toolchain - predominantly on Windows. The STM32f4 Discovery board used in this book is no exception. The vendor provides a development environment called **STM32CubeIDE** that is available - though on all the major platforms.
 
+The development environment for this book leverages Docker to support **Docker** images.
+ 
 The application build image includes the GNAT Ada compiler, the Alire package manager, and all the tools and libraries needed to follow along with the examples in this book. The file Dockerfile.native found in the [devops repository](htts://gitlab.com/RajaSrinivasan/devops.git) builds the container image and is available at [container image](registry.gitlab.com/RajaSrinivasan/devops:latest)
 
-The later projects in this book generate data streams that can be captured and analyzed. The data analysis environment is available as a container image built with the Dockerfile found in the [dataops repository](https://gitlab.com/RajaSrinivasan/dataops.git) and is available at [container image](registry.gitlab.com/RajaSrinivasan/dataops:latest) [**Julia**](https://julialang.org) is the primary data analysis environment used in this book. 
 
 The documentation build image built with Dockerfile found in the [docops repository](https://gitlab.com/RajaSrinivasan/docops.git) builds a container image with [**quarto**](https://quarto.org) and is available at [container image](registry.gitlab.com/RajaSrinivasan/docops:latest)
 
-The book is produced with these containers in a CI pipeline.
+The later projects in this book generate data streams that can be captured and analyzed. The data analysis environment is available as a container image built with the Dockerfile found in the [dataops repository](https://gitlab.com/RajaSrinivasan/dataops.git) and is available at [container image](registry.gitlab.com/RajaSrinivasan/dataops:latest) [**Julia**](https://julialang.org) is the primary data analysis environment used in this book. 
+
+The book is produced with these containers in a CI pipeline. Actually, the same containers are used with VS Code for ongoing development.
 
 ## Application code repository
 
 https://gitlab.com/ada23/embedded/stm32f4disco/projects.git serves as the application code repository. Divided into a series of projects of increasing functionality and complexity. It uses the [Ada Drivers Library](https://github.com/AdaCore/Ada_Drivers_Library) as a submodule. It is designed to be collaborative with other components but can be used independently as well.
 
+The [**nanoprotobuf**](https://gitlab.com/ada23/embedded/nanoprotobuf.git) submodule is an example of integrating external libraries in embedded systems development.
+
 Each project eg. [cli](https://gitlab.com/ada23/embedded/stm32f4disco/projects/-/tree/main/Prj/02_cli?ref_type=heads) contains the source code, build, and flash support as well as documentation. The documentation is designed to be integrated with the book but can be built and viewed independently. Typicall the documentation includes extracts from the source code for illustrative purposes.
+
+### Host based support tools
+
+The directory 98_Utils is the anchor for a set of host-based support tools used in testing, logging, data capture and demostration. 
+The tools are designed to be platform independent and can be used on Windows, Linux, and MacOS. Their use within the container brings up some complications such as access to the host USB devices; their success depends on the host platform and the container configuration. 
 
 ### Book source
 
@@ -24,25 +34,6 @@ The directory 99_doc contains the documentation structure.  [**quarto**](https:/
 ### Target microcontrollers
 
 The conceptual framework utilitizes the **STM32f4 Discovery** board as the target microcontroller. Versions of this book and the accompanying code are planned for the ESP32 and the Raspberry Pi Pico. 
-
-### Usage
-
-The containers have ssh servers running and can be accessed using ssh. The containers are configured to listen on different ports on the host machine:
-
-| Container | ssh port |
-|:---------:|:--------:|
-| devops:latest  | 2222|
-| docops:latest  | 2223|
-| dataops:latest  | 2224|
-
-### Building the applications
-
-The container **devops:latest** is used for building the applications. The shared volume is mounted at /ws in the container. A script buildall.py may be provided by the application to build the example applications. 
-
-```
-cd /ws/projects
-python3 buildall.py
-```
 
 ### Code deployment or flashing the target
 
