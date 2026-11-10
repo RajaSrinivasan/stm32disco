@@ -4,3 +4,6 @@
 [submodule "nanopb"]
 	path = nanopb
 	url = https://github.com/nanopb/nanopb.git
+[submodule "fatfs"]
+	path = fatfs
+	url = https://github.com/abbrev/fatfs.git

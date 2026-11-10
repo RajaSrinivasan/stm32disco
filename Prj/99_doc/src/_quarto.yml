@@ -6,6 +6,7 @@ project:
 book:
   title: "Ada Embedded"
   subtitle: "STM32F4 Discovery Kit edition"
+  cover-image: Cover.png
   date: today
   description: "Projectlets for Ada Embedded Systems with examples targeting the STM32F4 Discovery board"
   author: 
@@ -50,7 +51,9 @@ format:
       - bottom=1in
       - inner=1in
       - outer=1in
-    titlepage: true
+
+    template-partials:
+      - before-body.tex
 
 execute:
   echo: false
