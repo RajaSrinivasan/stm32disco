@@ -285,7 +285,7 @@ package body toolkit.cli.cmd is
          Version;
       elsif Req (from .. to) = "random" then
          Random;
-      elsif Req = "date" then
+      elsif Req (from .. to) = "date" then
          Date (Req, splitter);
       elsif Req (from .. to) = "time" then
          Time (Req, splitter);
