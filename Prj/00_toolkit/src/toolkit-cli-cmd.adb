@@ -1,9 +1,11 @@
 with HAL; use HAL;
+with HAL.I2C;
 with System.Storage_Elements;
 with hex; use hex;
 with toolkit.rng;
 with toolkit.crc;
 with toolkit.rtclsi;
+with toolkit.i2c;
 
 package body toolkit.cli.cmd is
    pragma SPARK_Mode (Off);
@@ -64,6 +66,7 @@ package body toolkit.cli.cmd is
          "Display the time or set it with args: hh mm ss. use . to indicate same");
       Help ("led", "[blue|green|red|orange|ext] toggles the led");
       Help ("crc", "hex string or quoted string to compute and display CRC");
+      Help ("i2c enum", "List the devices that answer on the I2C network");
    end Help;
 
    procedure Version is
@@ -267,6 +270,67 @@ package body toolkit.cli.cmd is
       Test_Vectors;
 
    end crc;
+
+   -- codemd: begin segment=cmdi2cenum caption="i2c enum : list devices on the I2C network"
+   procedure i2c_enum is
+      use type hal.UInt7;
+      use type hal.i2c.I2C_Status;
+      stat  : hal.i2c.I2C_Status;
+      found : toolkit.i2c.Device_Map;
+      count : Natural;
+   begin
+      toolkit.i2c.Enumerate (stat, found, count);
+      New_Line;
+      --  i2cdetect style grid. rows are the high nibble of the 7 bit address
+      Put_Line ("     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f");
+      for row in hal.UInt7 range 0 .. 7 loop
+         declare
+            line : String (1 .. 52) := (others => ' ');
+            col  : Positive := 5;
+            a    : hal.UInt7;
+         begin
+            line (1 .. 3) := hex.Image (Interfaces.Unsigned_8 (row * 16)) & ":";
+            for c in hal.UInt7 range 0 .. 15 loop
+               a := row * 16 + c;
+               if a < toolkit.i2c.First_Address
+                 or else a > toolkit.i2c.Last_Address
+               then
+                  null;   --  reserved address, not probed
+               elsif found (a) then
+                  line (col .. col + 1) := hex.Image (Interfaces.Unsigned_8 (a));
+               else
+                  line (col .. col + 1) := "--";
+               end if;
+               col := col + 3;
+            end loop;
+            Put_Line (line);
+         end;
+      end loop;
+      if stat /= hal.i2c.Ok then
+         Put_Line ("Scan stopped: bus " & stat'Image);
+      end if;
+      Put ("Found" & count'Image & " device(s)");
+      for a in toolkit.i2c.First_Address .. toolkit.i2c.Last_Address loop
+         if found (a) then
+            Put (" 0x" & hex.Image (Interfaces.Unsigned_8 (a)));
+         end if;
+      end loop;
+      New_Line;
+   end i2c_enum;
+
+   procedure i2c (cmdline : String; work : in out SplitterType) is
+      strfrom, strto : Integer := cmdline'last + 1;
+   begin
+      Split (cmdline, work, strfrom, strto);
+      if strfrom <= cmdline'last and then cmdline (strfrom .. strto) = "enum"
+      then
+         i2c_enum;
+      else
+         New_Line;
+         Put_Line ("Usage: i2c enum");
+      end if;
+   end i2c;
+   -- codemd: end
    -----------------------------------------
    procedure Execute (Req : String) is
       from, to : Integer;
@@ -293,6 +357,8 @@ package body toolkit.cli.cmd is
          LED (Req, splitter);
       elsif Req (from .. to) = "crc" then
          CRC (Req, splitter);
+      elsif Req (from .. to) = "i2c" then
+         I2C (Req, splitter);
       else
          Put_Line ("Unknown command: " & Req);
          Help;
