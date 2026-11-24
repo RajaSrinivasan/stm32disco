@@ -272,6 +272,9 @@ def main(argv: list[str]) -> None:
     if len(argv) == 4 and argv[1] == "pack":
         with open(argv[2], "rb") as fh:
             payload = fh.read()
+        if payload[:4] == b"\x7fELF":
+            argv = [argv[0], "pack-elf", argv[2], argv[3]]
+            return main(argv)
         image = pack(payload, APP_ORIGIN)
         with open(argv[3], "wb") as fh:
             fh.write(image)
@@ -312,7 +315,7 @@ def main(argv: list[str]) -> None:
         return
     raise SystemExit(
         f"usage: {argv[0]} --self-test\n"
-        f"       {argv[0]} pack APP.bin bootstrap\n"
+        f"       {argv[0]} pack APP.bin|APP.elf bootstrap\n"
         f"       {argv[0]} pack-elf APP.elf bootstrap\n"
         f"       {argv[0]} describe bootstrap\n"
         f"       {argv[0]} check bootstrap\n"

@@ -249,6 +249,14 @@ def test_flow(app):
                and "bootstrap" in card.names(), f"{want.strip()}")
         card.delete("bootstrap")
 
+        print("Subdirectory (FAT32): only the root directory counts")
+        sh("mmd", "-i", card.spec, "::/sub")
+        card.put("sub/bootstrap", good)
+        rc, m, after, _ = run(work, cpath, flash_with(old))
+        ok(rc == 0 and "no_bootstrap" in m and after == flash_with(old),
+           "sub/bootstrap is ignored")
+        card.delete("sub/bootstrap")
+
         print("Power cut during programming (FAT32)")
         card.put("bootstrap", good)
         rc, m, after, _ = run(work, cpath, flash_with(old), cut=100)
@@ -270,8 +278,26 @@ def test_flow(app):
             fh.write(good)
         ok(bi.check(good) is None, "check accepts the packed image")
         ok(bi.check(bytes(flipped)) is not None, "check rejects a flipped payload bit")
-        ok(bi.check(forged(app, load=0x08000000)) is not None,
-           "check rejects load address 0x08000000")
+        for what, blob in (("wrong magic", b"SPB0" + good[4:]),
+                           ("truncated payload", good[:-1]),
+                           ("flipped payload byte", bytes(flipped)),
+                           ("flipped header byte", bytes(hflip)),
+                           ("load address 0x08000000", forged(app, load=0x08000000)),
+                           ("payload > 960 KiB", forged(big))):
+            msg = bi.check(blob)
+            ok(msg is not None, f"check rejects {what}: {msg}")
+        try:
+            bi.pack(app, 0x08000000)
+            ok(False, "pack refuses load address 0x08000000")
+        except (SystemExit, ValueError) as e:
+            ok(True, f"pack refuses load address 0x08000000: {e}")
+        elf = os.path.join(PRJ, "bin", "weather")
+        if os.path.exists(elf):
+            out = os.path.join(work, "from_elf")
+            sh(sys.executable, os.path.join(PRJ, "tools", "bootstrap_image.py"),
+               "pack", elf, out)
+            with open(out, "rb") as fh:
+                ok(fh.read() == good, "pack bin/weather (ELF) == pack of the .bin")
 
 
 def bi_sectors():

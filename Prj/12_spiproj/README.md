@@ -123,17 +123,25 @@ A 32-byte little-endian header followed by the raw application image
 The CRC is the STM32F4 CRC unit's: polynomial `0x04C11DB7`, initial value
 `0xFFFFFFFF`, no reflection, no final XOR, little-endian 32-bit words, a
 1-3 byte tail packed into a zero-padded word. It catches corruption; it
-is not a signature.
+is not a signature. Shared test vectors (`tools/elf_hashes.py --self-test`
+and `tests/host`, which runs the bootloader's `CRC32` package on the same
+bytes): the word `0x12345678` (bytes `78 56 34 12`) gives `0xDF8A8A2B`; the
+bytes `01 02 03` give `0x615EAB4A`.
 
 ```sh
-python3 tools/bootstrap_image.py pack bin/weather.bin bootstrap   # from a .bin
-python3 tools/bootstrap_image.py pack-elf bin/weather bootstrap   # from the ELF
+python3 tools/bootstrap_image.py pack bin/weather bootstrap       # from the ELF
+python3 tools/bootstrap_image.py pack bin/weather.bin bootstrap   # from objcopy -O binary
 python3 tools/bootstrap_image.py check bootstrap
 python3 tools/bootstrap_image.py describe bootstrap
 python3 tools/bootstrap_image.py check-elf bin/weather app        # window check
 ```
 
-`build_images.sh` writes `bin/bootstrap`.
+`pack` takes the ELF (its flash `PT_LOAD` segments, which must start at
+`0x08010000`) or a `.bin`; both give the same file. `check` rejects a wrong
+magic, a truncated or oversized (> 960 KiB) payload, a flipped header or
+payload byte, a load address other than `0x08010000` and a bad vector
+table, with a message naming the problem. `build_images.sh` writes
+`bin/bootstrap`.
 
 ### Updating from the card
 
