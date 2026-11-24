@@ -116,6 +116,7 @@ def describe(blob: bytes) -> str:
     )
 
 
+# codemd: begin segment=pypack caption="Build the 32-byte SPB1 header"
 def pack(payload: bytes, load_addr: int) -> bytes:
     if load_addr != APP_ORIGIN:
         raise SystemExit(
@@ -135,6 +136,7 @@ def pack(payload: bytes, load_addr: int) -> bytes:
     if len(header) != HEADER_BYTES:
         raise SystemExit("header is not 32 bytes")
     return header + payload
+# codemd: end
 
 
 def check(blob: bytes) -> str | None:

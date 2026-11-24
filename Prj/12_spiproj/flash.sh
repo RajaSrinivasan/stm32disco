@@ -15,6 +15,7 @@
 OCD="openocd -f interface/stlink.cfg -f target/stm32f4x.cfg"
 cd "$(dirname "$0")" || exit 1
 
+# codemd: begin segment=flashsh caption="flash.sh options"
 case "${1:-all}" in
     all)
         $OCD -c "init; reset halt; program bin/bootloader verify; program bin/weather verify reset exit" ;;
@@ -25,3 +26,4 @@ case "${1:-all}" in
     *)
         $OCD -c "init; reset halt; program bin/$1 verify reset exit" ;;
 esac
+# codemd: end
