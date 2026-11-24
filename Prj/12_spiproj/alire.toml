@@ -9,4 +9,13 @@ licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 
-executables = ["weather"]
+executables = ["weather", "bootloader"]
+
+#  Two images (see README "Bootloader"): the SD-card bootloader in flash
+#  sectors 0-3 and the weather application at 0x08010000. Both link with
+#  the scripts in ld/, which replace the runtime's common-ROM.ld, so the
+#  runtimes' LOADER external is set to USER.
+project-files = ["spiproj.gpr", "bootloader.gpr"]
+
+[gpr-set-externals]
+LOADER = "USER"
