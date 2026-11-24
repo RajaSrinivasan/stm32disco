@@ -17,6 +17,18 @@ project Spiproj is
       for Default_Switches ("Ada") use common.Compiler_Switches ;
    end Compiler;
 
+   --  Linked in the application window (sectors 4-11, 0x08010000,
+   --  960 KiB) behind the SD bootstrap loader (bootloader.gpr). app_rom.ld
+   --  replaces the runtime's common-ROM.ld, so build with -XLOADER=USER
+   --  (alire.toml sets it for alr build). Paths are relative to the
+   --  object directory obj/<profile>.
+   package Linker is
+      for Default_Switches ("Ada") use
+        ("-Wl,-T,../../ld/app_rom.ld",
+         "-Wl,--gc-sections",
+         "-Wl,-Map=../../bin/weather.map");
+   end Linker;
+
    package Binder is
       for Switches ("Ada") use ("-Es"); --  Symbolic traceback
    end Binder;
