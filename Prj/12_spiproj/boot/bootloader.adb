@@ -290,6 +290,7 @@ begin
    CRC32.Append (Acc, Hdr (0 .. 19));
    H_CRC := CRC32.Finish (Acc);
 
+   -- codemd: begin segment=bootvalidate caption="Bootloader: validate the whole file before erasing"
    if Hdr (0 .. 3) /= (Character'Pos ('S'), Character'Pos ('P'),
                        Character'Pos ('B'), Character'Pos ('1'))
    then
@@ -343,6 +344,7 @@ begin
          Start_Application;
       end if;
    end;
+   -- codemd: end
 
    Last := 0;
    Append (Buf, Last, "bootstrap_ok:");
@@ -361,6 +363,7 @@ begin
       Start_Application;
    end if;
 
+   -- codemd: begin segment=bootprogram caption="Bootloader: erase, program, verify"
    --  The file is valid and flash does not already hold it. Erasing from
    --  here destroys the old application. Failures halt and keep the file.
    HW.Orange (True);
@@ -421,6 +424,7 @@ begin
       Halt;
    end if;
    Emit ("INFO", "verify_ok");
+   -- codemd: end
    HW.Orange (False);
 
    if FAT.Delete then

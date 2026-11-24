@@ -6,7 +6,9 @@
    The application starts on a sector boundary so the bootloader can erase
    it without touching its own sectors. */
 
+/* codemd: begin segment=flashlayout caption="Flash layout shared by both links" */
 __boot_origin = 0x08000000;
 __boot_length = 0x00010000;
 __app_origin  = 0x08010000;
 __app_length  = 0x000F0000;
+/* codemd: end */

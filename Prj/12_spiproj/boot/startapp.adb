@@ -119,6 +119,7 @@ package body StartApp is
    -- Jump --
    ----------
 
+   -- codemd: begin segment=bootjump caption="Hand over to the application"
    procedure Jump (Origin : Unsigned_32; Switched : out Boolean) is
    begin
       Quiet;
@@ -131,5 +132,6 @@ package body StartApp is
       Branch
         (FlashProg.Word_At (Origin), FlashProg.Word_At (Origin + 4));
    end Jump;
+   -- codemd: end
 
 end StartApp;

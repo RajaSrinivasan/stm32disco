@@ -158,6 +158,7 @@ package body FlashProg is
    -- Erase --
    -----------
 
+   -- codemd: begin segment=flasherase caption="Erase only application sectors"
    procedure Erase
      (From    : Unsigned_32;
       Length  : Unsigned_32;
@@ -181,6 +182,7 @@ package body FlashProg is
       end loop;
 
       Clear_Status;
+   -- codemd: end
       if not Wait (16_800_000) or else not Unlock then
          Outcome := Failed;
          return;
