@@ -17,3 +17,5 @@ pushd 09_i2c/messages ; source build.sh ; popd
 pushd 09_i2c ; alr build ; popd
 pushd 10_light/messages ; source build.sh ; popd
 pushd 10_light ; alr build ; popd
+pushd 12_spiproj/messages ; source build.sh ; popd
+pushd 12_spiproj ; alr build ; popd
