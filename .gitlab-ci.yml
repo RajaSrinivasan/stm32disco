@@ -20,6 +20,16 @@ buildapp:
   artifacts:
     paths:
       - Prj/99_doc
+      # 12_spiproj: bootloader (sectors 0-3), weather app (0x08010000) and
+      # the SD-card update file "bootstrap" (Prj/12_spiproj/README.md)
+      - Prj/12_spiproj/bin/bootloader
+      - Prj/12_spiproj/bin/bootloader.bin
+      - Prj/12_spiproj/bin/bootloader.map
+      - Prj/12_spiproj/bin/weather
+      - Prj/12_spiproj/bin/weather.bin
+      - Prj/12_spiproj/bin/weather.map
+      - Prj/12_spiproj/bin/weather.crc32.txt
+      - Prj/12_spiproj/bin/bootstrap
     expire_in: 1 week
 
 
