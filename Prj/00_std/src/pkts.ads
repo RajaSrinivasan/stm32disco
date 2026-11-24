@@ -19,6 +19,7 @@ is
    msg_Temp     : constant Message_Type := 16#11# ;
    msg_Light    : constant Message_Type := 16#21# ;
    msg_LightTs  : constant Message_Type := 16#22# ;
+   msg_Weather  : constant Message_Type := 16#31# ;
 
    Msg_Sync     : constant Message_Type := 16#80# ;
    Msg_DateTime : constant Message_Type := 16#81# ;
