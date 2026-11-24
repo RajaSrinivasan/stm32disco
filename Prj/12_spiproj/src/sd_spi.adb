@@ -120,6 +120,7 @@ package body SD_SPI is
    -- Send_Command --
    ------------------
 
+   -- codemd: begin segment=sdcommand caption="Send an SD command frame in SPI mode"
    function Send_Command (Cmd : UInt8; Arg : UInt32) return UInt8 is
       Frame : UInt8_Array (1 .. 6);
       R1    : UInt8;
@@ -151,6 +152,7 @@ package body SD_SPI is
 
       return 16#FF#;
    end Send_Command;
+   -- codemd: end
 
    ----------------
    -- Read_UInt32 --

@@ -6,6 +6,7 @@ with STM32.SPI;    use STM32.SPI;
 
 package body SPI_Bus is
 
+   -- codemd: begin segment=spiinit caption="SPI2 pins, chip selects and bus configuration"
    SPI_Pins : constant GPIO_Points := (PB13, PB14, PB15);
    --  SCK, MISO, MOSI on SPI2, alternate function GPIO_AF_SPI2_5.
 
@@ -61,6 +62,7 @@ package body SPI_Bus is
       Configure (SPI_2, SPI_Conf);
       Enable (SPI_2);
    end Initialize;
+   -- codemd: end
 
    -------------------
    -- Set_Prescaler --
@@ -78,6 +80,7 @@ package body SPI_Bus is
    -- Select_SD --
    ---------------
 
+   -- codemd: begin segment=spiselect caption="One chip select at a time"
    procedure Select_SD is
    begin
       BME_CS.Set;
@@ -111,5 +114,6 @@ package body SPI_Bus is
    begin
       BME_CS.Set;
    end Deselect_BME;
+   -- codemd: end
 
 end SPI_Bus;

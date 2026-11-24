@@ -100,6 +100,7 @@ package body HW is
       Pin_AF (GPIOB, 14, 5);
       Pin_AF (GPIOB, 15, 5);
       Field (GPIOB + 16#0C#, 14 * 2, 2, 1);
+      -- codemd: begin segment=bootcs caption="Bootloader: chip selects high before anything else"
       --  PB12 is the microSD select, PD8 the BME280 select (PB11 in the
       --  standalone spiproj; here PB11 is USART3 RX for toolkit.datalogs
       --  and must not be driven).
@@ -109,6 +110,7 @@ package body HW is
       W32 (GPIOD + 16#18#, Shift_Left (Unsigned_32'(1), 8));
       Pin_Out (GPIOB, 12);
       Pin_Out (GPIOD, 8);
+      -- codemd: end
 
       Pin_AF (GPIOA, 2, 7);
       Pin_AF (GPIOA, 3, 7);
