@@ -39,11 +39,15 @@ Both breakouts run from 3.3 V.
 source ../../setup.sh          # TOP, PRJ, NANOPBDIR ...
 (cd messages ; source build.sh) # regenerate c_src/weather.pb.[ch]
 alr build                       # bin/bootloader and bin/weather
-./build_images.sh               # window checks, .bin files, bin/bootstrap
+alr exec -- ./build_images.sh  # window checks, .bin files, bin/bootstrap
 ./flash.sh                      # first time: both images (see below)
 ```
 
-`alire.toml` lists both projects (`project-files`) and sets the runtimes'
+`alire.toml` asks for `gnat_arm_elf >= 15` (Alire's 13.x/14.x fail on the
+toolkit); CI on `devops:latest` selects 16.1.0, and 15.3 works too. The
+`ld/sections.ld` layout follows the 16.1 runtime script, whose light runtime
+needs the init/fini array symbols; with 15.x those sections are empty.
+`alire.toml` also lists both projects (`project-files`) and sets the runtimes'
 `LOADER` external to `USER`, so both links use the scripts in `ld/` instead
 of the runtime's `common-ROM.ld`. Without Alire:
 
@@ -53,7 +57,7 @@ gprbuild -P bootloader.gpr -XLOADER=USER  # bin/bootloader at 0x08000000
 ```
 
 A link fails if an image grows past its window (`ld/sections.ld` asserts).
-`Prj/buildall.sh` runs both steps, and CI keeps `bin/bootloader`,
+`Prj/buildall.sh` runs both steps (and stops the CI job if either fails), and CI keeps `bin/bootloader`,
 `bin/weather` (ELF, `.bin`, `.map`), `bin/weather.crc32.txt` and
 `bin/bootstrap` as artifacts of the `buildapp` job.
 
