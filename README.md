@@ -24,3 +24,9 @@
 | 10_light | Light Sensor | I2C3
 | | (Yellow) I2C3_SCL | PA8 |
 | | (Blue) I2C3_SDA | PC9 |
+| 12_spiproj | Weather monitor (BME280) + microSD | SPI2, AF_SPI2_5 |
+| | SCK / MISO / MOSI | PB13 / PB14 / PB15 |
+| | microSD CS | PB12 |
+| | BME280 CS | PD8 |
+| | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
+| | Binary log (toolkit.datalogs) | USART_3 PB10 / PB11 |
