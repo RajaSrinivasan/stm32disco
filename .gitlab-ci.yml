@@ -25,6 +25,16 @@ buildapp:
     paths:
       - ci-logs/
       - Prj/99_doc
+    exclude:
+      - "Prj/99_doc/**/*.png"
+      - "Prj/99_doc/**/*.jpg"
+      - "Prj/99_doc/**/*.jpeg"
+      - "Prj/99_doc/**/*.gif"
+      - "Prj/99_doc/**/*.webp"
+      - "Prj/99_doc/**/*.bmp"
+      - "Prj/99_doc/**/*.tif"
+      - "Prj/99_doc/**/*.tiff"
+      - "Prj/99_doc/**/*.svg"
 
 
 builtools:
