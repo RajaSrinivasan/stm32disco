@@ -55,7 +55,11 @@ generatedocs:
   image: registry.gitlab.com/rajasrinivasan/docops:latest
   script:
     - set -o pipefail
-    - mkdir -p ci-logs
+    - mkdir -p ci-logs Prj/99_doc/src
+    # Source images live in projectlet doc/ dirs and are copied into
+    # 99_doc/src by pushdoc during buildapp. They are excluded from
+    # buildapp artifacts, so restore them here for quarto/PDF.
+    - cp -v Prj/*/doc/*.png Prj/99_doc/src/ 2>&1 | tee ci-logs/restore-doc-images.log
     - (cd Prj/99_doc/src ; quarto render) 2>&1 | tee ci-logs/quarto-render.log
   artifacts:
     when: always
