@@ -1,0 +1,20 @@
+--  Native build of the bootloader for host tests: the real bootloader.adb,
+--  FAT and CRC32 units with HW, SDCard, FlashProg and StartApp replaced by
+--  the simulations in stubs/. Build with a native GNAT:
+--
+--    gprbuild -P tests/host/sim.gpr
+--
+--  stubs/ comes first, so its bodies hide the board bodies in ../../boot.
+
+project Sim is
+   for Languages use ("Ada");
+   for Source_Dirs use ("stubs", "../../boot");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Create_Missing_Dirs use "True";
+   for Main use ("bootloader.adb", "crc_vector.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-g", "-gnata", "-gnato");
+   end Compiler;
+end Sim;

@@ -9,4 +9,19 @@ licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 
-executables = ["weather"]
+executables = ["weather", "bootloader"]
+
+#  Two images (see README "Bootloader"): the SD-card bootloader in flash
+#  sectors 0-3 and the weather application at 0x08010000. Both link with
+#  the scripts in ld/, which replace the runtime's common-ROM.ld, so the
+#  runtimes' LOADER external is set to USER.
+project-files = ["spiproj.gpr", "bootloader.gpr"]
+
+[gpr-set-externals]
+LOADER = "USER"
+
+#  GNAT 15 or later: the Alire 13.x/14.x arm-elf toolchains fail on the
+#  toolkit (Put_Image in the configurable runtime). Tested with 15.3 and
+#  16.1 (what devops:latest selects in CI).
+[[depends-on]]
+gnat_arm_elf = ">=15"

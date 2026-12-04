@@ -28,6 +28,7 @@ book:
     - datalogs.qmd
     - i2c.qmd
     - setpoints.qmd
+    - spi.qmd
   appendices:
     - appendix-a.qmd
 

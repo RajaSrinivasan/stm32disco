@@ -87,6 +87,7 @@ package body BME280 is
    -- Read_Register --
    -------------------
 
+   -- codemd: begin segment=bmeread caption="Read a BME280 register over SPI"
    function Read_Register (Addr : UInt8) return UInt8 is
       Ignored : UInt8;
       Value   : UInt8;
@@ -100,6 +101,7 @@ package body BME280 is
       SPI_Bus.Deselect_BME;
       return Value;
    end Read_Register;
+   -- codemd: end
 
    --------------------
    -- Write_Register --

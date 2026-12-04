@@ -13,34 +13,70 @@ stages:
 buildapp:
   stage: build
   script:
-    - git submodule status
-    - apt-get update
-    - apt-get install -y python3.14-venv
-    - cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - git submodule status 2>&1 | tee ci-logs/submodule-status.log
+    - apt-get update 2>&1 | tee ci-logs/apt-update.log
+    - apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
+    - (cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc) 2>&1 | tee ci-logs/buildapp.log
   artifacts:
+    when: always
+    expire_in: 30 days
     paths:
+      - ci-logs/
       - Prj/99_doc
-    expire_in: 1 week
+      # 12_spiproj: bootloader (sectors 0-3), weather app (0x08010000) and
+      # the SD-card update file "bootstrap" (Prj/12_spiproj/README.md)
+      - Prj/12_spiproj/bin/bootloader
+      - Prj/12_spiproj/bin/bootloader.bin
+      - Prj/12_spiproj/bin/bootloader.map
+      - Prj/12_spiproj/bin/weather
+      - Prj/12_spiproj/bin/weather.bin
+      - Prj/12_spiproj/bin/weather.map
+      - Prj/12_spiproj/bin/weather.crc32.txt
+      - Prj/12_spiproj/bin/bootstrap
+    exclude:
+      - "Prj/99_doc/**/*.png"
+      - "Prj/99_doc/**/*.jpg"
+      - "Prj/99_doc/**/*.jpeg"
+      - "Prj/99_doc/**/*.gif"
+      - "Prj/99_doc/**/*.webp"
+      - "Prj/99_doc/**/*.bmp"
+      - "Prj/99_doc/**/*.tif"
+      - "Prj/99_doc/**/*.tiff"
+      - "Prj/99_doc/**/*.svg"
 
 
 builtools:
   stage: buildutils
   script:
-    - cd Prj/98_Utils ; ./buildall.sh
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - (cd Prj/98_Utils ; ./buildall.sh) 2>&1 | tee ci-logs/buildutils.log
   artifacts:
+    when: always
+    expire_in: 30 days
     paths:
+      - ci-logs/
       - Prj/98_Utils/bin
-    expire_in: 1 week
 
 generatedocs:
   stage: docgen
   image: registry.gitlab.com/rajasrinivasan/docops:latest
   script:
-    - cd Prj/99_doc/src ; quarto render
+    - set -o pipefail
+    - mkdir -p ci-logs Prj/99_doc/src
+    # Source images live in projectlet doc/ dirs and are copied into
+    # 99_doc/src by pushdoc during buildapp. They are excluded from
+    # buildapp artifacts, so restore them here for quarto/PDF.
+    - cp -v Prj/*/doc/*.png Prj/99_doc/src/ 2>&1 | tee ci-logs/restore-doc-images.log
+    - (cd Prj/99_doc/src ; quarto render) 2>&1 | tee ci-logs/quarto-render.log
   artifacts:
+    when: always
+    expire_in: 30 days
     paths:
+      - ci-logs/
       - Prj/99_doc/src/public
-    expire_in: 1 week
   dependencies:
     - buildapp
 

@@ -1,0 +1,41 @@
+--  SD-card bootstrap loader for 12_spiproj (work items #17-#22).
+--
+--  Light runtime, no tasking, no Ada_Drivers_Library: it must fit in flash
+--  sectors 0-3 (64 KiB at 0x08000000). ld/boot_rom.ld replaces the
+--  runtime's common-ROM.ld, so the build needs -XLOADER=USER:
+--
+--    gprbuild -P bootloader.gpr -XLOADER=USER
+--
+--  Ported from spiproj PR #5 (src/boot/).
+
+project Bootloader is
+   for Runtime ("Ada") use "light-stm32f4";
+   for Target use "arm-eabi";
+   for Languages use ("Ada");
+   for Source_Dirs use ("boot");
+   for Object_Dir use "obj/boot";
+   for Exec_Dir use "bin";
+   for Create_Missing_Dirs use "True";
+   for Main use ("bootloader.adb");
+
+   package Builder is
+      for Global_Configuration_Pragmas use "boot/restrictions.adc";
+   end Builder;
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-Os",
+         "-gnatp",
+         "-ffunction-sections",
+         "-fdata-sections",
+         "-g");
+   end Compiler;
+
+   package Linker is
+      --  Paths are relative to the object directory (obj/boot)
+      for Default_Switches ("Ada") use
+        ("-Wl,-T,../../ld/boot_rom.ld",
+         "-Wl,--gc-sections",
+         "-Wl,-Map=../../bin/bootloader.map");
+   end Linker;
+end Bootloader;
