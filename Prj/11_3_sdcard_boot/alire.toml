@@ -1,5 +1,5 @@
 name = "sdcard_log_boot"
-description = "11_3: 11_0 SD card logger linked at 0x08010000 for the 11_2 bootloader"
+description = "11_3: 11_0 SD card logger at 0x08010000 for the 11_2 bootloader"
 version = "0.1.0-dev"
 
 authors = ["R Srinivasan"]

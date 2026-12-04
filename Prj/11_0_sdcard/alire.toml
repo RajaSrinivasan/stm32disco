@@ -1,5 +1,5 @@
 name = "sdcard_log"
-description = "11_0: SD card only - log a sample row to a file on the microSD card (SPI2)"
+description = "11_0: SD card only, logs sample rows to a file on the card (SPI2)"
 version = "0.1.0-dev"
 
 authors = ["R Srinivasan"]

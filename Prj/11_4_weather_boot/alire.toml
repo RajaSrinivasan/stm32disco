@@ -1,5 +1,5 @@
 name = "weather_sensor_boot"
-description = "11_4: 11_1 weather sensor linked at 0x08010000 for the 11_2 bootloader"
+description = "11_4: 11_1 weather sensor at 0x08010000 for the 11_2 bootloader"
 version = "0.1.0-dev"
 
 authors = ["R Srinivasan"]
