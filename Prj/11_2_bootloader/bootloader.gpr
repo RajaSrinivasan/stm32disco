@@ -1,0 +1,40 @@
+--  11_2: the SD-card bootstrap loader from 12_spiproj/boot, unchanged.
+--
+--  Light runtime, no tasking, no Ada_Drivers_Library: it must fit in flash
+--  sectors 0-3 (64 KiB at 0x08000000). ../11_shared/ld/boot_rom.ld
+--  replaces the runtime's common-ROM.ld, so the build needs -XLOADER=USER
+--  (alire.toml sets it for alr build):
+--
+--    gprbuild -P bootloader.gpr -XLOADER=USER
+
+with "../11_shared/spi_shared.gpr";
+
+project Bootloader is
+   for Runtime ("Ada") use "light-stm32f4";
+   for Target use "arm-eabi";
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj/boot";
+   for Exec_Dir use "bin";
+   for Create_Missing_Dirs use "True";
+   for Main use ("bootloader.adb");
+
+   package Builder is
+      for Global_Configuration_Pragmas use "src/restrictions.adc";
+   end Builder;
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-Os",
+         "-gnatp",
+         "-ffunction-sections",
+         "-fdata-sections",
+         "-g");
+   end Compiler;
+
+   package Linker is
+      for Default_Switches ("Ada") use Spi_Shared.Boot_Linker_Switches &
+        ("-Wl,--gc-sections",
+         "-Wl,-Map=" & Project'Project_Dir & "bin/bootloader.map");
+   end Linker;
+end Bootloader;

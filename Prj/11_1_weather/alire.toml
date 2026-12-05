@@ -1,0 +1,18 @@
+name = "weather_sensor"
+description = "11_1: BME280 weather sensor only (SPI2), text log on USART2"
+version = "0.1.0-dev"
+
+authors = ["R Srinivasan"]
+maintainers = ["R Srinivasan <rajasrinivasan@hotmail.com>"]
+maintainers-logins = ["rajasrinivasan"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["weather_sensor"]
+project-files = ["weather_sensor.gpr"]
+
+#  GNAT 15 or later (same as 12_spiproj): tested in CI with what
+#  devops:latest selects.
+[[depends-on]]
+gnat_arm_elf = ">=15"

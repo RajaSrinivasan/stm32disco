@@ -47,6 +47,27 @@ buildapp:
       - "Prj/99_doc/**/*.svg"
 
 
+# 11_x: 12_spiproj split into five projects (Prj/11_shared/README.md).
+# Separate job so a failure shows up red instead of being masked by the
+# doc steps in buildapp.
+build_11x:
+  stage: build
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - (cd Prj ; bash ./build11x.sh) 2>&1 | tee ci-logs/build_11x.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      # ELF, .bin, .map, build.log; 11_3/11_4 also bootstrap + crc32 list
+      - Prj/11_0_sdcard/bin/
+      - Prj/11_1_weather/bin/
+      - Prj/11_2_bootloader/bin/
+      - Prj/11_3_sdcard_boot/bin/
+      - Prj/11_4_weather_boot/bin/
+
 builtools:
   stage: buildutils
   script:
