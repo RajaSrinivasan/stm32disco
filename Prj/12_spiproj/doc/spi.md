@@ -89,7 +89,7 @@ configured `Floating`, and the two chip-select outputs PB12 and PD8 use the
 STM32's internal pull-up. External 10 kΩ pull-ups to 3.3 V on MISO or the
 chip-selects are optional; the code does not rely on them.
 
-![STM32F4 Discovery with the microSD module and the BME280 on separate 5 V and 3.3 V rails](wiring_both.png)
+![STM32F4 Discovery with the microSD module and the BME280 on separate 5 V and 3.3 V rails](wiring_both.svg)
 
 The bus runs in **mode 0** (clock idle low, data sampled on the rising
 edge), 8 bits, most significant bit first. The chip selects are ordinary

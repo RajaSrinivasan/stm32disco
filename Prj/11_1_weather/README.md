@@ -34,4 +34,4 @@ The SPI2 pins are configured `Floating` in the code
 (`../11_shared/src/spi_bus.adb`); the chip-select outputs use the STM32's
 internal pull-up. External 10 kΩ pull-ups are optional.
 
-![STM32F4 Discovery with the BME280 on the 3.3 V rail](doc/wiring_bme.png)
+![STM32F4 Discovery with the BME280 on the 3.3 V rail](doc/wiring_bme.svg)
