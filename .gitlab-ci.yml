@@ -92,6 +92,9 @@ generatedocs:
     # buildapp artifacts, so restore them here for quarto/PDF.
     - cp -v Prj/*/doc/*.png Prj/99_doc/src/ 2>&1 | tee ci-logs/restore-doc-images.log
     - (shopt -s nullglob; for f in Prj/*/doc/*.svg; do cp -v "$f" Prj/99_doc/src/; done) 2>&1 | tee -a ci-logs/restore-doc-images.log
+    # Quarto's PDF output converts SVG images with rsvg-convert, which the
+    # docops image does not ship; install it when it is missing.
+    - (command -v rsvg-convert || (apt-get update && apt-get install -y librsvg2-bin)) 2>&1 | tee ci-logs/install-rsvg.log
     - (cd Prj/99_doc/src ; quarto render) 2>&1 | tee ci-logs/quarto-render.log
   artifacts:
     when: always
