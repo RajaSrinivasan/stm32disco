@@ -20,6 +20,8 @@ def push_docs(project_dir):
         os.system( "cp -v " + f + " " + targetabs + "/src/" + destfilename + ".qmd")
         if len(glob.glob("doc/*.png")) > 0:
             os.system( "cp -v " + "doc/*.png " + targetabs + "/src/" )
+        if len(glob.glob("doc/*.svg")) > 0:
+            os.system( "cp -v " + "doc/*.svg " + targetabs + "/src/" )
         os.system( "cp -v " + ".codemd/*.md " + targetabs + "/.codemd/" )
     os.chdir("..")
     
