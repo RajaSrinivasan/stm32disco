@@ -1,0 +1,31 @@
+--  Shared pieces of the 11_x split of 12_spiproj (SD card, BME280 and the
+--  SD-card bootloader on the STM32F4 Discovery). Not a crate of its own:
+--  each 11_x project "with"s this abstract project and lists Src in its
+--  Source_Dirs, the same way the projectlets share ../common.gpr and
+--  ../00_toolkit/toolkit.gpr.
+--
+--    src/    SPI2 bus, SD card block driver, FAT mount, CSV file logger,
+--            BME280 driver and sample formatting (pure Ada, ADL)
+--    ld/     flash windows: boot_rom.ld (0x08000000, 64 KiB) and
+--            app_rom.ld (0x08010000, 960 KiB), layout_symbols.ld, sections.ld
+--    tools/  bootstrap_image.py (SD-card "bootstrap" file) and elf_hashes.py
+
+abstract project Spi_Shared is
+
+   for Source_Dirs use ();
+
+   Src := Project'Project_Dir & "src/";
+   Ld  := Project'Project_Dir & "ld/";
+
+   --  Application linked behind the bootloader (11_3, 11_4). Needs
+   --  -XLOADER=USER so the runtime does not add its own common-ROM.ld.
+   App_Linker_Switches :=
+     ("-Wl,-L," & Ld,
+      "-Wl,-T," & Ld & "app_rom.ld");
+
+   --  The bootloader itself (11_2), also -XLOADER=USER.
+   Boot_Linker_Switches :=
+     ("-Wl,-L," & Ld,
+      "-Wl,-T," & Ld & "boot_rom.ld");
+
+end Spi_Shared;

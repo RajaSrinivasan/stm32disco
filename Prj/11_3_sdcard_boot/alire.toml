@@ -1,0 +1,23 @@
+name = "sdcard_log_boot"
+description = "11_3: 11_0 SD card logger at 0x08010000 for the 11_2 bootloader"
+version = "0.1.0-dev"
+
+authors = ["R Srinivasan"]
+maintainers = ["R Srinivasan <rajasrinivasan@hotmail.com>"]
+maintainers-logins = ["rajasrinivasan"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["sdcard_log_boot"]
+project-files = ["sdcard_log_boot.gpr"]
+
+#  Linked with ../11_shared/ld scripts, which replace the runtime's
+#  common-ROM.ld, so the runtimes' LOADER external is set to USER.
+[gpr-set-externals]
+LOADER = "USER"
+
+#  GNAT 15 or later (same as 12_spiproj): tested in CI with what
+#  devops:latest selects.
+[[depends-on]]
+gnat_arm_elf = ">=15"
