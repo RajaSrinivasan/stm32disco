@@ -28,7 +28,8 @@ book:
     - datalogs.qmd
     - i2c.qmd
     - setpoints.qmd
-    - spi.qmd
+    - part: enabled-by-ai.qmd
+      chapters: []
   appendices:
     - appendix-a.qmd
 
