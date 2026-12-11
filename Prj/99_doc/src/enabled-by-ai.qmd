@@ -1,0 +1,5 @@
+# Enabled by AI
+
+The chapters that follow continue the same line of work: **Ada** applications on the **STM32F4 Discovery** board, built with the [Ada Drivers Library](https://github.com/AdaCore/Ada_Drivers_Library.git) and **Alire**. They remain bare metal projectlets in the same style as the earlier ones. What distinguishes this section is that these projectlets were developed with the assistance of AI tools.
+
+A few of the newer chapters are not yet complete and will appear here shortly. The earlier projectlets remain the foundation; this section builds on that base.
