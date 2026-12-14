@@ -31,7 +31,6 @@ with toolkit.led.health;
 pragma Elaborate (toolkit.led.health);
 with toolkit.logs; use toolkit.logs;
 
---with SPI_Bus;
 with SD_Log;
 with toolkit.spi;
 
@@ -69,11 +68,10 @@ begin
 
    toolkit.spi.Initialize ;
    delay until Clock + Milliseconds (200);
-   --toolkit.spi.Initialize_Cs( ChipSelect'access );
+
    SD_Log.Initialize (ChipSelect'access ,Status ) ;
 
    if Status /= SD_Log.OK then
-      --Turn_On (Red_LED);
       loop
          Log ("SD card " & Status'Image & ". nothing is logged", CRITICAL);
          delay until Clock + Seconds (10);
@@ -81,6 +79,7 @@ begin
    end if;
    Log ("SD card mounted. logging to " & File_Path);
 
+   -- codemd: begin segment=logsd caption="Periodic logging to sdcard"
    Start := Clock;
    Next  := Start;
 
@@ -111,4 +110,6 @@ begin
       Next := Next + Period;
       delay until Next;
    end loop;
+   -- codemd: end
+   
 end SDCard_Log;

@@ -1,0 +1,43 @@
+# SPI and sdcards
+
+```
+This chapter is based on the projectlet :
+
+- 11_sdcard
+
+
+```
+
+## Projectlet Goals
+
+In the embedded world, we have so far experimented with serial communication with **USART** and **I2C**. Another important communications architecture is [**spi**](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface). The key differentiator for **spi** being dedicated lines for input and output. In addition inherently it supports multiple members of a network - with a dedicated **chip select** line to indicate which particular partner device a microcontroller wants to interface with. The protocol versatility enables higher throughput and is often useful for interfacing with **sdcard**s, other microcontrollers and ***adc***s.
+
+Choosing the **sdcard** to illustrate the power of **spi** draws us into file systems and the peripheral storage volumes. Most of this support is available off the shelf from the **adl** which will be utilized in this projectlet.
+
+### The roadmap 
+
+- An off the shelf [device](https://www.amazon.com/dp/B07X478BPL?ref=ppx_yo2ov_dt_b_fed_asin_title) is chosen for this experiment. With a receptacle for the standard microsd card and the peripheral lines clearly marked, this card is highly suitable for experimentation.
+
+- The **stm32f4** provides 3 **spi** devices of which this projectlet uses **SPI_2**
+
+This leads to the following connection diagram:
+
+![sdiwiring](sdcardwiring.png "STM32F4 wiring for sdcard")
+
+- The diagram above shows the sdcard requiring a 5V VCC connection as opposed to 3.3V in many sensor applications. This implies some special handling if we mix the sdcard with other peripherals depending on spi.
+
+- The software to drive this architecture has the basic **spi** layers, **sdcard** interactions and at the highest layer - the handling of the ***volume*** and a ***filesystem***.
+  
+- The application will be simple just writing a line of output to the sdcard periodically and also logging the data using the serial port logging tool used in this project.
+
+## Interfacing with the SPI
+
+This projectlet chooses **SPI_2** as the peripheral to use and the architecture above is firmed up in the following fragment:
+
+{{< include ../.codemd/spienv.md >}}
+
+Correspondingly the SPI bus re initialized thus:
+
+{{< include ../.codemd/spiinit.md >}}
+
+Since the bus can potentially accommodate multiple members, for each transaction a particular ***pair*** needs to be selected using the **chip select** pin. The pin is initialized as shown above.
