@@ -1,5 +1,5 @@
-name = "sdutils"
-description = "SDCard support - for local logging etc"
+name = "sdcard_log"
+description = "11_0: SD card only, logs sample rows to a file on the card (SPI2)"
 version = "0.1.0-dev"
 
 authors = ["R Srinivasan"]
@@ -9,4 +9,10 @@ licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 
-executables = ["sdutils"]
+executables = ["sdcard_log"]
+project-files = ["sdcard_log.gpr"]
+
+#  GNAT 15 or later (same as 12_spiproj): tested in CI with what
+#  devops:latest selects.
+[[depends-on]]
+gnat_arm_elf = ">=15"
