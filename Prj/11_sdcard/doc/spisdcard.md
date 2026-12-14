@@ -40,4 +40,24 @@ Correspondingly the SPI bus re initialized thus:
 
 {{< include ../.codemd/spiinit.md >}}
 
-Since the bus can potentially accommodate multiple members, for each transaction a particular ***pair*** needs to be selected using the **chip select** pin. The pin is initialized as shown above.
+Since the bus can potentially accommodate multiple members, for each transaction a particular ***pair*** needs to be selected using the **chip select** pin. The pin is initialized as shown above. The default state for each device is **deselected** and before interacting with a device it has to be **select**ed. As shown below, the deselected state is a **1** or **high** on the pin.
+
+{{< include ../.codemd/seldesel.md >}}
+
+## sdcard Specific interactions
+
+The protocol for the microsdcards includes several commands:
+
+{{< include ../.codemd/sdcmds.md >}}
+
+Of course each command will be accompanied by distinct payloads:
+
+{{< include ../.codemd/sdsendcmd.md >}}
+
+Such interactions of course presume the completion of an initialization:
+
+{{< include ../.codemd/sdinit.md >}}
+
+Most high level operations require a series of interactions with the sdcard firmware as illustrated in the initialization sequence above.
+
+## 
