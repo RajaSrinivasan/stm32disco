@@ -1,1 +1,12 @@
-W3N1Ym1vZHVsZSAiYWRsIl0KCXBhdGggPSBhZGwKCXVybCA9IGh0dHBzOi8vZ2l0aHViLmNvbS9BZGFDb3JlL0FkYV9Ecml2ZXJzX0xpYnJhcnkuZ2l0CltzdWJtb2R1bGUgIm5hbm9wYiJdCglwYXRoID0gbmFub3BiCgl1cmwgPSBodHRwczovL2dpdGh1Yi5jb20vbmFub3BiL25hbm9wYi5naXQKW3N1Ym1vZHVsZSAiZmF0ZnMiXQoJcGF0aCA9IGZhdGZzCgl1cmwgPSBodHRwczovL2dpdGh1Yi5jb20vYWJicmV2L2ZhdGZzLmdpdApbc3VibW9kdWxlICJhdWRpby1saWJyYXJ5Il0KCXBhdGggPSBhdWRpby1saWJyYXJ5Cgl1cmwgPSAuLi8uLi8uLi9hdWRpby1saWJyYXJ5LmdpdAo=
+[submodule "adl"]
+	path = adl
+	url = https://github.com/AdaCore/Ada_Drivers_Library.git
+[submodule "nanopb"]
+	path = nanopb
+	url = https://github.com/nanopb/nanopb.git
+[submodule "fatfs"]
+	path = fatfs
+	url = https://github.com/abbrev/fatfs.git
+[submodule "audio-library"]
+	path = audio-library
+	url = ../../../audio-library.git

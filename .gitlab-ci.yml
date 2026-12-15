@@ -1,1 +1,148 @@
-aW1hZ2U6CiAgbmFtZTogcmVnaXN0cnkuZ2l0bGFiLmNvbS9yYWphc3Jpbml2YXNhbi9kZXZvcHM6bGF0ZXN0Cgp2YXJpYWJsZXM6CiAgR0lUX1NVQk1PRFVMRV9TVFJBVEVHWTogcmVjdXJzaXZlCiAgR0lUX1NUUkFURUdZOiBjbG9uZQpzdGFnZXM6CiAgLSBidWlsZAogIC0gYnVpbGR1dGlscwogIC0gZG9jZ2VuCiAgLSBkZXBsb3kKCmJ1aWxkYXBwOgogIHN0YWdlOiBidWlsZAogIHNjcmlwdDoKICAgIC0gc2V0IC1vIHBpcGVmYWlsCiAgICAtIG1rZGlyIC1wIGNpLWxvZ3MKICAgIC0gZ2l0IHN1Ym1vZHVsZSBzdGF0dXMgMj4mMSB8IHRlZSBjaS1sb2dzL3N1Ym1vZHVsZS1zdGF0dXMubG9nCiAgICAtIGFwdC1nZXQgdXBkYXRlIDI+JjEgfCB0ZWUgY2ktbG9ncy9hcHQtdXBkYXRlLmxvZwogICAgLSBhcHQtZ2V0IGluc3RhbGwgLXkgcHl0aG9uMy4xNC12ZW52IDI+JjEgfCB0ZWUgY2ktbG9ncy9hcHQtaW5zdGFsbC5sb2cKICAgIC0gKGNkIFByaiA7IC4vYnVpbGRhbGwuc2ggOyAuL2NvZGVtZGFsbC5zaCA7IG1rZGlyIDk5X2RvYy8uY29kZW1kIDsgcHl0aG9uMyBwdXNoZG9jLnB5IC1EIC4vOTlfZG9jKSAyPiYxIHwgdGVlIGNpLWxvZ3MvYnVpbGRhcHAubG9nCiAgYXJ0aWZhY3RzOgogICAgd2hlbjogYWx3YXlzCiAgICBleHBpcmVfaW46IDMwIGRheXMKICAgIHBhdGhzOgogICAgICAtIGNpLWxvZ3MvCiAgICAgIC0gUHJqLzk5X2RvYwogICAgICAjIDEyX3NwaXByb2o6IGJvb3Rsb2FkZXIgKHNlY3RvcnMgMC0zKSwgd2VhdGhlciBhcHAgKDB4MDgwMTAwMDApIGFuZAogICAgICAjIHRoZSBTRC1jYXJkIHVwZGF0ZSBmaWxlICJib290c3RyYXAiIChQcmovMTJfc3BpcHJvai9SRUFETUUubWQpCiAgICAgIC0gUHJqLzEyX3NwaXByb2ovYmluL2Jvb3Rsb2FkZXIKICAgICAgLSBQcmovMTJfc3BpcHJvai9iaW4vYm9vdGxvYWRlci5iaW4KICAgICAgLSBQcmovMTJfc3BpcHJvai9iaW4vYm9vdGxvYWRlci5tYXAKICAgICAgLSBQcmovMTJfc3BpcHJvai9iaW4vd2VhdGhlcgogICAgICAtIFByai8xMl9zcGlwcm9qL2Jpbi93ZWF0aGVyLmJpbgogICAgICAtIFByai8xMl9zcGlwcm9qL2Jpbi93ZWF0aGVyLm1hcAogICAgICAtIFByai8xMl9zcGlwcm9qL2Jpbi93ZWF0aGVyLmNyYzMyLnR4dAogICAgICAtIFByai8xMl9zcGlwcm9qL2Jpbi9ib290c3RyYXAKICAgIGV4Y2x1ZGU6CiAgICAgIC0gIlByai85OV9kb2MvKiovKi5wbmciCiAgICAgIC0gIlByai85OV9kb2MvKiovKi5qcGciCiAgICAgIC0gIlByai85OV9kb2MvKiovKi5qcGVnIgogICAgICAtICJQcmovOTlfZG9jLyoqLyouZ2lmIgogICAgICAtICJQcmovOTlfZG9jLyoqLyoud2VicCIKICAgICAgLSAiUHJqLzk5X2RvYy8qKi8qLmJtcCIKICAgICAgLSAiUHJqLzk5X2RvYy8qKi8qLnRpZiIKICAgICAgLSAiUHJqLzk5X2RvYy8qKi8qLnRpZmYiCiAgICAgIC0gIlByai85OV9kb2MvKiovKi5zdmciCgoKIyAxMV94OiAxMl9zcGlwcm9qIHNwbGl0IGludG8gZml2ZSBwcm9qZWN0cyAoUHJqLzExX3NoYXJlZC9SRUFETUUubWQpLgojIFNlcGFyYXRlIGpvYiBzbyBhIGZhaWx1cmUgc2hvd3MgdXAgcmVkIGluc3RlYWQgb2YgYmVpbmcgbWFza2VkIGJ5IHRoZQojIGRvYyBzdGVwcyBpbiBidWlsZGFwcC4KYnVpbGRfMTF4OgogIHN0YWdlOiBidWlsZAogIHNjcmlwdDoKICAgIC0gc2V0IC1vIHBpcGVmYWlsCiAgICAtIG1rZGlyIC1wIGNpLWxvZ3MKICAgIC0gKGNkIFByaiA7IGJhc2ggLi9idWlsZDExeC5zaCkgMj4mMSB8IHRlZSBjaS1sb2dzL2J1aWxkXzExeC5sb2cKICBhcnRpZmFjdHM6CiAgICB3aGVuOiBhbHdheXMKICAgIGV4cGlyZV9pbjogMzAgZGF5cwogICAgcGF0aHM6CiAgICAgIC0gY2ktbG9ncy8KICAgICAgIyBFTEYsIC5iaW4sIC5tYXAsIGJ1aWxkLmxvZzsgMTFfMy8xMV80IGFsc28gYm9vdHN0cmFwICsgY3JjMzIgbGlzdAogICAgICAtIFByai8xMV8wX3NkY2FyZC9iaW4vCiAgICAgIC0gUHJqLzExXzFfd2VhdGhlci9iaW4vCiAgICAgIC0gUHJqLzExXzJfYm9vdGxvYWRlci9iaW4vCiAgICAgIC0gUHJqLzExXzNfc2RjYXJkX2Jvb3QvYmluLwogICAgICAtIFByai8xMV80X3dlYXRoZXJfYm9vdC9iaW4vCgojIDE0X2F1ZGlvOiB0b25lbGliIChhdWRpby1saWJyYXJ5IHN1Ym1vZHVsZSkgb24gdGhlIENTNDNMMjIgaGVhZHBob25lCiMgamFjayAoUHJqLzE0X2F1ZGlvL1JFQURNRS5tZCkuIFNlcGFyYXRlIGpvYiBzbyBhIGZhaWx1cmUgc2hvd3MgdXAgcmVkLgpidWlsZF8xNF9hdWRpbzoKICBzdGFnZTogYnVpbGQKICB2YXJpYWJsZXM6CiAgICBHSVRfU1VCTU9EVUxFX1NUUkFURUdZOiByZWN1cnNpdmUKICBzY3JpcHQ6CiAgICAtIHNldCAtbyBwaXBlZmFpbAogICAgLSBta2RpciAtcCBjaS1sb2dzIFByai8xNF9hdWRpby9iaW4KICAgIC0gZ2l0IHN1Ym1vZHVsZSBzdGF0dXMgMj4mMSB8IHRlZSBjaS1sb2dzL2J1aWxkXzE0X2F1ZGlvLXN1Ym1vZHVsZXMubG9nCiAgICAjIFVudGlsIHRoZSBhdWRpby1saWJyYXJ5IGdpdGxpbmsgaXMgY29tbWl0dGVkIChnaXQgc3VibW9kdWxlIGFkZCwgc2VlCiAgICAjIFByai8xNF9hdWRpby9SRUFETUUubWQpLCBmZXRjaCB0aGUgc2FtZSBjb21taXQgdGhlIGdpdGxpbmsgd2lsbCBwaW4uCiAgICAjIE9uY2UgdGhlIHN1Ym1vZHVsZSBpcyBjaGVja2VkIG91dCB0aGlzIHN0ZXAgZG9lcyBub3RoaW5nLgogICAgLSAodGVzdCAtZiBhdWRpby1saWJyYXJ5L3RvbmVsaWIuZ3ByIHx8IChybSAtcmYgYXVkaW8tbGlicmFyeSAmJiBnaXQgY2xvbmUgaHR0cHM6Ly9naXRsYWIuY29tL2FkYTIzL2F1ZGlvLWxpYnJhcnkuZ2l0IGF1ZGlvLWxpYnJhcnkgJiYgZ2l0IC1DIGF1ZGlvLWxpYnJhcnkgY2hlY2tvdXQgLS1kZXRhY2ggMjdmMzZhY2VjMjE2MmRjODVkMGViNjNiZmJkZWIwYjcyMzVmZDJmNSkpIDI+JjEgfCB0ZWUgLWEgY2ktbG9ncy9idWlsZF8xNF9hdWRpby1zdWJtb2R1bGVzLmxvZwogICAgLSBnaXQgLUMgYXVkaW8tbGlicmFyeSBsb2cgLTEgLS1vbmVsaW5lIDI+JjEgfCB0ZWUgLWEgY2ktbG9ncy9idWlsZF8xNF9hdWRpby1zdWJtb2R1bGVzLmxvZwogICAgLSAoY2QgUHJqIDsgZXhwb3J0IFBBVEg9JFBBVEg6JEhPTUUvYmluIDsgYWxyIC1uIHRvb2xjaGFpbiAtLXNlbGVjdCBnbmF0X2FybV9lbGYgOyBwdXNoZCAuLiA7IHNvdXJjZSBzZXR1cC5zaCA7IHBvcGQgOyAoY2QgMDBfdG9vbGtpdCAmJiBhbHIgLW4gYnVpbGQpICYmIGNkIDE0X2F1ZGlvICYmIGFsciAtbiBidWlsZCAmJiBhbHIgLW4gZXhlYyAtLSBiYXNoIC4vYnVpbGRfaW1hZ2VzLnNoKSAyPiYxIHwgdGVlIGNpLWxvZ3MvYnVpbGRfMTRfYXVkaW8ubG9nCiAgYXJ0aWZhY3RzOgogICAgd2hlbjogYWx3YXlzCiAgICBleHBpcmVfaW46IDMwIGRheXMKICAgIHBhdGhzOgogICAgICAtIGNpLWxvZ3MvCiAgICAgICMgRUxGLCAuYmluLCAubWFwIGFuZCBzaXplIHJlcG9ydAogICAgICAtIFByai8xNF9hdWRpby9iaW4vCgpidWlsdG9vbHM6CiAgc3RhZ2U6IGJ1aWxkdXRpbHMKICBzY3JpcHQ6CiAgICAtIHNldCAtbyBwaXBlZmFpbAogICAgLSBta2RpciAtcCBjaS1sb2dzCiAgICAtIChjZCBQcmovOThfVXRpbHMgOyAuL2J1aWxkYWxsLnNoKSAyPiYxIHwgdGVlIGNpLWxvZ3MvYnVpbGR1dGlscy5sb2cKICBhcnRpZmFjdHM6CiAgICB3aGVuOiBhbHdheXMKICAgIGV4cGlyZV9pbjogMzAgZGF5cwogICAgcGF0aHM6CiAgICAgIC0gY2ktbG9ncy8KICAgICAgLSBQcmovOThfVXRpbHMvYmluCgpnZW5lcmF0ZWRvY3M6CiAgc3RhZ2U6IGRvY2dlbgogIGltYWdlOiByZWdpc3RyeS5naXRsYWIuY29tL3JhamFzcmluaXZhc2FuL2RvY29wczpsYXRlc3QKICBzY3JpcHQ6CiAgICAtIHNldCAtbyBwaXBlZmFpbAogICAgLSBta2RpciAtcCBjaS1sb2dzIFByai85OV9kb2Mvc3JjCiAgICAjIFNvdXJjZSBpbWFnZXMgbGl2ZSBpbiBwcm9qZWN0bGV0IGRvYy8gZGlycyBhbmQgYXJlIGNvcGllZCBpbnRvCiAgICAjIDk5X2RvYy9zcmMgYnkgcHVzaGRvYyBkdXJpbmcgYnVpbGRhcHAuIFRoZXkgYXJlIGV4Y2x1ZGVkIGZyb20KICAgICMgYnVpbGRhcHAgYXJ0aWZhY3RzLCBzbyByZXN0b3JlIHRoZW0gaGVyZSBmb3IgcXVhcnRvL1BERi4KICAgIC0gY3AgLXYgUHJqLyovZG9jLyoucG5nIFByai85OV9kb2Mvc3JjLyAyPiYxIHwgdGVlIGNpLWxvZ3MvcmVzdG9yZS1kb2MtaW1hZ2VzLmxvZwogICAgLSAoc2hvcHQgLXMgbnVsbGdsb2I7IGZvciBmIGluIFByai8qL2RvYy8qLnN2ZzsgZG8gY3AgLXYgIiRmIiBQcmovOTlfZG9jL3NyYy87IGRvbmUpIDI+JjEgfCB0ZWUgLWEgY2ktbG9ncy9yZXN0b3JlLWRvYy1pbWFnZXMubG9nCiAgICAjIFF1YXJ0bydzIFBERiBvdXRwdXQgY29udmVydHMgU1ZHIGltYWdlcyB3aXRoIHJzdmctY29udmVydCwgd2hpY2ggdGhlCiAgICAjIGRvY29wcyBpbWFnZSBkb2VzIG5vdCBzaGlwOyBpbnN0YWxsIGl0IHdoZW4gaXQgaXMgbWlzc2luZy4KICAgIC0gKGNvbW1hbmQgLXYgcnN2Zy1jb252ZXJ0IHx8IChhcHQtZ2V0IHVwZGF0ZSAmJiBhcHQtZ2V0IGluc3RhbGwgLXkgbGlicnN2ZzItYmluKSkgMj4mMSB8IHRlZSBjaS1sb2dzL2luc3RhbGwtcnN2Zy5sb2cKICAgIC0gKGNkIFByai85OV9kb2Mvc3JjIDsgcXVhcnRvIHJlbmRlcikgMj4mMSB8IHRlZSBjaS1sb2dzL3F1YXJ0by1yZW5kZXIubG9nCiAgYXJ0aWZhY3RzOgogICAgd2hlbjogYWx3YXlzCiAgICBleHBpcmVfaW46IDMwIGRheXMKICAgIHBhdGhzOgogICAgICAtIGNpLWxvZ3MvCiAgICAgIC0gUHJqLzk5X2RvYy9zcmMvcHVibGljCiAgZGVwZW5kZW5jaWVzOgogICAgLSBidWlsZGFwcAoKCnBhZ2VzOgogIHN0YWdlOiBkZXBsb3kKICBpbWFnZTogYWxwaW5lOmxhdGVzdAogIHNjcmlwdDoKICAgIC0gbWtkaXIgcHVibGljCiAgICAtIGNwIC1yIFByai85OV9kb2Mvc3JjL3B1YmxpYy8qIHB1YmxpYy8KCiAgYXJ0aWZhY3RzOgogICAgcGF0aHM6CiAgICAgIC0gcHVibGljCgogIGRlcGVuZGVuY2llczoKICAgIC0gZ2VuZXJhdGVkb2NzCgogIHJ1bGVzOgogICAgLSBpZjogJyRDSV9DT01NSVRfQlJBTkNIID09ICRDSV9ERUZBVUxUX0JSQU5DSCc=
+image:
+  name: registry.gitlab.com/rajasrinivasan/devops:latest
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_STRATEGY: clone
+stages:
+  - build
+  - buildutils
+  - docgen
+  - deploy
+
+buildapp:
+  stage: build
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - git submodule status 2>&1 | tee ci-logs/submodule-status.log
+    - apt-get update 2>&1 | tee ci-logs/apt-update.log
+    - apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
+    - (cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc) 2>&1 | tee ci-logs/buildapp.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      - Prj/99_doc
+      # 12_spiproj: bootloader (sectors 0-3), weather app (0x08010000) and
+      # the SD-card update file "bootstrap" (Prj/12_spiproj/README.md)
+      - Prj/12_spiproj/bin/bootloader
+      - Prj/12_spiproj/bin/bootloader.bin
+      - Prj/12_spiproj/bin/bootloader.map
+      - Prj/12_spiproj/bin/weather
+      - Prj/12_spiproj/bin/weather.bin
+      - Prj/12_spiproj/bin/weather.map
+      - Prj/12_spiproj/bin/weather.crc32.txt
+      - Prj/12_spiproj/bin/bootstrap
+    exclude:
+      - "Prj/99_doc/**/*.png"
+      - "Prj/99_doc/**/*.jpg"
+      - "Prj/99_doc/**/*.jpeg"
+      - "Prj/99_doc/**/*.gif"
+      - "Prj/99_doc/**/*.webp"
+      - "Prj/99_doc/**/*.bmp"
+      - "Prj/99_doc/**/*.tif"
+      - "Prj/99_doc/**/*.tiff"
+      - "Prj/99_doc/**/*.svg"
+
+
+# 11_x: 12_spiproj split into five projects (Prj/11_shared/README.md).
+# Separate job so a failure shows up red instead of being masked by the
+# doc steps in buildapp.
+build_11x:
+  stage: build
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - (cd Prj ; bash ./build11x.sh) 2>&1 | tee ci-logs/build_11x.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      # ELF, .bin, .map, build.log; 11_3/11_4 also bootstrap + crc32 list
+      - Prj/11_0_sdcard/bin/
+      - Prj/11_1_weather/bin/
+      - Prj/11_2_bootloader/bin/
+      - Prj/11_3_sdcard_boot/bin/
+      - Prj/11_4_weather_boot/bin/
+
+# 14_audio: tonelib (audio-library submodule) on the CS43L22 headphone
+# jack (Prj/14_audio/README.md). Separate job so a failure shows up red.
+build_14_audio:
+  stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs Prj/14_audio/bin
+    - git submodule status 2>&1 | tee ci-logs/build_14_audio-submodules.log
+    # Until the audio-library gitlink is committed (git submodule add, see
+    # Prj/14_audio/README.md), fetch the same commit the gitlink will pin.
+    # Once the submodule is checked out this step does nothing.
+    - (test -f audio-library/tonelib.gpr || (rm -rf audio-library && git clone https://gitlab.com/ada23/audio-library.git audio-library && git -C audio-library checkout --detach 27f36acec2162dc85d0eb63bfbdeb0b7235fd2f5)) 2>&1 | tee -a ci-logs/build_14_audio-submodules.log
+    - git -C audio-library log -1 --oneline 2>&1 | tee -a ci-logs/build_14_audio-submodules.log
+    - (cd Prj ; export PATH=$PATH:$HOME/bin ; alr -n toolchain --select gnat_arm_elf ; pushd .. ; source setup.sh ; popd ; (cd 00_toolkit && alr -n build) && cd 14_audio && alr -n build && alr -n exec -- bash ./build_images.sh) 2>&1 | tee ci-logs/build_14_audio.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      # ELF, .bin, .map and size report
+      - Prj/14_audio/bin/
+
+builtools:
+  stage: buildutils
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs
+    - (cd Prj/98_Utils ; ./buildall.sh) 2>&1 | tee ci-logs/buildutils.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      - Prj/98_Utils/bin
+
+generatedocs:
+  stage: docgen
+  image: registry.gitlab.com/rajasrinivasan/docops:latest
+  script:
+    - set -o pipefail
+    - mkdir -p ci-logs Prj/99_doc/src
+    # Source images live in projectlet doc/ dirs and are copied into
+    # 99_doc/src by pushdoc during buildapp. They are excluded from
+    # buildapp artifacts, so restore them here for quarto/PDF.
+    - cp -v Prj/*/doc/*.png Prj/99_doc/src/ 2>&1 | tee ci-logs/restore-doc-images.log
+    - (shopt -s nullglob; for f in Prj/*/doc/*.svg; do cp -v "$f" Prj/99_doc/src/; done) 2>&1 | tee -a ci-logs/restore-doc-images.log
+    # Quarto's PDF output converts SVG images with rsvg-convert, which the
+    # docops image does not ship; install it when it is missing.
+    - (command -v rsvg-convert || (apt-get update && apt-get install -y librsvg2-bin)) 2>&1 | tee ci-logs/install-rsvg.log
+    - (cd Prj/99_doc/src ; quarto render) 2>&1 | tee ci-logs/quarto-render.log
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - ci-logs/
+      - Prj/99_doc/src/public
+  dependencies:
+    - buildapp
+
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - mkdir public
+    - cp -r Prj/99_doc/src/public/* public/
+
+  artifacts:
+    paths:
+      - public
+
+  dependencies:
+    - generatedocs
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

@@ -1,1 +1,64 @@
-LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCi0tICBUb25lbGliX1NUTTMyRjQ6IFRvbmVsaWIgc2luayBmb3IgdGhlIFNUTTMyRjQgRGlzY292ZXJ5IG9uLWJvYXJkIGF1ZGlvLgotLQotLSAgQ1M0M0wyMiBEQUMsIGhlYWRwaG9uZSBqYWNrIENONS4gVXNlcyBBZGFfRHJpdmVyc19MaWJyYXJ5J3MKLS0gIFNUTTMyLkJvYXJkLkluaXRpYWxpemVfQXVkaW8gKEkyUzMgbWFzdGVyIGF0IDQ4IGtIeiwgUExMSTJTLCBDUzQzTDIyCi0tICByZXNldCBvbiBQRDQgYW5kIGNvbnRyb2wgb3ZlciBJMkMxIFBCNi9QQjkpIGFuZCBzdHJlYW1zIFRvbmVsaWIgZnJhbWVzCi0tICB3aXRoIERNQTEgU3RyZWFtIDUgY2hhbm5lbCAwIChTUEkzX1RYKSBpbiBjaXJjdWxhciBkb3VibGUtYnVmZmVyIG1vZGUuCi0tICBBIGZlZWRlciB0YXNrIHJlZmlsbHMgdGhlIGhhbGYgdGhhdCBqdXN0IGZpbmlzaGVkIG9uIGVhY2gKLS0gIHRyYW5zZmVyLWNvbXBsZXRlIGludGVycnVwdC4KLS0KLS0gIEkyUzMgaXMgU1BJMyBoYXJkd2FyZSwgc28gU1BJMyBpcyBub3QgYXZhaWxhYmxlIHdoaWxlIHRoaXMgcnVucy4KLS0KLS0gIFRocmVhZCBzYWZldHk6IHRoZSByZW5kZXJlciBsaXZlcyBpbiBhIHByb3RlY3RlZCBvYmplY3Q7IFBsYXlfKiBhbmQKLS0gIEJ1c3kgbWF5IGJlIGNhbGxlZCBmcm9tIGFueSB0YXNrLgotLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCndpdGggU3lzdGVtOwp3aXRoIFRvbmVsaWIuVHlwZXM7ICAgICAgIHVzZSBUb25lbGliLlR5cGVzOwp3aXRoIFRvbmVsaWIuTm90ZXM7ICAgICAgIHVzZSBUb25lbGliLk5vdGVzOwp3aXRoIFRvbmVsaWIuSW5zdHJ1bWVudHM7IHVzZSBUb25lbGliLkluc3RydW1lbnRzOwp3aXRoIFRvbmVsaWIuU2VxdWVuY2VyOyAgIHVzZSBUb25lbGliLlNlcXVlbmNlcjsKd2l0aCBJbnRlcmZhY2VzOyAgICAgICAgICB1c2UgSW50ZXJmYWNlczsKCnBhY2thZ2UgVG9uZWxpYl9TVE0zMkY0IGlzCgogICAtLSAgQ29tcGlsZS10aW1lIG91dHB1dCBzd2l0Y2guCiAgIC0tICBTdGVyZW8gICAgICAgOiBGaWxsX0ZyYW1lcywgcGVyLXZvaWNlIHBhbiwgMjU2IGZyYW1lcyBwZXIgaGFsZi4KICAgLS0gIE1vbm9fRG93bm1peCA6IEZpbGxfU2FtcGxlcyAoZHJ5IHN1bSwgc2FtZSBvbiBMIGFuZCBSKSwgcmVuZGVyZWQgaW4KICAgLS0gICAgICAgICAgICAgICAgIHBsYWNlIGludG8gYSAxMjgtZnJhbWUgaGFsZiwgc28gaGFsZiB0aGUgRE1BIFJBTS4KICAgdHlwZSBPdXRwdXRfS2luZCBpcyAoU3RlcmVvLCBNb25vX0Rvd25taXgpOwogICBPdXRwdXQgOiBjb25zdGFudCBPdXRwdXRfS2luZCA6PSBTdGVyZW87CgogICBGcmFtZXNfUGVyX0hhbGYgOiBjb25zdGFudCA6PSAoaWYgT3V0cHV0ID0gU3RlcmVvIHRoZW4gMjU2IGVsc2UgMTI4KTsKICAgLS0gIERNQSBSQU0gPSAyIGhhbHZlcyAqIEZyYW1lc19QZXJfSGFsZiAqIDQgYnl0ZXMKICAgLS0gICAgICAgICAgPSAyMDQ4IGJ5dGVzIChTdGVyZW8pIG9yIDEwMjQgYnl0ZXMgKE1vbm9fRG93bm1peCkuCiAgIC0tICBPbmUgaGFsZiBsYXN0cyBGcmFtZXNfUGVyX0hhbGYgLyA0OCBrSHogPSA1LjMzIG1zIChTdGVyZW8pLgoKICAgc3VidHlwZSBWb2x1bWUgaXMgVW5zaWduZWRfOCByYW5nZSAwIC4uIDEwMDsKCiAgIC0tICBDb2RlYyArIEkyUyArIERNQSBicmluZy11cCwgdGhlbiBhdWRpbyBzdHJlYW1zIChzaWxlbmNlIHVudGlsIGEKICAgLS0gIG5vdGUgb3Igc29uZyBzdGFydHMpLiBDYWxsIG9uY2UuCiAgIHByb2NlZHVyZSBTdGFydCAoSW5pdGlhbF9Wb2x1bWUgOiBWb2x1bWUgOj0gNjApOwoKICAgcHJvY2VkdXJlIFNldF9Wb2x1bWUgKExldmVsIDogVm9sdW1lKTsKCiAgIHByb2NlZHVyZSBQbGF5X05vdGUKICAgICAoTm90ZSA6IE1JRElfTm90ZTsgSW5zdHIgOiBJbnN0cnVtZW50X0lkOyBWZWwgOiBWZWxvY2l0eSA6PSAxMDApOwogICBwcm9jZWR1cmUgUGxheV9Ob3RlCiAgICAgKE5vdGUgOiBNSURJX05vdGU7IEluc3RyIDogSW5zdHJ1bWVudF9JZDsgVmVsIDogVmVsb2NpdHk7CiAgICAgIFBhbiAgOiBQYW5fUG9zaXRpb24pOwogICBwcm9jZWR1cmUgUmVsZWFzZV9BbGw7CiAgIHByb2NlZHVyZSBQbGF5X1NvbmcgKFR1bmUgOiBTb25nKTsKCiAgIC0tICBUcnVlIHdoaWxlIGEgc29uZyBwbGF5cyBvciBhbnkgdm9pY2UgaXMgc3RpbGwgc291bmRpbmcgKHJlbGVhc2UpLgogICBmdW5jdGlvbiBCdXN5IHJldHVybiBCb29sZWFuOwoKICAgLS0gIERpYWdub3N0aWNzLgogICBmdW5jdGlvbiBCbG9ja3NfRmlsbGVkIHJldHVybiBVbnNpZ25lZF8zMjsgIC0tICBoYWx2ZXMgcmVmaWxsZWQKICAgZnVuY3Rpb24gTGF0ZV9GaWxscyByZXR1cm4gVW5zaWduZWRfMzI7ICAgICAtLSAgcmVmaWxsIGNyb3NzZWQgYSBzd2FwCiAgIGZ1bmN0aW9uIENvZGVjX0lEIHJldHVybiBVbnNpZ25lZF84OyAgICAgICAgLS0gIENTNDNMMjIgSUQgcmVnaXN0ZXIKCiAgIEZlZWRlcl9Qcmlvcml0eSA6IGNvbnN0YW50IFN5c3RlbS5Qcmlvcml0eSA6PSBTeXN0ZW0uUHJpb3JpdHknTGFzdDsKCmVuZCBUb25lbGliX1NUTTMyRjQ7Cg==
+------------------------------------------------------------------------------
+--  Tonelib_STM32F4: Tonelib sink for the STM32F4 Discovery on-board audio.
+--
+--  CS43L22 DAC, headphone jack CN5. Uses Ada_Drivers_Library's
+--  STM32.Board.Initialize_Audio (I2S3 master at 48 kHz, PLLI2S, CS43L22
+--  reset on PD4 and control over I2C1 PB6/PB9) and streams Tonelib frames
+--  with DMA1 Stream 5 channel 0 (SPI3_TX) in circular double-buffer mode.
+--  A feeder task refills the half that just finished on each
+--  transfer-complete interrupt.
+--
+--  I2S3 is SPI3 hardware, so SPI3 is not available while this runs.
+--
+--  Thread safety: the renderer lives in a protected object; Play_* and
+--  Busy may be called from any task.
+------------------------------------------------------------------------------
+
+with System;
+with Tonelib.Types;       use Tonelib.Types;
+with Tonelib.Notes;       use Tonelib.Notes;
+with Tonelib.Instruments; use Tonelib.Instruments;
+with Tonelib.Sequencer;   use Tonelib.Sequencer;
+with Interfaces;          use Interfaces;
+
+package Tonelib_STM32F4 is
+
+   --  Compile-time output switch.
+   --  Stereo       : Fill_Frames, per-voice pan, 256 frames per half.
+   --  Mono_Downmix : Fill_Samples (dry sum, same on L and R), rendered in
+   --                 place into a 128-frame half, so half the DMA RAM.
+   type Output_Kind is (Stereo, Mono_Downmix);
+   Output : constant Output_Kind := Stereo;
+
+   Frames_Per_Half : constant := (if Output = Stereo then 256 else 128);
+   --  DMA RAM = 2 halves * Frames_Per_Half * 4 bytes
+   --          = 2048 bytes (Stereo) or 1024 bytes (Mono_Downmix).
+   --  One half lasts Frames_Per_Half / 48 kHz = 5.33 ms (Stereo).
+
+   subtype Volume is Unsigned_8 range 0 .. 100;
+
+   --  Codec + I2S + DMA bring-up, then audio streams (silence until a
+   --  note or song starts). Call once.
+   procedure Start (Initial_Volume : Volume := 60);
+
+   procedure Set_Volume (Level : Volume);
+
+   procedure Play_Note
+     (Note : MIDI_Note; Instr : Instrument_Id; Vel : Velocity := 100);
+   procedure Play_Note
+     (Note : MIDI_Note; Instr : Instrument_Id; Vel : Velocity;
+      Pan  : Pan_Position);
+   procedure Release_All;
+   procedure Play_Song (Tune : Song);
+
+   --  True while a song plays or any voice is still sounding (release).
+   function Busy return Boolean;
+
+   --  Diagnostics.
+   function Blocks_Filled return Unsigned_32;  --  halves refilled
+   function Late_Fills return Unsigned_32;     --  refill crossed a swap
+   function Codec_ID return Unsigned_8;        --  CS43L22 ID register
+
+   Feeder_Priority : constant System.Priority := System.Priority'Last;
+
+end Tonelib_STM32F4;

@@ -1,1 +1,120 @@
-IyAxNF9hdWRpbyAtIHRvbmVsaWIgc29uZ3Mgb24gdGhlIG9uLWJvYXJkIGhlYWRwaG9uZSBqYWNrCgpQbGF5cyBub3RlcyBhbmQgc29uZ3MgZnJvbSAqKnRvbmVsaWIqKiAodGhlIHBvcnRhYmxlIHN5bnRoZXNpemVyIGluClthZGEyMy9hdWRpby1saWJyYXJ5XShodHRwczovL2dpdGxhYi5jb20vYWRhMjMvYXVkaW8tbGlicmFyeSkpIHRocm91Z2ggdGhlCkRpc2NvdmVyeSBib2FyZCdzIG93biBhdWRpbyBwYXRoOiBTVE0zMkY0MDcgSTJTMyAtPiBDUzQzTDIyIERBQyAtPiAzLjUgbW0KaGVhZHBob25lIGphY2sgKENONSkuIFB1cmUgQWRhLCBBZGFfRHJpdmVyc19MaWJyYXJ5LCBBbGlyZS4KCj4gTmFtZWQgKioxNF9hdWRpbyoqLCBub3QgMTJfYXVkaW86IGBQcmovMTJfc3BpcHJvamAgYWxyZWFkeSB1c2VzIDEyIGFuZAo+IGAxM193YXRjaGRvZ2AgaXMgb3BlbiBhcyBNUiAhMjIuCgpTdGFuZGFsb25lIGltYWdlIGF0IGAweDA4MDAwMDAwYDsgbm8gYm9vdGxvYWRlci4KCiMjIFdoYXQgdGhlIGRlbW8gZG9lcwoKRm9yZXZlciwgaW4gYSBsb29wOgoKMS4gQyBtYWpvciBzY2FsZSBDNCAuLiBDNSBvbiB0aGUgZmx1dGU7IHRoZSAqKmJsdWUgTEVEIChQRDE1KSoqIHRvZ2dsZXMgb24gZWFjaCBub3RlLgoyLiAqT2RlIHRvIEpveSo6IGZsdXRlIG1lbG9keSAocGFubmVkIGxlZnQpLCB2aW9saW4gaGFybW9ueSAocGFubmVkIHJpZ2h0KSwgc2luZSBiYXNzIChjZW50ZXIpLgozLiBQYW4gc3dlZXA6IHNxdWFyZSB3YXZlIGZyb20gaGFyZCBsZWZ0IHRvIGhhcmQgcmlnaHQuCjQuIExvZ3MgdGhlIERNQSBzdGF0aXN0aWNzLCB3YWl0cyAyIHMsIHN0YXJ0cyBhZ2Fpbi4KClRoZSAqKmdyZWVuIExFRCAoUEQxMikqKiBibGlua3MgYXQgMSBIeiBhbGwgdGhlIHRpbWUgKGB0b29sa2l0LmxlZC5oZWFsdGhgKSwKc28geW91IGNhbiBzZWUgdGhlIHByb2dyYW0gaXMgYWxpdmUgZXZlbiB3aXRoIHRoZSBoZWFkcGhvbmVzIHVucGx1Z2dlZC4KCkxvZyAoYHRvb2xraXQubG9nc2AsIFVTQVJUMiwgMTE1MjAwIDhOMSkgbG9va3MgbGlrZToKCmBgYAoxNF9hdWRpbyAuLi46IHRvbmVsaWIgb24gQ1M0M0wyMiBoZWFkcGhvbmUgamFjaywgc3RlcmVvIDI1NiBmcmFtZXMgcGVyIERNQSBoYWxmCmNvZGVjIHVwLCBDUzQzTDIyIElEIHJlZ2lzdGVyIDIyNyAoZXhwZWN0IDIyNCAuLiAyMzEpCnBhc3MgMTogc2NhbGUKcGFzcyAxOiBPZGUgdG8gSm95CnBhc3MgMTogcGFuIHN3ZWVwIGxlZnQgdG8gcmlnaHQKRE1BIGhhbHZlcyBmaWxsZWQgNDMyMSwgbGF0ZSAwCmBgYAoKYGxhdGVgIG11c3Qgc3RheSAwOiBpdCBjb3VudHMgcmVmaWxscyB0aGF0IG1pc3NlZCB0aGUgNS4zIG1zIGRlYWRsaW5lIChhdWRpYmxlIGNsaWNrcykuCkFuIElEIG91dHNpZGUgMjI0IC4uIDIzMSAoMHhFMCAuLiAweEU3KSBtZWFucyB0aGUgY29kZWMgZGlkIG5vdCBhbnN3ZXIgb24gSTJDMS4KCiMjIFdpcmluZwoKKipOb25lIGZvciBhdWRpby4qKiBQbHVnIGhlYWRwaG9uZXMgKG9yIHBvd2VyZWQgc3BlYWtlcnMpIHN0cmFpZ2h0IGludG8gdGhlCjMuNSBtbSBqYWNrLiBFdmVyeXRoaW5nIGJlbG93IGlzIG9uIHRoZSBEaXNjb3ZlcnkgUENCOgoKfCBGdW5jdGlvbiB8IFBpbiB8IE5vdGVzIHwKfC0tLXwtLS18LS0tfAp8IEkyUzMgTUNLIChtYXN0ZXIgY2xvY2sgdG8gQ1M0M0wyMikgfCBQQzcgfCBBRjYgfAp8IEkyUzMgU0NLIChiaXQgY2xvY2spIHwgUEMxMCB8IEFGNiB8CnwgSTJTMyBTRCAoZGF0YSkgfCBQQzEyIHwgQUY2IHwKfCBJMlMzIFdTIChML1IgY2xvY2spIHwgUEE0IHwgQUY2IHwKfCBDUzQzTDIyIHJlc2V0IHwgUEQ0IHwgR1BJTyBvdXQgfAp8IENTNDNMMjIgY29udHJvbCwgSTJDMSBTQ0wgLyBTREEgfCBQQjYgLyBQQjkgfCAxMDAga0h6LCBBRjQgfAp8IFRleHQgbG9nLCBVU0FSVDIgVFggLyBSWCB8IFBBMiAvIFBBMyB8IDExNTIwMCA4TjEgfAp8IEdyZWVuIExFRCAoYWxpdmUpLCBibHVlIExFRCAobm90ZXMpIHwgUEQxMiwgUEQxNSB8IHwKClN1cHBseTogdGhlIENTNDNMMjIgaXMgcG93ZXJlZCBmcm9tIHRoZSBib2FyZCdzIG93biAzLjMgViByYWlsOyBubyBleHRlcm5hbApzdXBwbHkuIEZvciB0aGUgbG9nLCBjb25uZWN0IGEgKiozLjMgVioqIFVTQi1zZXJpYWwgYWRhcHRlcjogaXRzIFJYIHRvIFBBMgooUDEtMTQpLCBpdHMgR05EIHRvIGJvYXJkIEdORC4gKipEbyBub3QgdXNlIGEgNSBWIFRUTCBhZGFwdGVyKiogYW5kIGRvIG5vdApwdXQgNSBWIG9uIGFueSBvZiB0aGUgcGlucyBhYm92ZTogdGhlIFNUTTMyIEkvTyBhbmQgdGhlIENTNDNMMjIgYXJlIDMuMyBWCnBhcnRzLgoKQ29uZmxpY3RzOiBJMlMzICppcyogdGhlIFNQSTMgcGVyaXBoZXJhbCwgc28gU1BJMyBjYW5ub3QgYmUgdXNlZCB3aGlsZSBhdWRpbwpydW5zICgxMl9zcGlwcm9qIHVzZXMgU1BJMiwgd2hpY2ggaXMgZnJlZSkuIEkyQzEgKFBCNi9QQjkpIGlzIHNoYXJlZCB3aXRoCnRoZSBjb2RlYzsgb3RoZXIgSTJDMSBkZXZpY2VzIG11c3QgaGF2ZSBkaWZmZXJlbnQgYWRkcmVzc2VzIChDUzQzTDIyIGlzCjB4OTQvMHg0QSkuIFBBNCBjYW5ub3QgYmUgdXNlZCBhcyBEQUMvQURDIGlucHV0LiBETUExIFN0cmVhbSA1IGlzIHRha2VuLgoKIyMgSG93IGl0IGlzIGJ1aWx0CgpgYGAKYXVkaW8tbGlicmFyeS8gICAgICAgICAgICBnaXQgc3VibW9kdWxlICh0b3Agb2YgdGhpcyByZXBvKSwgdG9uZWxpYiBzb3VyY2VzClByai8xNF9hdWRpby8KICB0b25lbGliX2JvYXJkLmdwciAgICAgICBidWlsZHMgYXVkaW8tbGlicmFyeS9zcmMgYXMgYSBzdGF0aWMgbGlicmFyeQogIGF1ZGlvLmdwciAgICAgICAgICAgICAgIHRoZSBhcHBsaWNhdGlvbiAod2l0aCB0b29sa2l0LCBjb21tb24sIHRvbmVsaWJfYm9hcmQpCiAgc3JjL3RvbmVsaWJfc3RtMzJmNC4qICAgYm9hcmQgc2luazogSTJTMyArIERNQSArIENTNDNMMjIKICBzcmMvYXVkaW8uYWRiICAgICAgICAgICBkZW1vIG1haW4KYGBgCgoqICoqQm9hcmQgc2luayBgVG9uZWxpYl9TVE0zMkY0YCoqIChgc3JjL3RvbmVsaWJfc3RtMzJmNC5hZHNgKSBjYWxscyBBREwncwogIGBTVE0zMi5Cb2FyZC5Jbml0aWFsaXplX0F1ZGlvYCAoSTJTMyBtYXN0ZXIgdHJhbnNtaXQsIDQ4IGtIeiwgMTYtYml0CiAgUGhpbGlwcywgUExMSTJTOyBDUzQzTDIyIHJlc2V0IG9uIFBENCBhbmQgaW5pdCBvdmVyIEkyQzEpLCB0aGVuIHN0cmVhbXMKICB3aXRoICoqRE1BMSBTdHJlYW0gNSwgY2hhbm5lbCAwIChTUEkzX1RYKSoqIGluIGNpcmN1bGFyIGRvdWJsZS1idWZmZXIgbW9kZS4KICBPbiBlYWNoIHRyYW5zZmVyLWNvbXBsZXRlIGludGVycnVwdCBhIGZlZWRlciB0YXNrIChwcmlvcml0eQogIGBTeXN0ZW0uUHJpb3JpdHknTGFzdGApIHJlZmlsbHMgdGhlIGhhbGYgdGhhdCBqdXN0IGZpbmlzaGVkIHdpdGgKICBgVG9uZWxpYi5SZW5kZXIuRmlsbF9GcmFtZXNgLiBUaGUgcmVuZGVyZXIgbGl2ZXMgaW4gYSBwcm90ZWN0ZWQgb2JqZWN0LAogIHNvIGBQbGF5X05vdGVgIC8gYFBsYXlfU29uZ2AgLyBgQnVzeWAgYXJlIHNhZmUgZnJvbSBhbnkgdGFzay4KKiAqKkRNQSBkb3VibGUgYnVmZmVyOiAyIHggMjU2IHN0ZXJlbyBmcmFtZXMgeCA0IGJ5dGVzID0gMiBLQioqICg1LjMzIG1zIHBlcgogIGhhbGYpLiBUaGUgY29tcGlsZS10aW1lIHN3aXRjaCBgVG9uZWxpYl9TVE0zMkY0Lk91dHB1dGAgc2VsZWN0cwogIGBTdGVyZW9gIChkZWZhdWx0LCBwZXItdm9pY2UgcGFuKSBvciBgTW9ub19Eb3dubWl4YCAoYEZpbGxfU2FtcGxlc2AsCiAgc2FtZSBzaWduYWwgb24gTCBhbmQgUiwgMiB4IDEyOCBmcmFtZXMgPSAqKjEgS0IqKiwgcmVuZGVyZWQgaW4gcGxhY2UpLgoqICoqV2h5IGB0b25lbGliX2JvYXJkLmdwcmAgYW5kIG5vdCBgd2l0aCAidG9uZWxpYi5ncHIiYDoqKiB0b25lbGliJ3Mgb3duCiAgcHJvamVjdCBhcHBsaWVzIGB0b25lbGliLmFkY2AgKG9yIGB0b25lbGliX2hvc3QuYWRjYCksIHdob3NlCiAgcmVzdHJpY3Rpb25zIChgTWF4X1Rhc2tzID0+IDBgLCBgTm9fUHJvdGVjdGVkX1R5cGVzYCwgLi4uKSBhcmUKICBwYXJ0aXRpb24td2lkZTogZ25hdGJpbmQgdGhlbiByZWplY3RzIHRoZSB0b29sa2l0IGFuZCB0aGlzIHNpbmssIHdoaWNoIHVzZQogIHRhc2tzIGFuZCBwcm90ZWN0ZWQgb2JqZWN0cyAoInRvbmVsaWIuYWRzIGhhcyByZXN0cmljdGlvbiBNYXhfVGFza3MgPT4gMCIpLgogIGB0b25lbGliX2JvYXJkLmdwcmAgY29tcGlsZXMgdGhlIHNhbWUgc3VibW9kdWxlIHNvdXJjZXMgYXQgYC1PMmAKICB3aXRob3V0IHRob3NlIHByYWdtYXM7IGF1ZGlvLWxpYnJhcnkncyBDSSBzdGlsbCBjaGVja3MgdGhlIGNvcmUgYWdhaW5zdAogIHRoZSBmdWxsIHJlc3RyaWN0aW9uIHNldC4KClNpemVzIChHTkFUIDE2LjEgYXJtLWVsZiwgZGV2ZWxvcG1lbnQgcHJvZmlsZSk6IHdob2xlIGltYWdlIEZsYXNoCn4xNzQgS0IsIFJBTSB+MzggS0IuIE9mIHRoYXQsIHRvbmVsaWIgaXMgfjE3IEtCIEZsYXNoICgxMSBLQiB3YXZldGFibGVzIGFuZApwYW4gTFVULCA0LjUgS0IgY29kZSksIHRoZSBzaW5rIH4zIEtCIEZsYXNoIGFuZCB+NSBLQiBSQU0gKDIgS0IgRE1BIGJ1ZmZlcnMsCmZlZWRlciB0YXNrIHN0YWNrLCByZW5kZXJlcikuCgojIyBCdWlsZCBhbmQgZmxhc2gKClRoZSBhdWRpby1saWJyYXJ5IHN1Ym1vZHVsZSBtdXN0IGJlIGNoZWNrZWQgb3V0OgoKYGBgc2gKZ2l0IHN1Ym1vZHVsZSB1cGRhdGUgLS1pbml0IGF1ZGlvLWxpYnJhcnkKY2QgUHJqLzAwX3Rvb2xraXQgJiYgYWxyIGJ1aWxkICYmIGNkIC4uLzE0X2F1ZGlvCmFsciBidWlsZAphbHIgZXhlYyAtLSAuL2J1aWxkX2ltYWdlcy5zaCAgICMgYmluL2F1ZGlvLmJpbiwgc2l6ZXMgaW4gYmluL2F1ZGlvLnNpemUudHh0Ci4vZmxhc2guc2ggICAgICAgICAgICAgICAgICAgICAgIyBPcGVuT0NEICsgU1QtTElOSwpgYGAKClZvbHVtZTogYFRvbmVsaWJfU1RNMzJGNC5TdGFydCAoSW5pdGlhbF9Wb2x1bWUgPT4gNjApYCBpbiBgc3JjL2F1ZGlvLmFkYmAKKDAgLi4gMTAwKS4gKipTdGFydCB3aXRoIHRoZSBoZWFkcGhvbmVzIG9mZiB5b3VyIGVhcnMqKiBhbmQgbG93ZXIgaXQgaWYgaXQgaXMKdG9vIGxvdWQuCgpDSTogam9iIGBidWlsZF8xNF9hdWRpb2AgYnVpbGRzIGl0IGFuZCBrZWVwcyBgYmluL2AgKEVMRiwgLmJpbiwgLm1hcCwKc2l6ZSkgYW5kIGl0cyBsb2dzIGFzIGFydGlmYWN0cyAod2hlbjogYWx3YXlzLCAzMCBkYXlzKS4K
+# 14_audio - tonelib songs on the on-board headphone jack
+
+Plays notes and songs from **tonelib** (the portable synthesizer in
+[ada23/audio-library](https://gitlab.com/ada23/audio-library)) through the
+Discovery board's own audio path: STM32F407 I2S3 -> CS43L22 DAC -> 3.5 mm
+headphone jack (CN5). Pure Ada, Ada_Drivers_Library, Alire.
+
+> Named **14_audio**, not 12_audio: `Prj/12_spiproj` already uses 12 and
+> `13_watchdog` is open as MR !22.
+
+Standalone image at `0x08000000`; no bootloader.
+
+## What the demo does
+
+Forever, in a loop:
+
+1. C major scale C4 .. C5 on the flute; the **blue LED (PD15)** toggles on each note.
+2. *Ode to Joy*: flute melody (panned left), violin harmony (panned right), sine bass (center).
+3. Pan sweep: square wave from hard left to hard right.
+4. Logs the DMA statistics, waits 2 s, starts again.
+
+The **green LED (PD12)** blinks at 1 Hz all the time (`toolkit.led.health`),
+so you can see the program is alive even with the headphones unplugged.
+
+Log (`toolkit.logs`, USART2, 115200 8N1) looks like:
+
+```
+14_audio ...: tonelib on CS43L22 headphone jack, stereo 256 frames per DMA half
+codec up, CS43L22 ID register 227 (expect 224 .. 231)
+pass 1: scale
+pass 1: Ode to Joy
+pass 1: pan sweep left to right
+DMA halves filled 4321, late 0
+```
+
+`late` must stay 0: it counts refills that missed the 5.3 ms deadline (audible clicks).
+An ID outside 224 .. 231 (0xE0 .. 0xE7) means the codec did not answer on I2C1.
+
+## Wiring
+
+**None for audio.** Plug headphones (or powered speakers) straight into the
+3.5 mm jack. Everything below is on the Discovery PCB:
+
+| Function | Pin | Notes |
+|---|---|---|
+| I2S3 MCK (master clock to CS43L22) | PC7 | AF6 |
+| I2S3 SCK (bit clock) | PC10 | AF6 |
+| I2S3 SD (data) | PC12 | AF6 |
+| I2S3 WS (L/R clock) | PA4 | AF6 |
+| CS43L22 reset | PD4 | GPIO out |
+| CS43L22 control, I2C1 SCL / SDA | PB6 / PB9 | 100 kHz, AF4 |
+| Text log, USART2 TX / RX | PA2 / PA3 | 115200 8N1 |
+| Green LED (alive), blue LED (notes) | PD12, PD15 | |
+
+Supply: the CS43L22 is powered from the board's own 3.3 V rail; no external
+supply. For the log, connect a **3.3 V** USB-serial adapter: its RX to PA2
+(P1-14), its GND to board GND. **Do not use a 5 V TTL adapter** and do not
+put 5 V on any of the pins above: the STM32 I/O and the CS43L22 are 3.3 V
+parts.
+
+Conflicts: I2S3 *is* the SPI3 peripheral, so SPI3 cannot be used while audio
+runs (12_spiproj uses SPI2, which is free). I2C1 (PB6/PB9) is shared with
+the codec; other I2C1 devices must have different addresses (CS43L22 is
+0x94/0x4A). PA4 cannot be used as DAC/ADC input. DMA1 Stream 5 is taken.
+
+## How it is built
+
+```
+audio-library/            git submodule (top of this repo), tonelib sources
+Prj/14_audio/
+  tonelib_board.gpr       builds audio-library/src as a static library
+  audio.gpr               the application (with toolkit, common, tonelib_board)
+  src/tonelib_stm32f4.*   board sink: I2S3 + DMA + CS43L22
+  src/audio.adb           demo main
+```
+
+* **Board sink `Tonelib_STM32F4`** (`src/tonelib_stm32f4.ads`) calls ADL's
+  `STM32.Board.Initialize_Audio` (I2S3 master transmit, 48 kHz, 16-bit
+  Philips, PLLI2S; CS43L22 reset on PD4 and init over I2C1), then streams
+  with **DMA1 Stream 5, channel 0 (SPI3_TX)** in circular double-buffer mode.
+  On each transfer-complete interrupt a feeder task (priority
+  `System.Priority'Last`) refills the half that just finished with
+  `Tonelib.Render.Fill_Frames`. The renderer lives in a protected object,
+  so `Play_Note` / `Play_Song` / `Busy` are safe from any task.
+* **DMA double buffer: 2 x 256 stereo frames x 4 bytes = 2 KB** (5.33 ms per
+  half). The compile-time switch `Tonelib_STM32F4.Output` selects
+  `Stereo` (default, per-voice pan) or `Mono_Downmix` (`Fill_Samples`,
+  same signal on L and R, 2 x 128 frames = **1 KB**, rendered in place).
+* **Why `tonelib_board.gpr` and not `with "tonelib.gpr"`:** tonelib's own
+  project applies `tonelib.adc` (or `tonelib_host.adc`), whose
+  restrictions (`Max_Tasks => 0`, `No_Protected_Types`, ...) are
+  partition-wide: gnatbind then rejects the toolkit and this sink, which use
+  tasks and protected objects ("tonelib.ads has restriction Max_Tasks => 0").
+  `tonelib_board.gpr` compiles the same submodule sources at `-O2`
+  without those pragmas; audio-library's CI still checks the core against
+  the full restriction set.
+
+Sizes (GNAT 16.1 arm-elf, development profile): whole image Flash
+~174 KB, RAM ~38 KB. Of that, tonelib is ~17 KB Flash (11 KB wavetables and
+pan LUT, 4.5 KB code), the sink ~3 KB Flash and ~5 KB RAM (2 KB DMA buffers,
+feeder task stack, renderer).
+
+## Build and flash
+
+The audio-library submodule must be checked out:
+
+```sh
+git submodule update --init audio-library
+cd Prj/00_toolkit && alr build && cd ../14_audio
+alr build
+alr exec -- ./build_images.sh   # bin/audio.bin, sizes in bin/audio.size.txt
+./flash.sh                      # OpenOCD + ST-LINK
+```
+
+Volume: `Tonelib_STM32F4.Start (Initial_Volume => 60)` in `src/audio.adb`
+(0 .. 100). **Start with the headphones off your ears** and lower it if it is
+too loud.
+
+CI: job `build_14_audio` builds it and keeps `bin/` (ELF, .bin, .map,
+size) and its logs as artifacts (when: always, 30 days).

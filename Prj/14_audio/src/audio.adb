@@ -1,1 +1,90 @@
-LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCi0tICAxNF9hdWRpbzogVG9uZWxpYiAoYXVkaW8tbGlicmFyeSBzdWJtb2R1bGUpIG9uIHRoZSBvbi1ib2FyZCBDUzQzTDIyLgotLQotLSAgUGx1ZyBoZWFkcGhvbmVzIGludG8gdGhlIDMuNSBtbSBqYWNrIChDTjUpLiBUaGUgZGVtbyBsb29wcyBmb3JldmVyOgotLSAgICAxLiBDIG1ham9yIHNjYWxlIEM0IC4uIEM1IG9uIHRoZSBmbHV0ZSAoYmx1ZSBMRUQgdG9nZ2xlcyBwZXIgbm90ZSkKLS0gICAgMi4gIk9kZSB0byBKb3kiIChmbHV0ZSBtZWxvZHkgbGVmdCwgdmlvbGluIHJpZ2h0LCBzaW5lIGJhc3MgY2VudGVyKQotLSAgICAzLiBwYW4gc3dlZXAsIHNxdWFyZSB3YXZlLCBoYXJkIGxlZnQgdG8gaGFyZCByaWdodAotLSAgdGhlbiBsb2dzIERNQSBzdGF0aXN0aWNzIGFuZCBzdGFydHMgYWdhaW4uCi0tCi0tICBUZXh0IGxvZzogdG9vbGtpdC5sb2dzIG9uIFVTQVJUMiAoUEEyL1BBMywgMTE1MjAwIDhOMSkuCi0tICBMRURzOiBncmVlbiAxIEh6ID0gdG9vbGtpdCBoZWFsdGggYmxpbmtlciAocHJvZ3JhbSBhbGl2ZSkuCi0tICAgICAgICBibHVlIChQRDE1KSB0b2dnbGVzIG9uIGVhY2ggc2NhbGUgbm90ZS4KLS0gIEF1ZGlvOiBUb25lbGliX1NUTTMyRjQgKEkyUzMgKyBETUExIFN0cmVhbSA1ICsgQ1M0M0wyMikuCi0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKd2l0aCBBZGEuUmVhbF9UaW1lOyB1c2UgQWRhLlJlYWxfVGltZTsKCndpdGggU1RNMzIuQm9hcmQ7CndpdGggU1RNMzIuR1BJTzsKCndpdGggdG9vbGtpdC5sZWQ7CndpdGggdG9vbGtpdC5sZWQuaGVhbHRoOwpwcmFnbWEgRWxhYm9yYXRlICh0b29sa2l0LmxlZC5oZWFsdGgpOwp3aXRoIHRvb2xraXQubG9nczsKCndpdGggVG9uZWxpYi5Ob3RlczsgICAgICAgdXNlIFRvbmVsaWIuTm90ZXM7CndpdGggVG9uZWxpYi5JbnN0cnVtZW50czsgdXNlIFRvbmVsaWIuSW5zdHJ1bWVudHM7CndpdGggVG9uZWxpYi5Tb25nczsKd2l0aCBUb25lbGliX1NUTTMyRjQ7Cgpwcm9jZWR1cmUgQXVkaW8gaXMKICAgdXNlIHR5cGUgVG9uZWxpYl9TVE0zMkY0Lk91dHB1dF9LaW5kOwogICBteW5hbWUgOiBjb25zdGFudCB0b29sa2l0LmxvZ3MuU291cmNlX05hbWVfVHlwZSA6PSAiYXVkaW8gIjsKCiAgIHByb2NlZHVyZSBMb2cgKFMgOiBTdHJpbmcpIGlzCiAgIGJlZ2luCiAgICAgIHRvb2xraXQubG9ncy5sb2dnZXIuUHV0X0xpbmUgKFMsIHNvdXJjZSA9PiBteW5hbWUpOwogICBlbmQgTG9nOwoKICAgcHJvY2VkdXJlIFdhaXRfVW50aWxfUXVpZXQgaXMKICAgYmVnaW4KICAgICAgd2hpbGUgVG9uZWxpYl9TVE0zMkY0LkJ1c3kgbG9vcAogICAgICAgICBkZWxheSB1bnRpbCBDbG9jayArIE1pbGxpc2Vjb25kcyAoNTApOwogICAgICBlbmQgbG9vcDsKICAgZW5kIFdhaXRfVW50aWxfUXVpZXQ7CgogICBTY2FsZSA6IGNvbnN0YW50IGFycmF5ICgxIC4uIDgpIG9mIE1JRElfTm90ZSA6PQogICAgIFtUb19NSURJIChDLCA0KSwgVG9fTUlESSAoRCwgNCksIFRvX01JREkgKEUsIDQpLCBUb19NSURJIChGLCA0KSwKICAgICAgVG9fTUlESSAoRywgNCksIFRvX01JREkgKEEsIDQpLCBUb19NSURJIChCLCA0KSwgVG9fTUlESSAoQywgNSldOwoKICAgUGFzcyA6IE5hdHVyYWwgOj0gMDsKYmVnaW4KICAgdG9vbGtpdC5sZWQuSW5pdGlhbGl6ZSAoU1RNMzIuQm9hcmQuQmx1ZV9MRUQpOwogICBMb2cgKCIxNF9hdWRpbyAiICYgdG9vbGtpdC52ZXJzaW9uX3N0cmluZyAmIHRvb2xraXQuYmQgJiAiICIKICAgICAgICAmIHRvb2xraXQuYnQgJiAiOiB0b25lbGliIG9uIENTNDNMMjIgaGVhZHBob25lIGphY2ssICIKICAgICAgICAmIChpZiBUb25lbGliX1NUTTMyRjQuT3V0cHV0ID0gVG9uZWxpYl9TVE0zMkY0LlN0ZXJlbwogICAgICAgICAgIHRoZW4gInN0ZXJlbyIgZWxzZSAibW9ubyBkb3dubWl4IikKICAgICAgICAmIFRvbmVsaWJfU1RNMzJGNC5GcmFtZXNfUGVyX0hhbGYnSW1hZ2UgJiAiIGZyYW1lcyBwZXIgRE1BIGhhbGYiKTsKCiAgIFRvbmVsaWJfU1RNMzJGNC5TdGFydCAoSW5pdGlhbF9Wb2x1bWUgPT4gNjApOwogICBMb2cgKCJjb2RlYyB1cCwgQ1M0M0wyMiBJRCByZWdpc3RlciIKICAgICAgICAmIFRvbmVsaWJfU1RNMzJGNC5Db2RlY19JRCdJbWFnZSAmICIgKGV4cGVjdCAyMjQgLi4gMjMxKSIpOwoKICAgbG9vcAogICAgICBQYXNzIDo9IFBhc3MgKyAxOwogICAgICBMb2cgKCJwYXNzIiAmIFBhc3MnSW1hZ2UgJiAiOiBzY2FsZSIpOwogICAgICBmb3IgTiBvZiBTY2FsZSBsb29wCiAgICAgICAgIFNUTTMyLkdQSU8uVG9nZ2xlIChTVE0zMi5Cb2FyZC5CbHVlX0xFRCk7CiAgICAgICAgIFRvbmVsaWJfU1RNMzJGNC5QbGF5X05vdGUgKE4sIEZsdXRlKTsKICAgICAgICAgZGVsYXkgdW50aWwgQ2xvY2sgKyBNaWxsaXNlY29uZHMgKDMwMCk7CiAgICAgICAgIFRvbmVsaWJfU1RNMzJGNC5SZWxlYXNlX0FsbDsKICAgICAgICAgZGVsYXkgdW50aWwgQ2xvY2sgKyBNaWxsaXNlY29uZHMgKDYwKTsKICAgICAgZW5kIGxvb3A7CiAgICAgIFNUTTMyLkdQSU8uQ2xlYXIgKFNUTTMyLkJvYXJkLkJsdWVfTEVEKTsKICAgICAgV2FpdF9VbnRpbF9RdWlldDsKCiAgICAgIExvZyAoInBhc3MiICYgUGFzcydJbWFnZSAmICI6IE9kZSB0byBKb3kiKTsKICAgICAgVG9uZWxpYl9TVE0zMkY0LlBsYXlfU29uZyAoVG9uZWxpYi5Tb25ncy5PZGVfVG9fSm95KTsKICAgICAgV2FpdF9VbnRpbF9RdWlldDsKICAgICAgZGVsYXkgdW50aWwgQ2xvY2sgKyBNaWxsaXNlY29uZHMgKDUwMCk7CgogICAgICBMb2cgKCJwYXNzIiAmIFBhc3MnSW1hZ2UgJiAiOiBwYW4gc3dlZXAgbGVmdCB0byByaWdodCIpOwogICAgICBUb25lbGliX1NUTTMyRjQuUGxheV9Tb25nIChUb25lbGliLlNvbmdzLlBhbl9Td2VlcCk7CiAgICAgIFdhaXRfVW50aWxfUXVpZXQ7CgogICAgICBMb2cgKCJETUEgaGFsdmVzIGZpbGxlZCIgJiBUb25lbGliX1NUTTMyRjQuQmxvY2tzX0ZpbGxlZCdJbWFnZQogICAgICAgICAgICYgIiwgbGF0ZSIgJiBUb25lbGliX1NUTTMyRjQuTGF0ZV9GaWxscydJbWFnZSk7CiAgICAgIGRlbGF5IHVudGlsIENsb2NrICsgU2Vjb25kcyAoMik7CiAgIGVuZCBsb29wOwplbmQgQXVkaW87Cg==
+------------------------------------------------------------------------------
+--  14_audio: Tonelib (audio-library submodule) on the on-board CS43L22.
+--
+--  Plug headphones into the 3.5 mm jack (CN5). The demo loops forever:
+--    1. C major scale C4 .. C5 on the flute (blue LED toggles per note)
+--    2. "Ode to Joy" (flute melody left, violin right, sine bass center)
+--    3. pan sweep, square wave, hard left to hard right
+--  then logs DMA statistics and starts again.
+--
+--  Text log: toolkit.logs on USART2 (PA2/PA3, 115200 8N1).
+--  LEDs: green 1 Hz = toolkit health blinker (program alive).
+--        blue (PD15) toggles on each scale note.
+--  Audio: Tonelib_STM32F4 (I2S3 + DMA1 Stream 5 + CS43L22).
+------------------------------------------------------------------------------
+
+with Ada.Real_Time; use Ada.Real_Time;
+
+with STM32.Board;
+with STM32.GPIO;
+
+with toolkit.led;
+with toolkit.led.health;
+pragma Elaborate (toolkit.led.health);
+with toolkit.logs;
+
+with Tonelib.Notes;       use Tonelib.Notes;
+with Tonelib.Instruments; use Tonelib.Instruments;
+with Tonelib.Songs;
+with Tonelib_STM32F4;
+
+procedure Audio is
+   use type Tonelib_STM32F4.Output_Kind;
+   myname : constant toolkit.logs.Source_Name_Type := "audio ";
+
+   procedure Log (S : String) is
+   begin
+      toolkit.logs.logger.Put_Line (S, source => myname);
+   end Log;
+
+   procedure Wait_Until_Quiet is
+   begin
+      while Tonelib_STM32F4.Busy loop
+         delay until Clock + Milliseconds (50);
+      end loop;
+   end Wait_Until_Quiet;
+
+   Scale : constant array (1 .. 8) of MIDI_Note :=
+     [To_MIDI (C, 4), To_MIDI (D, 4), To_MIDI (E, 4), To_MIDI (F, 4),
+      To_MIDI (G, 4), To_MIDI (A, 4), To_MIDI (B, 4), To_MIDI (C, 5)];
+
+   Pass : Natural := 0;
+begin
+   toolkit.led.Initialize (STM32.Board.Blue_LED);
+   Log ("14_audio " & toolkit.version_string & toolkit.bd & " "
+        & toolkit.bt & ": tonelib on CS43L22 headphone jack, "
+        & (if Tonelib_STM32F4.Output = Tonelib_STM32F4.Stereo
+           then "stereo" else "mono downmix")
+        & Tonelib_STM32F4.Frames_Per_Half'Image & " frames per DMA half");
+
+   Tonelib_STM32F4.Start (Initial_Volume => 60);
+   Log ("codec up, CS43L22 ID register"
+        & Tonelib_STM32F4.Codec_ID'Image & " (expect 224 .. 231)");
+
+   loop
+      Pass := Pass + 1;
+      Log ("pass" & Pass'Image & ": scale");
+      for N of Scale loop
+         STM32.GPIO.Toggle (STM32.Board.Blue_LED);
+         Tonelib_STM32F4.Play_Note (N, Flute);
+         delay until Clock + Milliseconds (300);
+         Tonelib_STM32F4.Release_All;
+         delay until Clock + Milliseconds (60);
+      end loop;
+      STM32.GPIO.Clear (STM32.Board.Blue_LED);
+      Wait_Until_Quiet;
+
+      Log ("pass" & Pass'Image & ": Ode to Joy");
+      Tonelib_STM32F4.Play_Song (Tonelib.Songs.Ode_To_Joy);
+      Wait_Until_Quiet;
+      delay until Clock + Milliseconds (500);
+
+      Log ("pass" & Pass'Image & ": pan sweep left to right");
+      Tonelib_STM32F4.Play_Song (Tonelib.Songs.Pan_Sweep);
+      Wait_Until_Quiet;
+
+      Log ("DMA halves filled" & Tonelib_STM32F4.Blocks_Filled'Image
+           & ", late" & Tonelib_STM32F4.Late_Fills'Image);
+      delay until Clock + Seconds (2);
+   end loop;
+end Audio;

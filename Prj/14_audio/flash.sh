@@ -1,1 +1,2 @@
-IyEvYmluL2Jhc2gKb3Blbm9jZCAtZiBpbnRlcmZhY2Uvc3RsaW5rLmNmZyAtZiB0YXJnZXQvc3RtMzJmNHguY2ZnIC1jICdpbml0OyByZXNldCBoYWx0OyBwcm9ncmFtIGJpbi9hdWRpbyB2ZXJpZnkgcmVzZXQgZXhpdCcK
+#!/bin/bash
+openocd -f interface/stlink.cfg -f target/stm32f4x.cfg -c 'init; reset halt; program bin/audio verify reset exit'

@@ -1,1 +1,264 @@
-d2l0aCBBZGEuSW50ZXJydXB0cy5OYW1lczsKd2l0aCBDUzQzTDIyOwp3aXRoIFNUTTMyLkJvYXJkOyAgICAgICAgICB1c2UgU1RNMzIuQm9hcmQ7CndpdGggU1RNMzIuRGV2aWNlOyAgICAgICAgIHVzZSBTVE0zMi5EZXZpY2U7CndpdGggU1RNMzIuRE1BOyAgICAgICAgICAgIHVzZSBTVE0zMi5ETUE7CndpdGggVG9uZWxpYi5SZW5kZXI7CgpwYWNrYWdlIGJvZHkgVG9uZWxpYl9TVE0zMkY0IGlzCgogICB1c2UgdHlwZSBTeXN0ZW0uQWRkcmVzczsKCiAgIC0tICBUd28gRE1BIGhhbHZlcywgaW50ZXJsZWF2ZWQgTC9SIDE2LWJpdCAoSTJTIFBoaWxpcHMgc2xvdCBvcmRlcikuCiAgIHN1YnR5cGUgSGFsZl9JbmRleCBpcyBOYXR1cmFsIHJhbmdlIDAgLi4gRnJhbWVzX1Blcl9IYWxmIC0gMTsKICAgLS0gIEZpbGxlZCBieSBTdGFydCBiZWZvcmUgdGhlIERNQSBydW5zLCBzbyBubyBpbml0aWFsIHZhbHVlIChrZWVwcyB0aGUKICAgLS0gIDIgS0Igb3V0IG9mIC5kYXRhLCBpLmUuIG91dCBvZiBGbGFzaCkuCiAgIEhhbGZfMCwgSGFsZl8xIDogRnJhbWVfQXJyYXkgKEhhbGZfSW5kZXgpOwoKICAgSGFsZl9Xb3JkcyA6IGNvbnN0YW50IDo9IEZyYW1lc19QZXJfSGFsZiAqIDI7ICAtLSAgRE1BIGNvdW50LCBoYWxmd29yZHMKCiAgIEF1ZGlvX0RNQSAgICAgICAgOiBETUFfQ29udHJvbGxlciByZW5hbWVzIERNQV8xOwogICBBdWRpb19ETUFfQ2hhbiAgIDogY29uc3RhbnQgRE1BX0NoYW5uZWxfU2VsZWN0b3IgOj0gQ2hhbm5lbF8wOwogICBBdWRpb19ETUFfU3RyZWFtIDogY29uc3RhbnQgRE1BX1N0cmVhbV9TZWxlY3RvciA6PSBTdHJlYW1fNTsKCiAgIEZpbGxlZCwgTGF0ZSA6IFVuc2lnbmVkXzMyIDo9IDAgd2l0aCBWb2xhdGlsZTsKICAgU3RhcnRlZCAgICAgIDogQm9vbGVhbiA6PSBGYWxzZTsKICAgSUQgICAgICAgICAgIDogVW5zaWduZWRfOCA6PSAwOwoKICAgLS0tLS0tLS0tLS0tCiAgIC0tIEVuZ2luZSAtLQogICAtLS0tLS0tLS0tLS0KCiAgIHByb3RlY3RlZCBFbmdpbmUgd2l0aCBQcmlvcml0eSA9PiBGZWVkZXJfUHJpb3JpdHkgaXMKICAgICAgcHJvY2VkdXJlIEZpbGwgKEJ1ZiA6IFN5c3RlbS5BZGRyZXNzKTsKICAgICAgcHJvY2VkdXJlIE5vdGUKICAgICAgICAoTiA6IE1JRElfTm90ZTsgSSA6IEluc3RydW1lbnRfSWQ7IFYgOiBWZWxvY2l0eTsgUCA6IFBhbl9Qb3NpdGlvbik7CiAgICAgIHByb2NlZHVyZSBOb3RlIChOIDogTUlESV9Ob3RlOyBJIDogSW5zdHJ1bWVudF9JZDsgViA6IFZlbG9jaXR5KTsKICAgICAgcHJvY2VkdXJlIFJlbGVhc2U7CiAgICAgIHByb2NlZHVyZSBTb25nX1N0YXJ0IChUdW5lIDogU29uZyk7CiAgICAgIGZ1bmN0aW9uIElzX0J1c3kgcmV0dXJuIEJvb2xlYW47CiAgIHByaXZhdGUKICAgICAgUiA6IFRvbmVsaWIuUmVuZGVyLlJlbmRlcmVyOwogICBlbmQgRW5naW5lOwoKICAgcHJvdGVjdGVkIGJvZHkgRW5naW5lIGlzCgogICAgICBwcm9jZWR1cmUgRmlsbCAoQnVmIDogU3lzdGVtLkFkZHJlc3MpIGlzCiAgICAgIGJlZ2luCiAgICAgICAgIGNhc2UgT3V0cHV0IGlzCiAgICAgICAgICAgIHdoZW4gU3RlcmVvID0+CiAgICAgICAgICAgICAgIGRlY2xhcmUKICAgICAgICAgICAgICAgICAgRnJhbWVzIDogRnJhbWVfQXJyYXkgKEhhbGZfSW5kZXgpIHdpdGgKICAgICAgICAgICAgICAgICAgICBJbXBvcnQsIEFkZHJlc3MgPT4gQnVmOwogICAgICAgICAgICAgICBiZWdpbgogICAgICAgICAgICAgICAgICBUb25lbGliLlJlbmRlci5GaWxsX0ZyYW1lcyAoUiwgRnJhbWVzKTsKICAgICAgICAgICAgICAgZW5kOwogICAgICAgICAgICB3aGVuIE1vbm9fRG93bm1peCA9PgogICAgICAgICAgICAgICAtLSAgUmVuZGVyIE4gbW9ubyBzYW1wbGVzIGludG8gdGhlIGZpcnN0IGhhbGYgb2YgdGhlCiAgICAgICAgICAgICAgIC0tICBidWZmZXIsIHRoZW4gc3ByZWFkIHRoZW0gdG8gTC9SIGZyb20gdGhlIGVuZCBkb3duCiAgICAgICAgICAgICAgIC0tICAoc2xvdCAyayBhbmQgMmsrMSBuZXZlciBvdmVyd3JpdGUgYW4gdW5yZWFkIHNhbXBsZSBrKS4KICAgICAgICAgICAgICAgZGVjbGFyZQogICAgICAgICAgICAgICAgICBTbG90cyA6IFNhbXBsZV9BcnJheSAoMCAuLiAyICogRnJhbWVzX1Blcl9IYWxmIC0gMSkgd2l0aAogICAgICAgICAgICAgICAgICAgIEltcG9ydCwgQWRkcmVzcyA9PiBCdWY7CiAgICAgICAgICAgICAgICAgIE1vbm8gIDogU2FtcGxlX0FycmF5IChIYWxmX0luZGV4KSB3aXRoCiAgICAgICAgICAgICAgICAgICAgSW1wb3J0LCBBZGRyZXNzID0+IEJ1ZjsKICAgICAgICAgICAgICAgYmVnaW4KICAgICAgICAgICAgICAgICAgVG9uZWxpYi5SZW5kZXIuRmlsbF9TYW1wbGVzIChSLCBNb25vKTsKICAgICAgICAgICAgICAgICAgZm9yIEsgaW4gcmV2ZXJzZSBIYWxmX0luZGV4IGxvb3AKICAgICAgICAgICAgICAgICAgICAgU2xvdHMgKDIgKiBLICsgMSkgOj0gU2xvdHMgKEspOwogICAgICAgICAgICAgICAgICAgICBTbG90cyAoMiAqIEspICAgICA6PSBTbG90cyAoSyk7CiAgICAgICAgICAgICAgICAgIGVuZCBsb29wOwogICAgICAgICAgICAgICBlbmQ7CiAgICAgICAgIGVuZCBjYXNlOwogICAgICBlbmQgRmlsbDsKCiAgICAgIHByb2NlZHVyZSBOb3RlCiAgICAgICAgKE4gOiBNSURJX05vdGU7IEkgOiBJbnN0cnVtZW50X0lkOyBWIDogVmVsb2NpdHk7IFAgOiBQYW5fUG9zaXRpb24pIGlzCiAgICAgIGJlZ2luCiAgICAgICAgIFRvbmVsaWIuUmVuZGVyLlBsYXlfTm90ZSAoUiwgTiwgSSwgViwgUCk7CiAgICAgIGVuZCBOb3RlOwoKICAgICAgcHJvY2VkdXJlIE5vdGUgKE4gOiBNSURJX05vdGU7IEkgOiBJbnN0cnVtZW50X0lkOyBWIDogVmVsb2NpdHkpIGlzCiAgICAgIGJlZ2luCiAgICAgICAgIFRvbmVsaWIuUmVuZGVyLlBsYXlfTm90ZSAoUiwgTiwgSSwgVik7CiAgICAgIGVuZCBOb3RlOwoKICAgICAgcHJvY2VkdXJlIFJlbGVhc2UgaXMKICAgICAgYmVnaW4KICAgICAgICAgVG9uZWxpYi5SZW5kZXIuUmVsZWFzZV9BbGwgKFIpOwogICAgICBlbmQgUmVsZWFzZTsKCiAgICAgIHByb2NlZHVyZSBTb25nX1N0YXJ0IChUdW5lIDogU29uZykgaXMKICAgICAgYmVnaW4KICAgICAgICAgVG9uZWxpYi5SZW5kZXIuUGxheV9Tb25nIChSLCBUdW5lKTsKICAgICAgZW5kIFNvbmdfU3RhcnQ7CgogICAgICBmdW5jdGlvbiBJc19CdXN5IHJldHVybiBCb29sZWFuIGlzIChUb25lbGliLlJlbmRlci5CdXN5IChSKSk7CgogICBlbmQgRW5naW5lOwoKICAgLS0tLS0tLS0tLS0tLS0tLS0tCiAgIC0tIERNQV9UcmFuc2ZlciAtLQogICAtLS0tLS0tLS0tLS0tLS0tLS0KCiAgIHByb3RlY3RlZCBETUFfVHJhbnNmZXIgd2l0aAogICAgIEludGVycnVwdF9Qcmlvcml0eSA9PiBTeXN0ZW0uSW50ZXJydXB0X1ByaW9yaXR5J0xhc3QKICAgaXMKICAgICAgcHJvY2VkdXJlIFN0YXJ0OwogICAgICBlbnRyeSBXYWl0X0NvbXBsZXRlIChGcmVlIDogb3V0IFN5c3RlbS5BZGRyZXNzKTsKICAgICAgZnVuY3Rpb24gSW5fRmxpZ2h0IHJldHVybiBTeXN0ZW0uQWRkcmVzczsKICAgcHJpdmF0ZQogICAgICBwcm9jZWR1cmUgSGFuZGxlciB3aXRoCiAgICAgICAgQXR0YWNoX0hhbmRsZXIgPT4gQWRhLkludGVycnVwdHMuTmFtZXMuRE1BMV9TdHJlYW01X0ludGVycnVwdDsKICAgICAgQ29tcGxldGVkIDogQm9vbGVhbiA6PSBGYWxzZTsKICAgZW5kIERNQV9UcmFuc2ZlcjsKCiAgIHByb3RlY3RlZCBib2R5IERNQV9UcmFuc2ZlciBpcwoKICAgICAgcHJvY2VkdXJlIFN0YXJ0IGlzCiAgICAgICAgIENvbmZpZyA6IERNQV9TdHJlYW1fQ29uZmlndXJhdGlvbjsKICAgICAgYmVnaW4KICAgICAgICAgRW5hYmxlX0Nsb2NrIChBdWRpb19ETUEpOwogICAgICAgICBDb25maWcuQ2hhbm5lbCAgICAgICAgICAgICAgICAgICAgICA6PSBBdWRpb19ETUFfQ2hhbjsKICAgICAgICAgQ29uZmlnLkRpcmVjdGlvbiAgICAgICAgICAgICAgICAgICAgOj0gTWVtb3J5X1RvX1BlcmlwaGVyYWw7CiAgICAgICAgIENvbmZpZy5JbmNyZW1lbnRfUGVyaXBoZXJhbF9BZGRyZXNzIDo9IEZhbHNlOwogICAgICAgICBDb25maWcuSW5jcmVtZW50X01lbW9yeV9BZGRyZXNzICAgICA6PSBUcnVlOwogICAgICAgICBDb25maWcuUGVyaXBoZXJhbF9EYXRhX0Zvcm1hdCAgICAgICA6PSBIYWxmV29yZHM7CiAgICAgICAgIENvbmZpZy5NZW1vcnlfRGF0YV9Gb3JtYXQgICAgICAgICAgIDo9IEhhbGZXb3JkczsKICAgICAgICAgQ29uZmlnLk9wZXJhdGlvbl9Nb2RlICAgICAgICAgICAgICAgOj0gQ2lyY3VsYXJfTW9kZTsKICAgICAgICAgQ29uZmlnLlByaW9yaXR5ICAgICAgICAgICAgICAgICAgICAgOj0gUHJpb3JpdHlfSGlnaDsKICAgICAgICAgQ29uZmlnLkZJRk9fRW5hYmxlZCAgICAgICAgICAgICAgICAgOj0gRmFsc2U7CiAgICAgICAgIENvbmZpZy5GSUZPX1RocmVzaG9sZCAgICAgICAgICAgICAgIDo9CiAgICAgICAgICAgRklGT19UaHJlc2hvbGRfRnVsbF9Db25maWd1cmF0aW9uOwogICAgICAgICBDb25maWcuTWVtb3J5X0J1cnN0X1NpemUgICAgICAgICAgICA6PSBNZW1vcnlfQnVyc3RfU2luZ2xlOwogICAgICAgICBDb25maWcuUGVyaXBoZXJhbF9CdXJzdF9TaXplICAgICAgICA6PSBQZXJpcGhlcmFsX0J1cnN0X1NpbmdsZTsKICAgICAgICAgQ29uZmlndXJlIChBdWRpb19ETUEsIEF1ZGlvX0RNQV9TdHJlYW0sIENvbmZpZyk7CgogICAgICAgICBDb25maWd1cmVfRGF0YV9GbG93CiAgICAgICAgICAgKEF1ZGlvX0RNQSwgQXVkaW9fRE1BX1N0cmVhbSwKICAgICAgICAgICAgU291cmNlICAgICAgPT4gSGFsZl8wJ0FkZHJlc3MsCiAgICAgICAgICAgIERlc3RpbmF0aW9uID0+IEF1ZGlvX0kyUy5EYXRhX1JlZ2lzdGVyX0FkZHJlc3MsCiAgICAgICAgICAgIERhdGFfQ291bnQgID0+IEhhbGZfV29yZHMpOwoKICAgICAgICAgRW5hYmxlX0ludGVycnVwdAogICAgICAgICAgIChBdWRpb19ETUEsIEF1ZGlvX0RNQV9TdHJlYW0sIFRyYW5zZmVyX0NvbXBsZXRlX0ludGVycnVwdCk7CgogICAgICAgICBDb25maWd1cmVfRG91YmxlX0J1ZmZlcmVkX01vZGUKICAgICAgICAgICAoVGhpcyAgICAgICAgICAgICAgPT4gQXVkaW9fRE1BLAogICAgICAgICAgICBTdHJlYW0gICAgICAgICAgICA9PiBBdWRpb19ETUFfU3RyZWFtLAogICAgICAgICAgICBCdWZmZXJfMF9WYWx1ZSAgICA9PiBIYWxmXzAnQWRkcmVzcywKICAgICAgICAgICAgQnVmZmVyXzFfVmFsdWUgICAgPT4gSGFsZl8xJ0FkZHJlc3MsCiAgICAgICAgICAgIEZpcnN0X0J1ZmZlcl9Vc2VkID0+IE1lbW9yeV9CdWZmZXJfMCk7CiAgICAgICAgIEVuYWJsZV9Eb3VibGVfQnVmZmVyZWRfTW9kZSAoQXVkaW9fRE1BLCBBdWRpb19ETUFfU3RyZWFtKTsKICAgICAgICAgQ2xlYXJfQWxsX1N0YXR1cyAoQXVkaW9fRE1BLCBBdWRpb19ETUFfU3RyZWFtKTsKICAgICAgICAgRW5hYmxlIChBdWRpb19ETUEsIEF1ZGlvX0RNQV9TdHJlYW0pOwogICAgICBlbmQgU3RhcnQ7CgogICAgICBlbnRyeSBXYWl0X0NvbXBsZXRlIChGcmVlIDogb3V0IFN5c3RlbS5BZGRyZXNzKSB3aGVuIENvbXBsZXRlZCBpcwogICAgICBiZWdpbgogICAgICAgICBDb21wbGV0ZWQgOj0gRmFsc2U7CiAgICAgICAgIC0tICBUaGUgaGFsZiBub3QgYmVpbmcgcmVhZCBieSBETUEgaXMgdGhlIG9uZSB0aGF0IGp1c3QgZmluaXNoZWQuCiAgICAgICAgIEZyZWUgOj0gKGlmIEluX0ZsaWdodCA9IEhhbGZfMCdBZGRyZXNzIHRoZW4gSGFsZl8xJ0FkZHJlc3MKICAgICAgICAgICAgICAgICAgZWxzZSBIYWxmXzAnQWRkcmVzcyk7CiAgICAgIGVuZCBXYWl0X0NvbXBsZXRlOwoKICAgICAgZnVuY3Rpb24gSW5fRmxpZ2h0IHJldHVybiBTeXN0ZW0uQWRkcmVzcyBpcwogICAgICAgIChjYXNlIEN1cnJlbnRfTWVtb3J5X0J1ZmZlciAoQXVkaW9fRE1BLCBBdWRpb19ETUFfU3RyZWFtKSBpcwogICAgICAgICAgICB3aGVuIE1lbW9yeV9CdWZmZXJfMCA9PiBIYWxmXzAnQWRkcmVzcywKICAgICAgICAgICAgd2hlbiBNZW1vcnlfQnVmZmVyXzEgPT4gSGFsZl8xJ0FkZHJlc3MpOwoKICAgICAgcHJvY2VkdXJlIEhhbmRsZXIgaXMKICAgICAgYmVnaW4KICAgICAgICAgZm9yIEZsYWcgaW4gRE1BX1N0YXR1c19GbGFnIGxvb3AKICAgICAgICAgICAgaWYgU3RhdHVzIChBdWRpb19ETUEsIEF1ZGlvX0RNQV9TdHJlYW0sIEZsYWcpIHRoZW4KICAgICAgICAgICAgICAgaWYgRmxhZyA9IFRyYW5zZmVyX0NvbXBsZXRlX0luZGljYXRlZCB0aGVuCiAgICAgICAgICAgICAgICAgIENvbXBsZXRlZCA6PSBUcnVlOwogICAgICAgICAgICAgICBlbmQgaWY7CiAgICAgICAgICAgICAgIENsZWFyX1N0YXR1cyAoQXVkaW9fRE1BLCBBdWRpb19ETUFfU3RyZWFtLCBGbGFnKTsKICAgICAgICAgICAgZW5kIGlmOwogICAgICAgICBlbmQgbG9vcDsKICAgICAgZW5kIEhhbmRsZXI7CgogICBlbmQgRE1BX1RyYW5zZmVyOwoKICAgLS0tLS0tLS0tLS0tCiAgIC0tIEZlZWRlciAtLQogICAtLS0tLS0tLS0tLS0KCiAgIHRhc2sgRmVlZGVyIHdpdGggUHJpb3JpdHkgPT4gRmVlZGVyX1ByaW9yaXR5OwoKICAgdGFzayBib2R5IEZlZWRlciBpcwogICAgICBGcmVlIDogU3lzdGVtLkFkZHJlc3M7CiAgIGJlZ2luCiAgICAgIC0tICBCbG9ja3MgaGVyZSB1bnRpbCBTdGFydCBoYXMgZW5hYmxlZCB0aGUgRE1BIGFuZCB0aGUgZmlyc3QgaGFsZgogICAgICAtLSAgaGFzIHBsYXllZC4KICAgICAgbG9vcAogICAgICAgICBETUFfVHJhbnNmZXIuV2FpdF9Db21wbGV0ZSAoRnJlZSk7CiAgICAgICAgIEVuZ2luZS5GaWxsIChGcmVlKTsKICAgICAgICAgLS0gIElmIHRoZSBETUEgaXMgbm93IHJlYWRpbmcgdGhlIGhhbGYgd2UganVzdCB3cm90ZSwgdGhlIHJlZmlsbAogICAgICAgICAtLSAgb3ZlcnJhbiB0aGUgNS4zIG1zIGRlYWRsaW5lIChhbiBhdWRpYmxlIGdsaXRjaCkuCiAgICAgICAgIGlmIERNQV9UcmFuc2Zlci5Jbl9GbGlnaHQgPSBGcmVlIHRoZW4KICAgICAgICAgICAgTGF0ZSA6PSBMYXRlICsgMTsKICAgICAgICAgZW5kIGlmOwogICAgICAgICBGaWxsZWQgOj0gRmlsbGVkICsgMTsKICAgICAgZW5kIGxvb3A7CiAgIGVuZCBGZWVkZXI7CgogICAtLS0tLS0tLS0tLQogICAtLSBTdGFydCAtLQogICAtLS0tLS0tLS0tLQoKICAgcHJvY2VkdXJlIFN0YXJ0IChJbml0aWFsX1ZvbHVtZSA6IFZvbHVtZSA6PSA2MCkgaXMKICAgYmVnaW4KICAgICAgaWYgU3RhcnRlZCB0aGVuCiAgICAgICAgIHJldHVybjsKICAgICAgZW5kIGlmOwogICAgICBTdGFydGVkIDo9IFRydWU7CiAgICAgIC0tICBBREw6IEkyUzMgcGlucyBQQzcgKE1DSykgUEMxMCAoU0NLKSBQQzEyIChTRCkgUEE0IChXUyksIEFGNjsKICAgICAgLS0gIFBMTEkyUzsgSTJTMyBtYXN0ZXIgVFggNDgga0h6IDE2LWJpdCBQaGlsaXBzIHdpdGggVFggRE1BIHJlcXVlc3Q7CiAgICAgIC0tICBDUzQzTDIyIHJlc2V0IFBENCBsb3cvaGlnaDsgSTJDMSBQQjYvUEI5IDEwMCBrSHo7IGNvZGVjIGluaXQKICAgICAgLS0gIChoZWFkcGhvbmUsIHZvbHVtZSAwKS4KICAgICAgSW5pdGlhbGl6ZV9BdWRpbzsKICAgICAgSUQgOj0gVW5zaWduZWRfOCAoQXVkaW9fREFDLlJlYWRfSUQpOwogICAgICBFbmdpbmUuRmlsbCAoSGFsZl8wJ0FkZHJlc3MpOwogICAgICBFbmdpbmUuRmlsbCAoSGFsZl8xJ0FkZHJlc3MpOwogICAgICBETUFfVHJhbnNmZXIuU3RhcnQ7CiAgICAgIEF1ZGlvX0RBQy5TZXRfVm9sdW1lIChDUzQzTDIyLlZvbHVtZV9MZXZlbCAoSW5pdGlhbF9Wb2x1bWUpKTsKICAgICAgQXVkaW9fREFDLlBsYXk7CiAgIGVuZCBTdGFydDsKCiAgIHByb2NlZHVyZSBTZXRfVm9sdW1lIChMZXZlbCA6IFZvbHVtZSkgaXMKICAgYmVnaW4KICAgICAgQXVkaW9fREFDLlNldF9Wb2x1bWUgKENTNDNMMjIuVm9sdW1lX0xldmVsIChMZXZlbCkpOwogICBlbmQgU2V0X1ZvbHVtZTsKCiAgIHByb2NlZHVyZSBQbGF5X05vdGUKICAgICAoTm90ZSA6IE1JRElfTm90ZTsgSW5zdHIgOiBJbnN0cnVtZW50X0lkOyBWZWwgOiBWZWxvY2l0eSA6PSAxMDApIGlzCiAgIGJlZ2luCiAgICAgIEVuZ2luZS5Ob3RlIChOb3RlLCBJbnN0ciwgVmVsKTsKICAgZW5kIFBsYXlfTm90ZTsKCiAgIHByb2NlZHVyZSBQbGF5X05vdGUKICAgICAoTm90ZSA6IE1JRElfTm90ZTsgSW5zdHIgOiBJbnN0cnVtZW50X0lkOyBWZWwgOiBWZWxvY2l0eTsKICAgICAgUGFuICA6IFBhbl9Qb3NpdGlvbikgaXMKICAgYmVnaW4KICAgICAgRW5naW5lLk5vdGUgKE5vdGUsIEluc3RyLCBWZWwsIFBhbik7CiAgIGVuZCBQbGF5X05vdGU7CgogICBwcm9jZWR1cmUgUmVsZWFzZV9BbGwgaXMKICAgYmVnaW4KICAgICAgRW5naW5lLlJlbGVhc2U7CiAgIGVuZCBSZWxlYXNlX0FsbDsKCiAgIHByb2NlZHVyZSBQbGF5X1NvbmcgKFR1bmUgOiBTb25nKSBpcwogICBiZWdpbgogICAgICBFbmdpbmUuU29uZ19TdGFydCAoVHVuZSk7CiAgIGVuZCBQbGF5X1Nvbmc7CgogICBmdW5jdGlvbiBCdXN5IHJldHVybiBCb29sZWFuIGlzIChFbmdpbmUuSXNfQnVzeSk7CgogICBmdW5jdGlvbiBCbG9ja3NfRmlsbGVkIHJldHVybiBVbnNpZ25lZF8zMiBpcyAoRmlsbGVkKTsKICAgZnVuY3Rpb24gTGF0ZV9GaWxscyByZXR1cm4gVW5zaWduZWRfMzIgaXMgKExhdGUpOwogICBmdW5jdGlvbiBDb2RlY19JRCByZXR1cm4gVW5zaWduZWRfOCBpcyAoSUQpOwoKZW5kIFRvbmVsaWJfU1RNMzJGNDsK
+with Ada.Interrupts.Names;
+with CS43L22;
+with STM32.Board;          use STM32.Board;
+with STM32.Device;         use STM32.Device;
+with STM32.DMA;            use STM32.DMA;
+with Tonelib.Render;
+
+package body Tonelib_STM32F4 is
+
+   use type System.Address;
+
+   --  Two DMA halves, interleaved L/R 16-bit (I2S Philips slot order).
+   subtype Half_Index is Natural range 0 .. Frames_Per_Half - 1;
+   --  Filled by Start before the DMA runs, so no initial value (keeps the
+   --  2 KB out of .data, i.e. out of Flash).
+   Half_0, Half_1 : Frame_Array (Half_Index);
+
+   Half_Words : constant := Frames_Per_Half * 2;  --  DMA count, halfwords
+
+   Audio_DMA        : DMA_Controller renames DMA_1;
+   Audio_DMA_Chan   : constant DMA_Channel_Selector := Channel_0;
+   Audio_DMA_Stream : constant DMA_Stream_Selector := Stream_5;
+
+   Filled, Late : Unsigned_32 := 0 with Volatile;
+   Started      : Boolean := False;
+   ID           : Unsigned_8 := 0;
+
+   ------------
+   -- Engine --
+   ------------
+
+   protected Engine with Priority => Feeder_Priority is
+      procedure Fill (Buf : System.Address);
+      procedure Note
+        (N : MIDI_Note; I : Instrument_Id; V : Velocity; P : Pan_Position);
+      procedure Note (N : MIDI_Note; I : Instrument_Id; V : Velocity);
+      procedure Release;
+      procedure Song_Start (Tune : Song);
+      function Is_Busy return Boolean;
+   private
+      R : Tonelib.Render.Renderer;
+   end Engine;
+
+   protected body Engine is
+
+      procedure Fill (Buf : System.Address) is
+      begin
+         case Output is
+            when Stereo =>
+               declare
+                  Frames : Frame_Array (Half_Index) with
+                    Import, Address => Buf;
+               begin
+                  Tonelib.Render.Fill_Frames (R, Frames);
+               end;
+            when Mono_Downmix =>
+               --  Render N mono samples into the first half of the
+               --  buffer, then spread them to L/R from the end down
+               --  (slot 2k and 2k+1 never overwrite an unread sample k).
+               declare
+                  Slots : Sample_Array (0 .. 2 * Frames_Per_Half - 1) with
+                    Import, Address => Buf;
+                  Mono  : Sample_Array (Half_Index) with
+                    Import, Address => Buf;
+               begin
+                  Tonelib.Render.Fill_Samples (R, Mono);
+                  for K in reverse Half_Index loop
+                     Slots (2 * K + 1) := Slots (K);
+                     Slots (2 * K)     := Slots (K);
+                  end loop;
+               end;
+         end case;
+      end Fill;
+
+      procedure Note
+        (N : MIDI_Note; I : Instrument_Id; V : Velocity; P : Pan_Position) is
+      begin
+         Tonelib.Render.Play_Note (R, N, I, V, P);
+      end Note;
+
+      procedure Note (N : MIDI_Note; I : Instrument_Id; V : Velocity) is
+      begin
+         Tonelib.Render.Play_Note (R, N, I, V);
+      end Note;
+
+      procedure Release is
+      begin
+         Tonelib.Render.Release_All (R);
+      end Release;
+
+      procedure Song_Start (Tune : Song) is
+      begin
+         Tonelib.Render.Play_Song (R, Tune);
+      end Song_Start;
+
+      function Is_Busy return Boolean is (Tonelib.Render.Busy (R));
+
+   end Engine;
+
+   ------------------
+   -- DMA_Transfer --
+   ------------------
+
+   protected DMA_Transfer with
+     Interrupt_Priority => System.Interrupt_Priority'Last
+   is
+      procedure Start;
+      entry Wait_Complete (Free : out System.Address);
+      function In_Flight return System.Address;
+   private
+      procedure Handler with
+        Attach_Handler => Ada.Interrupts.Names.DMA1_Stream5_Interrupt;
+      Completed : Boolean := False;
+   end DMA_Transfer;
+
+   protected body DMA_Transfer is
+
+      procedure Start is
+         Config : DMA_Stream_Configuration;
+      begin
+         Enable_Clock (Audio_DMA);
+         Config.Channel                      := Audio_DMA_Chan;
+         Config.Direction                    := Memory_To_Peripheral;
+         Config.Increment_Peripheral_Address := False;
+         Config.Increment_Memory_Address     := True;
+         Config.Peripheral_Data_Format       := HalfWords;
+         Config.Memory_Data_Format           := HalfWords;
+         Config.Operation_Mode               := Circular_Mode;
+         Config.Priority                     := Priority_High;
+         Config.FIFO_Enabled                 := False;
+         Config.FIFO_Threshold               :=
+           FIFO_Threshold_Full_Configuration;
+         Config.Memory_Burst_Size            := Memory_Burst_Single;
+         Config.Peripheral_Burst_Size        := Peripheral_Burst_Single;
+         Configure (Audio_DMA, Audio_DMA_Stream, Config);
+
+         Configure_Data_Flow
+           (Audio_DMA, Audio_DMA_Stream,
+            Source      => Half_0'Address,
+            Destination => Audio_I2S.Data_Register_Address,
+            Data_Count  => Half_Words);
+
+         Enable_Interrupt
+           (Audio_DMA, Audio_DMA_Stream, Transfer_Complete_Interrupt);
+
+         Configure_Double_Buffered_Mode
+           (This              => Audio_DMA,
+            Stream            => Audio_DMA_Stream,
+            Buffer_0_Value    => Half_0'Address,
+            Buffer_1_Value    => Half_1'Address,
+            First_Buffer_Used => Memory_Buffer_0);
+         Enable_Double_Buffered_Mode (Audio_DMA, Audio_DMA_Stream);
+         Clear_All_Status (Audio_DMA, Audio_DMA_Stream);
+         Enable (Audio_DMA, Audio_DMA_Stream);
+      end Start;
+
+      entry Wait_Complete (Free : out System.Address) when Completed is
+      begin
+         Completed := False;
+         --  The half not being read by DMA is the one that just finished.
+         Free := (if In_Flight = Half_0'Address then Half_1'Address
+                  else Half_0'Address);
+      end Wait_Complete;
+
+      function In_Flight return System.Address is
+        (case Current_Memory_Buffer (Audio_DMA, Audio_DMA_Stream) is
+            when Memory_Buffer_0 => Half_0'Address,
+            when Memory_Buffer_1 => Half_1'Address);
+
+      procedure Handler is
+      begin
+         for Flag in DMA_Status_Flag loop
+            if Status (Audio_DMA, Audio_DMA_Stream, Flag) then
+               if Flag = Transfer_Complete_Indicated then
+                  Completed := True;
+               end if;
+               Clear_Status (Audio_DMA, Audio_DMA_Stream, Flag);
+            end if;
+         end loop;
+      end Handler;
+
+   end DMA_Transfer;
+
+   ------------
+   -- Feeder --
+   ------------
+
+   task Feeder with Priority => Feeder_Priority;
+
+   task body Feeder is
+      Free : System.Address;
+   begin
+      --  Blocks here until Start has enabled the DMA and the first half
+      --  has played.
+      loop
+         DMA_Transfer.Wait_Complete (Free);
+         Engine.Fill (Free);
+         --  If the DMA is now reading the half we just wrote, the refill
+         --  overran the 5.3 ms deadline (an audible glitch).
+         if DMA_Transfer.In_Flight = Free then
+            Late := Late + 1;
+         end if;
+         Filled := Filled + 1;
+      end loop;
+   end Feeder;
+
+   -----------
+   -- Start --
+   -----------
+
+   procedure Start (Initial_Volume : Volume := 60) is
+   begin
+      if Started then
+         return;
+      end if;
+      Started := True;
+      --  ADL: I2S3 pins PC7 (MCK) PC10 (SCK) PC12 (SD) PA4 (WS), AF6;
+      --  PLLI2S; I2S3 master TX 48 kHz 16-bit Philips with TX DMA request;
+      --  CS43L22 reset PD4 low/high; I2C1 PB6/PB9 100 kHz; codec init
+      --  (headphone, volume 0).
+      Initialize_Audio;
+      ID := Unsigned_8 (Audio_DAC.Read_ID);
+      Engine.Fill (Half_0'Address);
+      Engine.Fill (Half_1'Address);
+      DMA_Transfer.Start;
+      Audio_DAC.Set_Volume (CS43L22.Volume_Level (Initial_Volume));
+      Audio_DAC.Play;
+   end Start;
+
+   procedure Set_Volume (Level : Volume) is
+   begin
+      Audio_DAC.Set_Volume (CS43L22.Volume_Level (Level));
+   end Set_Volume;
+
+   procedure Play_Note
+     (Note : MIDI_Note; Instr : Instrument_Id; Vel : Velocity := 100) is
+   begin
+      Engine.Note (Note, Instr, Vel);
+   end Play_Note;
+
+   procedure Play_Note
+     (Note : MIDI_Note; Instr : Instrument_Id; Vel : Velocity;
+      Pan  : Pan_Position) is
+   begin
+      Engine.Note (Note, Instr, Vel, Pan);
+   end Play_Note;
+
+   procedure Release_All is
+   begin
+      Engine.Release;
+   end Release_All;
+
+   procedure Play_Song (Tune : Song) is
+   begin
+      Engine.Song_Start (Tune);
+   end Play_Song;
+
+   function Busy return Boolean is (Engine.Is_Busy);
+
+   function Blocks_Filled return Unsigned_32 is (Filled);
+   function Late_Fills return Unsigned_32 is (Late);
+   function Codec_ID return Unsigned_8 is (ID);
+
+end Tonelib_STM32F4;

@@ -1,1 +1,11 @@
-IyEvYmluL2Jhc2gKIwojIEFmdGVyICJhbHIgYnVpbGQiOiB3cml0ZSBiaW4vYXVkaW8uYmluLiBTdGFuZGFsb25lIGltYWdlIGF0IDB4MDgwMDAwMDA7CiMgcHJvZ3JhbSBpdCB3aXRoIE9wZW5PQ0QgKG9yIC4vZmxhc2guc2gpOgojICAgb3Blbm9jZCAtZiBpbnRlcmZhY2Uvc3RsaW5rLmNmZyAtZiB0YXJnZXQvc3RtMzJmNHguY2ZnIFwKIyAgICAgLWMgImluaXQ7IHJlc2V0IGhhbHQ7IHByb2dyYW0gYmluL2F1ZGlvIHZlcmlmeSByZXNldCBleGl0IgoKc2V0IC1lCmNkICIkKGRpcm5hbWUgIiQwIikiCmFybS1lYWJpLW9iamNvcHkgLU8gYmluYXJ5IGJpbi9hdWRpbyBiaW4vYXVkaW8uYmluCmFybS1lYWJpLXNpemUgYmluL2F1ZGlvIHwgdGVlIGJpbi9hdWRpby5zaXplLnR4dAo=
+#!/bin/bash
+#
+# After "alr build": write bin/audio.bin. Standalone image at 0x08000000;
+# program it with OpenOCD (or ./flash.sh):
+#   openocd -f interface/stlink.cfg -f target/stm32f4x.cfg \
+#     -c "init; reset halt; program bin/audio verify reset exit"
+
+set -e
+cd "$(dirname "$0")"
+arm-eabi-objcopy -O binary bin/audio bin/audio.bin
+arm-eabi-size bin/audio | tee bin/audio.size.txt
