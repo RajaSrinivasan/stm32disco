@@ -77,3 +77,14 @@ For simplificity, the file is **open**ed for every line and closed in this examp
 The middleware supplied by **adl** supports the data transfers:
 
 {{< include ../.codemd/sdappend.md >}}
+
+```
+00:07:29   -I-   [HEATER]  Sample 88 uptime_ms=435001 SD=OK
+00:07:34   -I-   [HEATER]  Sample 89 uptime_ms=440001 SD=OK
+16:53:09   -I-   [servic]  Unpacked Message Type : 81 Length 0d
+16:53:12   -I-   [HEATER]  Sample 90 uptime_ms=445001 SD=OK
+16:53:17   -I-   [HEATER]  Sample 91 uptime_ms=450001 SD=OK
+16:53:22   -I-   [HEATER]  Sample 92 uptime_ms=455001 SD=OK
+16:53:28   -I-   [HEATER]  Sample 93 uptime_ms=460001 SD=OK
+16:53:33   -I-   [HEATER]  Sample 94 uptime_ms=465001 SD=OK
+```

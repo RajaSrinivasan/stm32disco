@@ -2,7 +2,8 @@
 --  flash it directly with OpenOCD, no bootloader needed.
 with "../00_toolkit/toolkit.gpr";
 with "../common.gpr";
---with "../11_shared/spi_shared.gpr";
+with "../10_light/light.gpr";
+
 with "config/sdcard_log_config.gpr";
 project Sdcard_Log is
    for Languages use ("Ada");

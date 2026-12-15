@@ -37,6 +37,9 @@ with filesystem.FAT ;
 with SD_Log;
 with toolkit.spi;
 
+with toolkit.datalogs; use toolkit.datalogs;
+with services ;
+
 procedure sdapp is
 
    use type SD_Log.Status;
@@ -120,7 +123,7 @@ begin
       drop   => Ada.Strings.Right,
       pad    => ' ');
    Initialize_LEDs;
-
+   toolkit.datalogs.SetProcessor( services.processor'access );
    toolkit.spi.Initialize ;
    delay until Clock + Milliseconds (200);
 
