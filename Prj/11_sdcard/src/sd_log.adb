@@ -1,6 +1,10 @@
 with STM32.Board; use STM32.Board;
+
+-- codemd: begin segment=middleware caption="Middleware"
+-- The Ada_Drivers_Library provides several middleware components including a file system
 with File_IO; use File_IO;
 with Filesystem.FAT;
+-- codemd: end
 
 with SD_SPI;
 with SD_Volume;
@@ -22,13 +26,14 @@ package body SD_Log is
       FS_Status   : Status_Code;
    begin
       Is_Ready := False;
-   SD_SPI.Initialize (Card, Chip_Select , Card_Status);
+      SD_SPI.Initialize (Card, Chip_Select , Card_Status);
 
-   if Card_Status /= SD_SPI.OK then
-      --Turn_On( Blue_LED );
-      Result := Card_Failed;
-      return;
-   end if;
+      if Card_Status /= SD_SPI.OK then
+         --Turn_On( Blue_LED );
+         Result := Card_Failed;
+         return;
+      end if;
+
       FS_Status := SD_Volume.Mount (Card'Access, FAT_FS);
       if FS_Status /= OK then
          Result := Mount_Failed;

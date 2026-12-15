@@ -60,4 +60,20 @@ Such interactions of course presume the completion of an initialization:
 
 Most high level operations require a series of interactions with the sdcard firmware as illustrated in the initialization sequence above.
 
-## 
+## Logging to the sdcard
+
+For a file system, the **sdcard** of course is very versatile. It is often used to boot into **embedded linux** or even a desktop system like on **raspberry pi** systems. However **FAT** and its derivatives like FAT32 or NTFS are more broadly used - examples being most camera and video recording devices. The framework we have specifically supports only FAT32 file systems. 
+
+In this projectlet, the usage is very simple - append a line of text periodically to a particular file on the sdcard. This of course requires the following steps:
+
+- Mount the device for access e.g. as "/"
+- A file is created
+- A line is appended periodically
+
+For simplificity, the file is **open**ed for every line and closed in this example.
+
+{{< include ../.codemd/logsd.md >}}
+
+The middleware supplied by **adl** supports the data transfers:
+
+{{< include ../.codemd/sdappend.md >}}

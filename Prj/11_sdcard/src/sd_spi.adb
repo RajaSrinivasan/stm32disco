@@ -18,18 +18,32 @@ package body SD_SPI is
    Data_Accepted      : constant UInt8 := 16#05#;
 
 
-   CMD0   : constant UInt8 := 0;   --  GO_IDLE_STATE: software reset; with CS low, puts the card in SPI mode. Expect R1 = 16#01#
-   CMD8   : constant UInt8 := 8;   --  SEND_IF_COND: sends the supply voltage range and a check pattern (arg 16#1AA#). R7 reply;
-                                   --  an illegal-command error means a v1 card (SDSC only)
-   CMD9   : constant UInt8 := 9;   --  SEND_CSD: reads the 16-byte Card-Specific Data register (capacity, block size, timing)
-   CMD16  : constant UInt8 := 16;  --  SET_BLOCKLEN: sets the block length for SDSC (use 512); ignored by SDHC/SDXC, which are fixed at 512
-   CMD17  : constant UInt8 := 17;  --  READ_SINGLE_BLOCK: reads one block; wait for data token 16#FE#, then 512 bytes + 2 CRC bytes
-   CMD24  : constant UInt8 := 24;  --  WRITE_BLOCK: writes one block; send token 16#FE#, 512 bytes, 2 CRC bytes,
-                                   --  then data response (and 16#1F#) = 16#05#, then wait while busy (MISO low)
-   CMD55  : constant UInt8 := 55;  --  APP_CMD: tells the card the next command is an application-specific (ACMD) command
-   CMD58  : constant UInt8 := 58;  --  READ_OCR: reads the OCR register (R3); bit 30 (CCS) = 1 means SDHC/SDXC, which uses block addressing
-   ACMD41 : constant UInt8 := 41;  --  SD_SEND_OP_COND: send after CMD55 to start initialization. Use arg 16#4000_0000# (HCS)
-                                   --  to allow SDHC; repeat until R1 = 16#00# (card leaves idle)
+
+   -- codemd: begin segment=sdcmds caption="Commands to the sdcard"
+   CMD0   : constant UInt8 := 0;    --  GO_IDLE_STATE: software reset; with CS low, 
+                                    --  puts the card in SPI mode. Expect R1 = 16#01#
+   CMD8   : constant UInt8 := 8;    --  SEND_IF_COND: sends the supply voltage range 
+                                    --  and a check pattern (arg 16#1AA#). R7 reply;
+                                    --  an illegal-command error means a v1 card (SDSC only)
+   CMD9   : constant UInt8 := 9;    --  SEND_CSD: reads the 16-byte Card-Specific Data register
+                                    --   (capacity, block size, timing)
+   CMD16  : constant UInt8 := 16;   --  SET_BLOCKLEN: sets the block length for SDSC (use 512); 
+                                    -- ignored by SDHC/SDXC, which are fixed at 512
+   CMD17  : constant UInt8 := 17;   --  READ_SINGLE_BLOCK: reads one block; wait for 
+                                    --  data token 16#FE#, then 512 bytes + 2 CRC bytes
+   CMD24  : constant UInt8 := 24;   --  WRITE_BLOCK: writes one block; send token 16#FE#, 
+                                    --  512 bytes, 2 CRC bytes,
+                                    --  then data response (and 16#1F#) = 16#05#, 
+                                    --  then wait while busy (MISO low)
+   CMD55  : constant UInt8 := 55;   --  APP_CMD: tells the card the next command is 
+                                    --  an application-specific (ACMD) command
+   CMD58  : constant UInt8 := 58;   --  READ_OCR: reads the OCR register (R3); 
+                                    --  bit 30 (CCS) = 1 means SDHC/SDXC, which uses 
+                                    --  block addressing
+   ACMD41 : constant UInt8 := 41;   --  SD_SEND_OP_COND: send after CMD55 to start initialization. 
+                                    --  Use arg 16#4000_0000# (HCS)
+                                    --  to allow SDHC; repeat until R1 = 16#00# (card leaves idle)
+   -- codemd: end
 
 -- The usual order is CMD0, then CMD8, then CMD55 and ACMD41 repeated until ready, 
 -- then CMD58 to check CCS, then CMD16 for SDSC cards only. 
@@ -49,7 +63,7 @@ package body SD_SPI is
    procedure Dummy_Clocks (Count : Positive);
    procedure Release_Bus(This : in out SD_Card);
    function CRC7 (Data : UInt8_Array) return UInt8;
-   function Send_Command (This : in out SD_Card ;Cmd : UInt8; Arg : UInt32) return UInt8;
+   function Send_Command (This : in out SD_Card ; Cmd : UInt8; Arg : UInt32) return UInt8;
    function Read_UInt32 return UInt32;
    function Wait_For_Token
      (Token : UInt8; Budget : Time_Span) return Boolean;
@@ -71,20 +85,12 @@ package body SD_SPI is
       end loop;
    end Delay_Ms;
 
-   --------------
-   -- Transfer --
-   --------------
-
    function Transfer (Outgoing : UInt8) return UInt8 is
       Incoming : UInt8;
    begin
       Transmit_Receive (SPI_2, Outgoing, Incoming);
       return Incoming;
    end Transfer;
-
-   ------------------
-   -- Dummy_Clocks --
-   ------------------
 
    procedure Dummy_Clocks (Count : Positive) is
       Dummy : UInt8;
@@ -102,10 +108,6 @@ package body SD_SPI is
       toolkit.spi.Deselect_Device( This.Chip_Select.all );
       Dummy_Clocks (1);
    end Release_Bus;
-
-   ----------
-   -- CRC7 --
-   ----------
 
    function CRC7 (Data : UInt8_Array) return UInt8 is
       CRC : UInt8 := 0;
@@ -131,7 +133,7 @@ package body SD_SPI is
    end CRC7;
 
 
-   -- codemd: begin segment=sdcommand caption="Send an SD command frame in SPI mode"
+   -- codemd: begin segment=sdsendcmd caption="Send an SD command frame in SPI mode"
    function Send_Command (This : in out SD_Card; Cmd : UInt8; Arg : UInt32) return UInt8 is
       Frame : UInt8_Array (1 .. 6);
       R1    : UInt8;
@@ -291,7 +293,7 @@ package body SD_SPI is
          end;
       end if;
    end Read_CSD;
-
+   -- codemd: begin segment=sdinit caption="Initialization for the sdcard"
    procedure Initialize (This : in out SD_Card;
                          cs : access stm32.gpio.gpio_point ; 
                          Status : out SD_Status) is
@@ -318,6 +320,7 @@ package body SD_SPI is
       --  At least 74 clocks with CS high and DI held high (0xFF).
       Dummy_Clocks (10);
 
+      -- codemd: skipbegin
       R1 := 16#FF#;
       for Attempt in 1 .. 10 loop
          R1 := Send_Command (This,CMD0, 0);
@@ -328,13 +331,6 @@ package body SD_SPI is
 
       if R1 /= R1_Idle then
          Status := R1_To_Status (R1);
-         --  if R1 = 16#FF# then
-         --     Turn_On (Orange_LED);     --  no reply at all: MISO floating/high, no power, or CS wrong
-         --  elsif R1 = 16#00# then
-         --     Turn_On (Blue_LED);    --  MISO stuck low
-         --  else
-         --     Turn_On (Red_LED);   --  card answered, but with an error bit set
-         --  end if;
          toolkit.logs.logger.Put_Line ("R1 " & R1'Image , level => toolkit.logs.INFORMATIONAL, source => "INITIA");
          if Status = OK then
             Status := Unexpected_Response;
@@ -369,7 +365,7 @@ package body SD_SPI is
       else
          Arg := 0;
       end if;
-
+      --codemd: skipend
       declare
          Deadline : constant Time := Clock + Milliseconds (1000);
          Ready    : Boolean := False;
@@ -382,7 +378,7 @@ package body SD_SPI is
                This.Last := Status;
                return;
             end if;
-
+   -- codemd: skipbegin
             R1 := Send_Command (This,ACMD41, Arg);
             Release_Bus(This);
             if R1 = 0 then
@@ -398,6 +394,7 @@ package body SD_SPI is
                return;
             end if;
             Delay_Ms (10);
+   -- codemd: skipend
          end loop;
 
          if not Ready then
@@ -446,7 +443,7 @@ package body SD_SPI is
       Status := OK;
       This.Last := Status;
    end Initialize;
-
+   -- codemd: end
 
    function Last_Status (This : SD_Card) return SD_Status is
    begin
