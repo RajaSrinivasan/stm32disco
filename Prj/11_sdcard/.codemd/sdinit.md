@@ -42,68 +42,55 @@ File : sd_spi.adb
 0378 |                This.Last := Status;
 0379 |                return;
 0380 |             end if;
-0381 | 
-0382 |             R1 := Send_Command (This,ACMD41, Arg);
-0383 |             Release_Bus(This);
-0384 |             if R1 = 0 then
-0385 |                Ready := True;
-0386 |                exit;
-0387 |             elsif R1 = 16#FF# then
-0388 |                Status := Timeout;
-0389 |                This.Last := Status;
-0390 |                return;
-0391 |             elsif (R1 and R1_Illegal_Command) /= 0 then
-0392 |                Status := Unsupported_Card;
-0393 |                This.Last := Status;
-0394 |                return;
-0395 |             end if;
-0396 |             Delay_Ms (10);
-0397 |          end loop;
-0398 | 
-0399 |          if not Ready then
-0400 |             Status := Timeout;
-0401 |             This.Last := Status;
-0402 |             return;
-0403 |          end if;
-0404 |       end;
-0405 | 
-0406 |       R1 := Send_Command (This,CMD58, 0);
-0407 |       if R1 = 16#FF# then
-0408 |          Release_Bus(This);
-0409 |          Status := Timeout;
-0410 |          This.Last := Status;
-0411 |          return;
-0412 |       elsif R1 /= 0 then
-0413 |          Release_Bus(This);
-0414 |          Status := R1_To_Status (R1);
-0415 |          This.Last := Status;
-0416 |          return;
-0417 |       end if;
-0418 | 
-0419 |       OCR := Read_UInt32;
-0420 |       Release_Bus(This);
-0421 | 
-0422 |       --  CCS is bit 30 of OCR; set means SDHC/SDXC block addressing.
-0423 |       This.Block_Addr := Version = 2 and then (OCR and HCS_Arg) /= 0;
-0424 | 
-0425 |       if not This.Block_Addr then
-0426 |          R1 := Send_Command (This,CMD16, 512);
-0427 |          Release_Bus(This);
-0428 |          if R1 /= 0 then
-0429 |             Status := R1_To_Status (R1);
-0430 |             This.Last := Status;
-0431 |             return;
-0432 |          end if;
-0433 |       end if;
-0434 | 
-0435 |       This.Ready := True;
-0436 |       Read_CSD (This);
-0437 | 
-0438 |       --  Raise the bus clock now that the card is in transfer state.
-0439 | 
-0440 |       toolkit.spi.Set_Prescaler (BRP_4);
-0441 | 
-0442 |       Status := OK;
-0443 |       This.Last := Status;
-0444 |    end Initialize;
+
+...skipped...
+
+0398 |          end loop;
+0399 | 
+0400 |          if not Ready then
+0401 |             Status := Timeout;
+0402 |             This.Last := Status;
+0403 |             return;
+0404 |          end if;
+0405 |       end;
+0406 | 
+0407 |       R1 := Send_Command (This,CMD58, 0);
+0408 |       if R1 = 16#FF# then
+0409 |          Release_Bus(This);
+0410 |          Status := Timeout;
+0411 |          This.Last := Status;
+0412 |          return;
+0413 |       elsif R1 /= 0 then
+0414 |          Release_Bus(This);
+0415 |          Status := R1_To_Status (R1);
+0416 |          This.Last := Status;
+0417 |          return;
+0418 |       end if;
+0419 | 
+0420 |       OCR := Read_UInt32;
+0421 |       Release_Bus(This);
+0422 | 
+0423 |       --  CCS is bit 30 of OCR; set means SDHC/SDXC block addressing.
+0424 |       This.Block_Addr := Version = 2 and then (OCR and HCS_Arg) /= 0;
+0425 | 
+0426 |       if not This.Block_Addr then
+0427 |          R1 := Send_Command (This,CMD16, 512);
+0428 |          Release_Bus(This);
+0429 |          if R1 /= 0 then
+0430 |             Status := R1_To_Status (R1);
+0431 |             This.Last := Status;
+0432 |             return;
+0433 |          end if;
+0434 |       end if;
+0435 | 
+0436 |       This.Ready := True;
+0437 |       Read_CSD (This);
+0438 | 
+0439 |       --  Raise the bus clock now that the card is in transfer state.
+0440 | 
+0441 |       toolkit.spi.Set_Prescaler (BRP_4);
+0442 | 
+0443 |       Status := OK;
+0444 |       This.Last := Status;
+0445 |    end Initialize;
 ```

@@ -51,12 +51,6 @@ procedure sdapp is
    File_Path : constant String := "/sd/SAMPLES.CSV";
    Header    : constant String := "sample,uptime_ms" & ASCII.LF;
 
-   AppNamePath : constant String := "/sd/APPNAME.TXT" ;
-   AppNamePathLC : constant String := "/sd/appname.txt" ;
-   AppNameLine : String(1..40) := (others => '?' ); AppNameLen : file_io.File_Size := 0 ;
-
-   AppName : toolkit.logs.Source_Name_Type := "......";
-
    Status : SD_Log.Status;
    Sample : Natural := 0;
    Start  : Time;
@@ -71,14 +65,19 @@ procedure sdapp is
    function Img (Value : Natural) return String is
      (Trim (Value'Image, Ada.Strings.Left));
 
+   -- codemd: begin segment=sdappload caption="Read the app name from a file"
    procedure LoadAppName is
       use file_io ;
+      AppNamePath : constant String := "/sd/APPNAME.TXT" ;
+      AppNamePathLC : constant String := "/sd/appname.txt" ;
+      AppNameLine : String(1..40) := (others => '?' ); AppNameLen : file_io.File_Size := 0 ;
+
       Code   : file_io.Status_Code;
       appnameFile : file_io.File_Descriptor ;
       appnamePtr : Integer ;
       mynamePtr : Integer := 1 ;
    begin
-      Code := file_io.Open (appnameFile, AppNamePathLC , file_io.Read_Only);
+      Code := file_io.Open (appnameFile, AppNamePath , file_io.Read_Only);
       if Code /= file_io.OK
       then
          Log( "Unable to open AppName file");
@@ -95,6 +94,8 @@ procedure sdapp is
       then
          Log("Missing Keyword") ;
       else
+         -- Extract the Appname
+         -- codemd: skipbegin
          appnamePtr := 10 ;
          loop
             if AppNameLine(appnamePtr) /= '?'
@@ -111,10 +112,11 @@ procedure sdapp is
                exit ;
             end if ;
          end loop ;
+         -- codemd: skipend
       end if ;
       file_io.Close( appnameFile );
    end LoadAppName;
-
+   -- codemd: end
 begin
 
    Move

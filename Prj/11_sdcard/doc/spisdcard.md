@@ -28,7 +28,9 @@ This leads to the following connection diagram:
 
 - The software to drive this architecture has the basic **spi** layers, **sdcard** interactions and at the highest layer - the handling of the ***volume*** and a ***filesystem***.
   
-- The application will be simple just writing a line of output to the sdcard periodically and also logging the data using the serial port logging tool used in this project.
+- The application **sdcard_log** will be simple just writing a line of output to the sdcard periodically and also logging the data using the serial port logging tool used in this project.
+
+- The application **sdapp** just leverages the projectlet **light** to add the ability to receive a time update message from the host. It also illustrates reading from the sdcard; a simple file containing the application name is read in.
 
 ## Interfacing with the SPI
 
@@ -44,7 +46,7 @@ Since the bus can potentially accommodate multiple members, for each transaction
 
 {{< include ../.codemd/seldesel.md >}}
 
-## sdcard Specific interactions
+### sdcard Specific interactions
 
 The protocol for the microsdcards includes several commands:
 
@@ -77,6 +79,16 @@ For simplificity, the file is **open**ed for every line and closed in this examp
 The middleware supplied by **adl** supports the data transfers:
 
 {{< include ../.codemd/sdappend.md >}}
+
+### Loading the app name from the sdcard
+
+Once the sdcard is mounted as a volume, loading data from a file becomes fairly trivial. Note that the FAT file system is case agnostic in file and directory names as easily confirmed in the example:
+
+{{< include ../.codemd/sdappload.md >}}
+
+### Date and Time
+
+As the following log illustrates, addition the ability to receive a time update message from a host is easily incorporated from the earlier projectlet **light**. 
 
 ```
 00:07:29   -I-   [HEATER]  Sample 88 uptime_ms=435001 SD=OK
