@@ -175,17 +175,20 @@ jobs:
             ci-logs/
             Prj/99_doc/src/public
 
+  # Assemble the site and upload it. Deploy is a separate job so a failed
+  # deploy can be re-run without uploading a second github-pages artifact.
+  # actions/deploy-pages lists artifacts in the same job that just uploaded
+  # them; that list has missed a finalized github-pages artifact (runs
+  # 49903475337 and 49836281357). The next job starts only after this upload
+  # job has finished.
   pages:
     needs: [generatedocs]
     if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -197,8 +200,8 @@ jobs:
           path: ${{ github.workspace }}
 
       # Same copy as the GitLab pages job. This job stays on the GitHub-hosted
-      # runner so actions/deploy-pages can publish the site; the GitLab job's
-      # alpine image has no Pages deployment client.
+      # runner so the Pages actions can run; the GitLab job's alpine image has
+      # no Pages deployment client.
       - name: Assemble public directory
         run: |
           set -o pipefail
@@ -225,6 +228,20 @@ jobs:
         with:
           path: public
 
+  deploy:
+    needs: [pages]
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
