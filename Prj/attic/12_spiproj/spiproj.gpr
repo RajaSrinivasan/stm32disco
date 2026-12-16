@@ -1,5 +1,5 @@
-with "../00_toolkit/toolkit.gpr";
-with "../common.gpr" ;
+with "../../00_toolkit/toolkit.gpr";
+with "../../common.gpr" ;
 with "config/spiproj_config.gpr";
 project Spiproj is
    for Languages use ("Ada" , "C" );

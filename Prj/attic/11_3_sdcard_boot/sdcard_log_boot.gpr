@@ -2,8 +2,8 @@
 --  in the application window at 0x08010000 behind the 11_2 bootloader.
 --  ../11_shared/ld/app_rom.ld replaces the runtime's common-ROM.ld, so
 --  build with -XLOADER=USER (alire.toml sets it for alr build).
-with "../00_toolkit/toolkit.gpr";
-with "../common.gpr";
+with "../../00_toolkit/toolkit.gpr";
+with "../../common.gpr";
 with "../11_shared/spi_shared.gpr";
 with "config/sdcard_log_boot_config.gpr";
 project Sdcard_Log_Boot is

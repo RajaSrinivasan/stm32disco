@@ -19,5 +19,6 @@ pushd 10_light/messages ; source build.sh ; popd
 pushd 10_light ; alr build ; popd
 pushd 11_sdcard ; alr build ; popd
 
-#pushd 12_spiproj/messages ; source build.sh ; popd
-#pushd 12_spiproj ; ( alr build && alr exec -- ./build_images.sh ) || exit 1 ; popd
+# 12_spiproj is in attic/12_spiproj and is not built.
+#pushd attic/12_spiproj/messages ; source build.sh ; popd
+#pushd attic/12_spiproj ; ( alr build && alr exec -- ./build_images.sh ) || exit 1 ; popd
