@@ -23,7 +23,9 @@ with Interfaces;              use Interfaces;
 with Interfaces.C;            use Interfaces.C;
 
 with HAL;         use HAL;
-with STM32.Board; use STM32.Board;
+with STM32.Board;  use STM32.Board;
+with STM32.Device; use STM32.Device;
+with STM32.GPIO;   use STM32.GPIO;
 
 with toolkit.led.health;
 pragma Elaborate (toolkit.led.health);
@@ -33,6 +35,7 @@ with toolkit.rtclsi;
 with toolkit.messages; use toolkit.messages;
 with toolkit.datalogs; use toolkit.datalogs;
 pragma Elaborate (toolkit.datalogs);
+with toolkit.spi;
 
 with BME280; use BME280;
 with SPI_Bus;
@@ -49,6 +52,8 @@ procedure Weather is
 
    Period : constant Time_Span := Seconds (10);
 
+   --  PD8 is the BME280 chip-select (library-level aliased GPIO_Point).
+   BME_CS    : GPIO_Point renames PD8;
    Sensor    : BME280_Sensor;
    BME_Error : Boolean;
 
@@ -106,9 +111,10 @@ begin
    Initialize_LEDs;
 
    SPI_Bus.Initialize;
+   toolkit.spi.Initialize_Cs (BME_CS'Access);
 
    -- codemd: begin segment=weatherinit caption="Bring up the BME280 and the SD card"
-   Initialize (Sensor, BME_Error);
+   Initialize (Sensor, BME_CS'Access, BME_Error);
    if BME_Error or else Get_Chip_ID (Sensor) /= Chip_ID (Expected_Chip_ID) then
       Log ("BME280 init failed. chip id "
            & Get_Chip_ID (Sensor)'Image, CRITICAL);
