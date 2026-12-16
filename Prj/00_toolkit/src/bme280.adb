@@ -1,9 +1,13 @@
 with STM32.Device; use STM32.Device;
 with STM32.SPI;    use STM32.SPI;
+with stm32.board ; use stm32.board ;
 
-with SPI_Bus;
+with toolkit.spi ;
+with toolkit.logs ;
 
 package body BME280 is
+
+   Chip_Select : access stm32.GPIO.GPIO_Point ;
 
    Reg_Id        : constant UInt8 := 16#D0#;
    Reg_Reset     : constant UInt8 := 16#E0#;
@@ -95,10 +99,11 @@ package body BME280 is
    begin
       --  The BME280 treats the transaction as a read when bit 7 of the
       --  first byte is set (same convention as the library BMP280 driver).
-      SPI_Bus.Select_BME;
+      -- TOOLKIT.SPI.SELECT_Device(Chip_SELECT.ALL);
+      toolkit.spi.Select_Device(Chip_Select.all);
       Ignored := Transfer (Addr or 16#80#);
       Value := Transfer (16#00#);
-      SPI_Bus.Deselect_BME;
+      TOOLKIT.SPI.DESELECT_Device(Chip_SELECT.ALL);
       return Value;
    end Read_Register;
    -- codemd: end
@@ -111,10 +116,10 @@ package body BME280 is
       Ignored : UInt8;
       pragma Unreferenced (Ignored);
    begin
-      SPI_Bus.Select_BME;
+      TOOLKIT.SPI.SELECT_Device(Chip_SELECT.ALL);
       Ignored := Transfer (Addr and 16#7F#);
       Ignored := Transfer (Data);
-      SPI_Bus.Deselect_BME;
+      TOOLKIT.SPI.DESELECT_Device(Chip_SELECT.ALL);
    end Write_Register;
 
    ----------------
@@ -125,12 +130,12 @@ package body BME280 is
       Ignored : UInt8;
       pragma Unreferenced (Ignored);
    begin
-      SPI_Bus.Select_BME;
+      TOOLKIT.SPI.SELECT_Device(Chip_SELECT.ALL);
       Ignored := Transfer (Addr or 16#80#);
       for I in Data'Range loop
          Data (I) := Transfer (16#00#);
       end loop;
-      SPI_Bus.Deselect_BME;
+      TOOLKIT.SPI.DESELECT_Device(Chip_SELECT.ALL);
    end Read_Burst;
 
    ------------------
@@ -296,20 +301,23 @@ package body BME280 is
       return UInt32 (V / 4096);
    end Compensate_Humidity;
 
-   ----------------
-   -- Initialize --
-   ----------------
+
 
    procedure Initialize
      (This  : in out BME280_Sensor;
+      cs : access stm32.GPIO.GPIO_Point ;
       Error : out Boolean)
    is
       Id : UInt8;
    begin
       This.Ready := False;
+      Chip_Select := cs ;
+  
       Id := Read_Register (Reg_Id);
       if Id /= Expected_Chip_ID then
          Error := True;
+         toolkit.logs.logger.Put_Line
+               ("ID Register " & Id'Image , source => "BMEINI");
          return;
       end if;
       Read_Trim (This);

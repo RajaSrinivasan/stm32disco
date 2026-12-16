@@ -12,8 +12,11 @@
 
 with HAL;        use HAL;
 with Interfaces; use Interfaces;
+with STM32.GPIO; use STM32.GPIO ;
 
 package BME280 is
+
+
 
    Expected_Chip_ID : constant UInt8 := 16#60#;
 
@@ -46,6 +49,7 @@ package BME280 is
 
    procedure Initialize
      (This  : in out BME280_Sensor;
+      CS : access stm32.GPIO.GPIO_Point ;
       Error : out Boolean);
    --  Uses SPI_Bus.Select_BME / Deselect_BME and SPI_2. Fails unless the
    --  chip-ID register 16#D0# (read bit already set) returns 16#60#.
@@ -103,6 +107,7 @@ private
 
    type BME280_Sensor is limited record
       Ready  : Boolean := False;
+
       T_Fine : Integer_32 := 0;
       Dig_T1 : Integer_32 := 0;
       Dig_T2 : Integer_32 := 0;

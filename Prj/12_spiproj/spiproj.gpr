@@ -11,7 +11,7 @@ project Spiproj is
    for Object_Dir use "obj/" & Spiproj_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("weather.adb");
+   for Main use ("weather.adb","sdcardio.adb","ambience.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use common.Compiler_Switches ;
@@ -23,8 +23,8 @@ project Spiproj is
    --  (alire.toml sets it for alr build). Paths are relative to the
    --  object directory obj/<profile>.
    package Linker is
-      for Default_Switches ("Ada") use
-        ("-Wl,-T,../../ld/app_rom.ld",
+      for Default_Switches ("Ada") use -- "-Wl,-T,../../ld/app_rom.ld",
+        (
          "-Wl,--gc-sections",
          "-Wl,-Map=../../bin/weather.map");
    end Linker;

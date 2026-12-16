@@ -2,3 +2,6 @@
 /bin/
 /alire/
 /config/
+
+/.quarto/
+**/*.quarto_ipynb
