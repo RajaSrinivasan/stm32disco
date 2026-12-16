@@ -14,15 +14,43 @@ CSV file and keeps the board RTC in step by sending `Msg_DateTime`.
 
 ## Wiring
 
-| Signal     | Pin  | Notes |
-|------------|------|-------|
-| SPI2 SCK   | PB13 | AF5 |
-| SPI2 MISO  | PB14 | AF5, 10k pull-up |
-| SPI2 MOSI  | PB15 | AF5 |
-| microSD CS | PB12 | push-pull, idle high, 10k pull-up |
-| BME280 CS  | PD8  | push-pull, idle high, 10k pull-up. **Was PB11 in spiproj**: PB11 is USART3 RX for the binary log here |
+| Signal | Discovery pin | Header | Goes to | Notes |
+|--------|---------------|--------|---------|-------|
+| 5 V supply | 5V | P2-3 (also P2-4) | microSD module VCC | **SD module only.** Its on-board AMS1117 regulator makes 3.3 V |
+| 3.3 V supply | 3V | P2-5 (also P2-6) | BME280 VCC | **BME280 only, never 5 V** (absolute max 4.25 V) |
+| GND | GND | P1-49 | SD GND, BME280 GND, adapter GND | one common ground |
+| SPI2 SCK | PB13 | P1-37 | SD SCK, BME280 SCL/SCK | AF5 |
+| SPI2 MISO | PB14 | P1-38 | SD MISO, BME280 SDO | AF5 |
+| SPI2 MOSI | PB15 | P1-39 | SD MOSI, BME280 SDA/SDI | AF5 |
+| microSD CS | PB12 | P1-36 | SD CS | push-pull output, idle high |
+| BME280 CS | PD8 | P1-40 | BME280 CSB | push-pull output, idle high. **Was PB11 in spiproj**: PB11 is USART3 RX for the binary log here |
+| Text log TX | PA2 | P1-14 | USB-serial adapter RXD | USART2, 115200 8N1 |
+| Text log RX | PA3 | P1-13 | USB-serial adapter TXD | USART2 |
+| Binary log TX | PB10 | P1-34 | USB-serial adapter #2 RXD | USART3, nanopb records to the Linux companion |
+| Binary log RX | PB11 | P1-35 | USB-serial adapter #2 TXD | USART3 |
 
-Both breakouts run from 3.3 V.
+Header pin numbers are from ST UM1472 (STM32F4DISCOVERY).
+
+**Power: two separate supply rails.** The microSD module (the common 6-pin
+kind with an AMS1117 3.3 V regulator and a level shifter) is powered from the
+Discovery **5V** pin. Powering it from 3V failed CMD0 (tested 2026-12-07). The
+purple BME280 breakout is powered from the Discovery **3V** pin **only**: its
+absolute maximum is 4.25 V, so never connect it to 5 V. The two rails are
+separate wires; only ground is shared.
+
+| Module | Supply from Discovery | Voltage | Note |
+|--------|-----------------------|---------|------|
+| microSD module | 5V (P2-3 / P2-4) | 5.0 V | own AMS1117 regulator and level shifter; 3V fails CMD0 |
+| BME280 | 3V (P2-5 / P2-6) | 3.3 V | **3.3 V only, never 5 V** (absolute max 4.25 V) |
+| USB-serial adapter(s) | none, GND only | 3.3 V logic | USB powers it; leave its 3V3 pin unconnected; do not use a 5 V adapter |
+| All modules | GND (P1-49) | 0 V | one common ground |
+
+**Pull-ups.** In the code (`src/spi_bus.adb`) the SPI2 pins PB13/PB14/PB15 are
+configured `Floating`, and the two chip-select outputs PB12 and PD8 use the
+STM32's internal pull-up. External 10 kΩ pull-ups to 3.3 V on MISO or the
+chip-selects are optional; the code does not rely on them.
+
+![STM32F4 Discovery with the microSD module and the BME280 on separate 5 V and 3.3 V rails](doc/wiring_both.svg)
 
 ## Packages
 
