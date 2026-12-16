@@ -1,5 +1,17 @@
 # Enabled by AI
 
-The chapters that follow continue the same line of work: **Ada** applications on the **STM32F4 Discovery** board, built with the [Ada Drivers Library](https://github.com/AdaCore/Ada_Drivers_Library.git) and **Alire**. They remain bare metal projectlets in the same style as the earlier ones. What distinguishes this section is that these projectlets were developed with the assistance of AI tools.
+The chapters that follow continue the same line of work: **Ada** applications on the **STM32F4 Discovery** board, 
+built with the [Ada Drivers Library](https://github.com/AdaCore/Ada_Drivers_Library.git) and **Alire**. 
+They remain bare metal projectlets in the same style as the earlier ones. 
+What distinguishes this section is that these projectlets were developed with the assistance of AI tools.
 
-A few of the newer chapters are not yet complete and will appear here shortly. The earlier projectlets remain the foundation; this section builds on that base.
+Earlier projectlets leveraged tools such as [**ChatGPT**](https://chatgpt.com/) and [**Claude**](https://claude.ai/) as smart 
+search engines. The open source models used were extremely useful but left the actual engineering to the human. The results were
+acceptable with occasional glitches.
+
+Later projectlets relied on 
+[**grok**](https://grok.com/product/grok?utm_source=google_paid&utm_medium=paid&utm_campaign=grok_web_search_brand_en_us_exactphrase_vbb_brand&utm_term=grokai&utm_content=829818266336&cc_gclid=Cj0KCQiAionZBhDdARIsAF_NKo0pvmUc_I4p0q6C5r1NoMCpZYSolWM0AxV1eeKvzyRL35B1sMHSoGMaAp2REALw_wcB&gad_source=1&gad_campaignid=24404466416&gclid=Cj0KCQiAionZBhDdARIsAF_NKo0pvmUc_I4p0q6C5r1NoMCpZYSolWM0AxV1eeKvzyRL35B1sMHSoGMaAp2REALw_wcB)
+heavily to architect and compose the applications. The generated code when married to the hardware exposed some challenges and thus
+they were rearchitected to fit into the framework adapted by this book.
+
+Overall the ability of the AI tools is remarkable particularly if used in the proper role.
