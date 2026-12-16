@@ -1,5 +1,5 @@
-with "../00_toolkit/toolkit.gpr";
-with "../common.gpr" ;
+with "../../00_toolkit/toolkit.gpr";
+with "../../common.gpr" ;
 with "config/weather_config.gpr";
 
 project Weather is

@@ -1,6 +1,7 @@
 #!/bin/bash
 #
-# Build the 11_x split of 12_spiproj (CI job build_11x):
+# Not run by CI. The 11_x projects live next to this script under Prj/attic.
+# Build the 11_x split of 12_spiproj:
 #   11_0_sdcard        SD card logger, standalone at 0x08000000
 #   11_1_weather       BME280 weather sensor, standalone at 0x08000000
 #   11_2_bootloader    SD-card bootloader, flash sectors 0-3
@@ -12,8 +13,8 @@
 export PATH=$PATH:$HOME/bin
 cd "$(dirname "$0")" || exit 1
 alr -n toolchain --select gnat_arm_elf
-pushd .. ; source setup.sh ; popd
-( cd 00_toolkit && alr -n build ) || exit 1
+pushd ../.. ; source setup.sh ; popd
+( cd ../00_toolkit && alr -n build ) || exit 1
 
 for p in 11_0_sdcard 11_1_weather 11_2_bootloader 11_3_sdcard_boot 11_4_weather_boot
 do

@@ -1,7 +1,9 @@
 # GitHub Actions equivalent of .gitlab-ci.yml.
 #
-# GitLab files and scripts are unchanged. Submodule URLs are rewritten only in
-# the job workspace (see .github/scripts/init-submodules.sh).
+# Submodule URLs are rewritten only in the job workspace
+# (see .github/scripts/init-submodules.sh). .gitmodules no longer lists fatfs.
+# GitLab's job list is unchanged: buildapp runs Prj/buildall.sh, which builds
+# 11_sdcard and does not build the projects under Prj/attic.
 #
 # Images (anonymous pull verified against the GitLab registry):
 #   registry.gitlab.com/rajasrinivasan/devops:latest
@@ -75,14 +77,6 @@ jobs:
           path: |
             ci-logs/
             Prj/99_doc
-            Prj/12_spiproj/bin/bootloader
-            Prj/12_spiproj/bin/bootloader.bin
-            Prj/12_spiproj/bin/bootloader.map
-            Prj/12_spiproj/bin/weather
-            Prj/12_spiproj/bin/weather.bin
-            Prj/12_spiproj/bin/weather.map
-            Prj/12_spiproj/bin/weather.crc32.txt
-            Prj/12_spiproj/bin/bootstrap
             !Prj/99_doc/**/*.png
             !Prj/99_doc/**/*.jpg
             !Prj/99_doc/**/*.jpeg
@@ -93,48 +87,8 @@ jobs:
             !Prj/99_doc/**/*.tiff
             !Prj/99_doc/**/*.svg
 
-  # Same stage as buildapp in .gitlab-ci.yml, so this runs beside it and the
-  # next stage waits for both.
-  build_11x:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    container:
-      image: registry.gitlab.com/rajasrinivasan/devops:latest
-      options: --user root
-    env:
-      HOME: /root
-      PATH: /root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: false
-
-      - name: Rewrite submodule URLs and initialize gitlinks
-        run: bash .github/scripts/init-submodules.sh
-
-      - name: Build the 11_x projects
-        run: |
-          set -o pipefail
-          mkdir -p ci-logs
-          (cd Prj ; bash ./build11x.sh) 2>&1 | tee ci-logs/build_11x.log
-
-      - name: Upload build_11x artifacts
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: build_11x
-          retention-days: 30
-          if-no-files-found: warn
-          include-hidden-files: true
-          path: |
-            ci-logs/
-            Prj/11_0_sdcard/bin/
-            Prj/11_1_weather/bin/
-            Prj/11_2_bootloader/bin/
-            Prj/11_3_sdcard_boot/bin/
-            Prj/11_4_weather_boot/bin/
-
   builtools:
-    needs: [buildapp, build_11x]
+    needs: [buildapp]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container:
       image: registry.gitlab.com/rajasrinivasan/devops:latest
@@ -150,18 +104,11 @@ jobs:
       - name: Rewrite submodule URLs and initialize gitlinks
         run: bash .github/scripts/init-submodules.sh
 
-      # GitLab downloads every artifact from the previous stage when a job
-      # does not set dependencies.
+      # GitLab downloads buildapp artifacts into this stage. 11_x is not built.
       - name: Download buildapp artifacts
         uses: actions/download-artifact@v8
         with:
           name: buildapp
-          path: ${{ github.workspace }}
-
-      - name: Download build_11x artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: build_11x
           path: ${{ github.workspace }}
 
       - name: Build host utilities

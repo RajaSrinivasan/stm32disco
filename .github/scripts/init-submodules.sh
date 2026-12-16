@@ -8,7 +8,7 @@
 # it. Only .git/config in the job workspace is changed; .gitmodules is not.
 #
 # A submodule listed in .gitmodules with no gitlink (mode 160000) is skipped.
-# Absolute URLs, including the current GitHub URLs for adl, nanopb and fatfs,
+# Absolute URLs, including the current GitHub URLs for adl and nanopb,
 # are left unchanged.
 set -euo pipefail
 
