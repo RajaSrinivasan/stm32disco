@@ -18,7 +18,7 @@ package body toolkit.spi is
       Data_Size           => HAL.SPI.Data_Size_8b,
       Clock_Polarity      => Low,     --  SPI Mode 0: CPOL = 0
       Clock_Phase         => P1Edge,  --  SPI Mode 0: CPHA = 0
-      Slave_Management    => Software_Managed,  --  CS is a GPIO, not NSS
+      Slave_Management    => Software_Managed,
       Baud_Rate_Prescaler => BRP_128, --  modest rate for SD initialization
       First_Bit           => MSB,
       CRC_Poly            => 7);
@@ -57,7 +57,8 @@ package body toolkit.spi is
 
       Configure_IO (PB13 & PB15, SPI_Pin_Conf);
       Configure_IO (PB14, MISO_Pin_Conf);
-      -- The following gives a throughput approx 320 KHz. Higher data rates could be achieved by adjusting the Prescaler
+      -- The following gives a throughput approx 320 KHz. 
+      -- Higher data rates could be achieved by adjusting the Prescaler
       SPI_Conf.Baud_Rate_Prescaler := BRP_128;
       Disable (SPI_2);
       Configure (SPI_2, SPI_Conf);

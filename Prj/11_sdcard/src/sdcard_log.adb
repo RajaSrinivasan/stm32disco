@@ -94,7 +94,6 @@ begin
          SD_Log.Append (Header, Row, Status, File_Path => File_Path);
          if Status = SD_Log.OK then
             Turn_Off (Red_LED);
-            Turn_On (Orange_LED);
          else
             Turn_On (Red_LED);
          end if;

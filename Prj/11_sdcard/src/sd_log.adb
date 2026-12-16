@@ -53,7 +53,7 @@ package body SD_Log is
       return Written = File_Size (Text'Length);
    end Write_All;
 
-   -- codemd: begin segment=sdappend caption="Append a row to WEATHER.CSV"
+   -- codemd: begin segment=sdappend caption="Append a row to the logfile"
    procedure Append
      (Header    : String;
       Row       : String;

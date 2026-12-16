@@ -38,7 +38,7 @@ This projectlet chooses **SPI_2** as the peripheral to use and the architecture 
 
 {{< include ../.codemd/spienv.md >}}
 
-Correspondingly the SPI bus re initialized thus:
+Correspondingly the SPI bus initialized thus:
 
 {{< include ../.codemd/spiinit.md >}}
 
@@ -88,7 +88,15 @@ Once the sdcard is mounted as a volume, loading data from a file becomes fairly 
 
 ### Date and Time
 
-As the following log illustrates, addition the ability to receive a time update message from a host is easily incorporated from the earlier projectlet **light**. 
+The microcontroller uses the onboard clock which needs to be initialized to the date and time. We inherit the appropriate support
+from the the earlier projectlet **light** :
+
+{{< include ../.codemd/borrow.md >}}
+
+This requires a host application to package up the timestamp periodically to send. 
+
+As the following log illustrates, the microcontroller changes its clock upon receiving the timestamp update.
+
 
 ```
 00:07:29   -I-   [HEATER]  Sample 88 uptime_ms=435001 SD=OK

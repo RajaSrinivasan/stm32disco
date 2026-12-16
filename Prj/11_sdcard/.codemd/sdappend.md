@@ -1,4 +1,4 @@
-```{.ada .bg-beige #lst-patterns lst-cap="Append a row to WEATHER.CSV"}
+```{.ada .bg-beige #lst-patterns lst-cap="Append a row to the logfile"}
 File : sd_log.adb
 
 0057 |    procedure Append

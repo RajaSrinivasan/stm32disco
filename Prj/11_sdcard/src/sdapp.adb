@@ -37,8 +37,10 @@ with filesystem.FAT ;
 with SD_Log;
 with toolkit.spi;
 
+--codemd: begin segment=borrow caption="Borrow the ability to update date and time"
 with toolkit.datalogs; use toolkit.datalogs;
 with services ;
+--codemd: end
 
 procedure sdapp is
 
@@ -70,7 +72,8 @@ procedure sdapp is
       use file_io ;
       AppNamePath : constant String := "/sd/APPNAME.TXT" ;
       AppNamePathLC : constant String := "/sd/appname.txt" ;
-      AppNameLine : String(1..40) := (others => '?' ); AppNameLen : file_io.File_Size := 0 ;
+      AppNameLine : String(1..40) := (others => '?' ); 
+      AppNameLen : file_io.File_Size := 0 ;
 
       Code   : file_io.Status_Code;
       appnameFile : file_io.File_Descriptor ;
@@ -83,7 +86,9 @@ procedure sdapp is
          Log( "Unable to open AppName file");
          return ;
       end if ;
-      AppNameLen := file_io.Read( appnameFile , AppNameLine(1)'Address , AppNameLine'Length );
+      AppNameLen := file_io.Read( appnameFile , 
+                                  AppNameLine(1)'Address , 
+                                  AppNameLine'Length );
       if AppNameLen < 1
       then
          Log( "Empty AppName");

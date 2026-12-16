@@ -10,7 +10,7 @@ File : toolkit-spi.adb
 0018 |       Data_Size           => HAL.SPI.Data_Size_8b,
 0019 |       Clock_Polarity      => Low,     --  SPI Mode 0: CPOL = 0
 0020 |       Clock_Phase         => P1Edge,  --  SPI Mode 0: CPHA = 0
-0021 |       Slave_Management    => Software_Managed,  --  CS is a GPIO, not NSS
+0021 |       Slave_Management    => Software_Managed,
 0022 |       Baud_Rate_Prescaler => BRP_128, --  modest rate for SD initialization
 0023 |       First_Bit           => MSB,
 0024 |       CRC_Poly            => 7);
