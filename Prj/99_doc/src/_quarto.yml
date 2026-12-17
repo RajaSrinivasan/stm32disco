@@ -29,7 +29,7 @@ book:
     - i2c.qmd
     - setpoints.qmd
     - part: enabled-by-ai.qmd
-      chapters: []
+    - spisdcard.qmd
   appendices:
     - appendix-a.qmd
 

@@ -25,16 +25,6 @@ buildapp:
     paths:
       - ci-logs/
       - Prj/99_doc
-      # 12_spiproj: bootloader (sectors 0-3), weather app (0x08010000) and
-      # the SD-card update file "bootstrap" (Prj/12_spiproj/README.md)
-      - Prj/12_spiproj/bin/bootloader
-      - Prj/12_spiproj/bin/bootloader.bin
-      - Prj/12_spiproj/bin/bootloader.map
-      - Prj/12_spiproj/bin/weather
-      - Prj/12_spiproj/bin/weather.bin
-      - Prj/12_spiproj/bin/weather.map
-      - Prj/12_spiproj/bin/weather.crc32.txt
-      - Prj/12_spiproj/bin/bootstrap
     exclude:
       - "Prj/99_doc/**/*.png"
       - "Prj/99_doc/**/*.jpg"
@@ -46,51 +36,6 @@ buildapp:
       - "Prj/99_doc/**/*.tiff"
       - "Prj/99_doc/**/*.svg"
 
-
-# 11_x: 12_spiproj split into five projects (Prj/11_shared/README.md).
-# Separate job so a failure shows up red instead of being masked by the
-# doc steps in buildapp.
-build_11x:
-  stage: build
-  script:
-    - set -o pipefail
-    - mkdir -p ci-logs
-    - (cd Prj ; bash ./build11x.sh) 2>&1 | tee ci-logs/build_11x.log
-  artifacts:
-    when: always
-    expire_in: 30 days
-    paths:
-      - ci-logs/
-      # ELF, .bin, .map, build.log; 11_3/11_4 also bootstrap + crc32 list
-      - Prj/11_0_sdcard/bin/
-      - Prj/11_1_weather/bin/
-      - Prj/11_2_bootloader/bin/
-      - Prj/11_3_sdcard_boot/bin/
-      - Prj/11_4_weather_boot/bin/
-
-# 14_audio: tonelib (audio-library submodule) on the CS43L22 headphone
-# jack (Prj/14_audio/README.md). Separate job so a failure shows up red.
-build_14_audio:
-  stage: build
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
-  script:
-    - set -o pipefail
-    - mkdir -p ci-logs Prj/14_audio/bin
-    - git submodule status 2>&1 | tee ci-logs/build_14_audio-submodules.log
-    # Until the audio-library gitlink is committed (git submodule add, see
-    # Prj/14_audio/README.md), fetch the same commit the gitlink will pin.
-    # Once the submodule is checked out this step does nothing.
-    - (test -f audio-library/tonelib.gpr || (rm -rf audio-library && git clone https://gitlab.com/ada23/audio-library.git audio-library && git -C audio-library checkout --detach 27f36acec2162dc85d0eb63bfbdeb0b7235fd2f5)) 2>&1 | tee -a ci-logs/build_14_audio-submodules.log
-    - git -C audio-library log -1 --oneline 2>&1 | tee -a ci-logs/build_14_audio-submodules.log
-    - (cd Prj ; export PATH=$PATH:$HOME/bin ; alr -n toolchain --select gnat_arm_elf ; pushd .. ; source setup.sh ; popd ; (cd 00_toolkit && alr -n build) && cd 14_audio && alr -n build && alr -n exec -- bash ./build_images.sh) 2>&1 | tee ci-logs/build_14_audio.log
-  artifacts:
-    when: always
-    expire_in: 30 days
-    paths:
-      - ci-logs/
-      # ELF, .bin, .map and size report
-      - Prj/14_audio/bin/
 
 builtools:
   stage: buildutils
