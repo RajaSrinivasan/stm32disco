@@ -1,0 +1,29 @@
+--  Tonelib core (audio-library submodule) compiled for linking into a
+--  tasking application on embedded-stm32f4.
+--
+--  Why not "with" ../../audio-library/tonelib.gpr: its embedded and host
+--  profiles carry partition-wide Restrictions (Max_Tasks => 0,
+--  No_Protected_Types, No_Allocators, ...) that the binder enforces on
+--  every unit in the program, and the toolkit and this sink use tasks,
+--  protected objects and allocators. The core's restriction set is still
+--  checked by audio-library's own CI. Same sources, no copies.
+with "../common.gpr";
+library project Tonelib_Board is
+   for Languages use ("Ada");
+   for Target use common.Target;
+   for Runtime ("Ada") use common.Runtime;
+   for Source_Dirs use ("../../audio-library/src");
+   for Object_Dir use "obj/tonelib";
+   for Library_Dir use "obj/tonelib/lib";
+   for Library_Name use "Tonelib";
+   for Library_Kind use "static";
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      --  Synthesis runs every 5.3 ms in the DMA feeder task: optimise it
+      --  even though the rest of the program builds with -Og.
+      for Default_Switches ("Ada") use
+        ("-O2", "-g", "-gnat2022", "-gnatws",
+         "-ffunction-sections", "-fdata-sections");
+   end Compiler;
+end Tonelib_Board;

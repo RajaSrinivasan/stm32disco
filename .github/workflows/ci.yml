@@ -1,0 +1,248 @@
+# GitHub Actions equivalent of .gitlab-ci.yml.
+#
+# Submodule URLs are rewritten only in the job workspace
+# (see .github/scripts/init-submodules.sh). .gitmodules no longer lists fatfs.
+# GitLab's job list is unchanged: buildapp runs Prj/buildall.sh, which builds
+# 11_sdcard and does not build the projects under Prj/attic.
+#
+# Images (anonymous pull verified against GHCR; linux/amd64 manifests returned 200):
+#   ghcr.io/rajasrinivasan/devops:latest
+#   ghcr.io/rajasrinivasan/docops:latest
+# GitLab CI keeps using the GitLab registry images from .gitlab-ci.yml.
+# If a GHCR image is later made private, add credentials on that job:
+#   credentials:
+#     username: ${{ github.actor }}
+#     password: ${{ secrets.GITHUB_TOKEN }}
+# and permissions: packages: read. Leave credentials unset while the images
+# are public. An empty username or token makes the docker login fail.
+#
+# Pages deploys only on a push to the default branch. The repository owner
+# must set Settings > Pages > Source to "GitHub Actions" once, or that job fails.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Container steps default to sh. The GitLab scripts use bash (pipefail, shopt).
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Prj/98_Utils/buildall.sh cds here. GitLab sets this; GitHub does not.
+  CI_PROJECT_DIR: ${{ github.workspace }}
+  DEBIAN_FRONTEND: noninteractive
+  GIT_TERMINAL_PROMPT: "0"
+
+jobs:
+  buildapp:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container:
+      image: ghcr.io/rajasrinivasan/devops:latest
+      options: --user root
+    env:
+      # alr, codemd and the selected GNAT toolchain live under /root in the image.
+      HOME: /root
+      PATH: /root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Rewrite submodule URLs and initialize gitlinks
+        run: bash .github/scripts/init-submodules.sh
+
+      - name: Build applications and collect sources for the book
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          git submodule status 2>&1 | tee ci-logs/submodule-status.log
+          apt-get update 2>&1 | tee ci-logs/apt-update.log
+          apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
+          (cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc) 2>&1 | tee ci-logs/buildapp.log
+
+      - name: Upload buildapp artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buildapp
+          retention-days: 30
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            ci-logs/
+            Prj/99_doc
+            !Prj/99_doc/**/*.png
+            !Prj/99_doc/**/*.jpg
+            !Prj/99_doc/**/*.jpeg
+            !Prj/99_doc/**/*.gif
+            !Prj/99_doc/**/*.webp
+            !Prj/99_doc/**/*.bmp
+            !Prj/99_doc/**/*.tif
+            !Prj/99_doc/**/*.tiff
+            !Prj/99_doc/**/*.svg
+
+  builtools:
+    needs: [buildapp]
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container:
+      image: ghcr.io/rajasrinivasan/devops:latest
+      options: --user root
+    env:
+      HOME: /root
+      PATH: /root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Rewrite submodule URLs and initialize gitlinks
+        run: bash .github/scripts/init-submodules.sh
+
+      # GitLab downloads buildapp artifacts into this stage. 11_x is not built.
+      - name: Download buildapp artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: buildapp
+          path: ${{ github.workspace }}
+
+      - name: Build host utilities
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          (cd Prj/98_Utils ; ./buildall.sh) 2>&1 | tee ci-logs/buildutils.log
+
+      - name: Upload builtools artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: builtools
+          retention-days: 30
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            ci-logs/
+            Prj/98_Utils/bin
+
+  generatedocs:
+    needs: [builtools]
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container:
+      image: ghcr.io/rajasrinivasan/docops:latest
+      options: --user root
+    env:
+      HOME: /root
+      PATH: /root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Rewrite submodule URLs and initialize gitlinks
+        run: bash .github/scripts/init-submodules.sh
+
+      # dependencies: [buildapp] in .gitlab-ci.yml. Source images were excluded
+      # from that artifact and are restored from the checkout below.
+      - name: Download buildapp artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: buildapp
+          path: ${{ github.workspace }}
+
+      - name: Render the book
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs Prj/99_doc/src
+          cp -v Prj/*/doc/*.png Prj/99_doc/src/ 2>&1 | tee ci-logs/restore-doc-images.log
+          (shopt -s nullglob; for f in Prj/*/doc/*.svg; do cp -v "$f" Prj/99_doc/src/; done) 2>&1 | tee -a ci-logs/restore-doc-images.log
+          (command -v rsvg-convert || (apt-get update && apt-get install -y librsvg2-bin)) 2>&1 | tee ci-logs/install-rsvg.log
+          (cd Prj/99_doc/src ; quarto render) 2>&1 | tee ci-logs/quarto-render.log
+
+      - name: Upload generatedocs artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: generatedocs
+          retention-days: 30
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            ci-logs/
+            Prj/99_doc/src/public
+
+  # Assemble the site and upload it. Deploy is a separate job so a failed
+  # deploy can be re-run without uploading a second github-pages artifact.
+  # actions/deploy-pages lists artifacts in the same job that just uploaded
+  # them; that list has missed a finalized github-pages artifact (runs
+  # 49903475337 and 49836281357). The next job starts only after this upload
+  # job has finished.
+  pages:
+    needs: [generatedocs]
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Download generated book
+        uses: actions/download-artifact@v8
+        with:
+          name: generatedocs
+          path: ${{ github.workspace }}
+
+      # Same copy as the GitLab pages job. This job stays on the GitHub-hosted
+      # runner so the Pages actions can run; the GitLab job's alpine image has
+      # no Pages deployment client.
+      - name: Assemble public directory
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs public
+          cp -r Prj/99_doc/src/public/* public/ 2>&1 | tee ci-logs/pages.log
+
+      - name: Upload pages artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages
+          retention-days: 30
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            ci-logs/
+            public/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  deploy:
+    needs: [pages]
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

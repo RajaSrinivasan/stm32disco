@@ -1,0 +1,17 @@
+name = "audio"
+description = "14: tonelib songs on the on-board CS43L22 headphone jack"
+version = "0.1.0-dev"
+
+authors = ["R Srinivasan"]
+maintainers = ["R Srinivasan <rajasrinivasan@hotmail.com>"]
+maintainers-logins = ["rajasrinivasan"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["audio"]
+project-files = ["audio.gpr"]
+
+#  GNAT 15 or later (same as 12_spiproj, 11_x and 13_watchdog).
+[[depends-on]]
+gnat_arm_elf = ">=15"

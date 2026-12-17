@@ -12,3 +12,4 @@ pushd 07_timers/doc ; quarto render ; popd
 pushd 08_blog/doc ; quarto render ; popd
 pushd 09_i2c/doc ; quarto render ; popd
 pushd 10_light/doc ; quarto render ; popd
+pushd 11_sdcard/doc ; quarto render ; popd

@@ -33,3 +33,7 @@
 | 13_watchdog | Software watchdog (toolkit.watchdog) | Orange LED PD13 (fired, 4 Hz) |
 | | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
 | | Optional hardware reset (off by default) | IWDG |
+| 14_audio | tonelib songs on the headphone jack (CS43L22) | I2S3, AF6, DMA1 Stream 5 |
+| | MCK / SCK / SD / WS | PC7 / PC10 / PC12 / PA4 |
+| | CS43L22 reset / I2C1 SCL / SDA | PD4 / PB6 / PB9 |
+| | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
