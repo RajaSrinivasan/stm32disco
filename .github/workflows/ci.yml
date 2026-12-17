@@ -5,15 +5,16 @@
 # GitLab's job list is unchanged: buildapp runs Prj/buildall.sh, which builds
 # 11_sdcard and does not build the projects under Prj/attic.
 #
-# Images (anonymous pull verified against the GitLab registry):
-#   registry.gitlab.com/rajasrinivasan/devops:latest
-#   registry.gitlab.com/rajasrinivasan/docops:latest
-# If either image is made private, add credentials to that job's container:
+# Images (anonymous pull verified against GHCR; linux/amd64 manifests returned 200):
+#   ghcr.io/rajasrinivasan/devops:latest
+#   ghcr.io/rajasrinivasan/docops:latest
+# GitLab CI keeps using the GitLab registry images from .gitlab-ci.yml.
+# If a GHCR image is later made private, add credentials on that job:
 #   credentials:
-#     username: ${{ secrets.GITLAB_REGISTRY_USER }}
-#     password: ${{ secrets.GITLAB_REGISTRY_TOKEN }}
-# Leave credentials unset while the images are public. An empty username or
-# token makes the docker login fail even for a public image.
+#     username: ${{ github.actor }}
+#     password: ${{ secrets.GITHUB_TOKEN }}
+# and permissions: packages: read. Leave credentials unset while the images
+# are public. An empty username or token makes the docker login fail.
 #
 # Pages deploys only on a push to the default branch. The repository owner
 # must set Settings > Pages > Source to "GitHub Actions" once, or that job fails.
@@ -43,7 +44,7 @@ jobs:
   buildapp:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container:
-      image: registry.gitlab.com/rajasrinivasan/devops:latest
+      image: ghcr.io/rajasrinivasan/devops:latest
       options: --user root
     env:
       # alr, codemd and the selected GNAT toolchain live under /root in the image.
@@ -91,7 +92,7 @@ jobs:
     needs: [buildapp]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container:
-      image: registry.gitlab.com/rajasrinivasan/devops:latest
+      image: ghcr.io/rajasrinivasan/devops:latest
       options: --user root
     env:
       HOME: /root
@@ -133,7 +134,7 @@ jobs:
     needs: [builtools]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container:
-      image: registry.gitlab.com/rajasrinivasan/docops:latest
+      image: ghcr.io/rajasrinivasan/docops:latest
       options: --user root
     env:
       HOME: /root
