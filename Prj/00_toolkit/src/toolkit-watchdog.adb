@@ -197,11 +197,13 @@ package body Toolkit.Watchdog is
       function Reset_After return Duration is (HW_Delay);
    end Registry;
 
+   -- codemd: begin segment=taskregister caption="Registration by a task"
    procedure Bark (Name : String := "") is
       Result : Bark_Result;
       Index  : Slot_Count;
    begin
       Registry.Bark (ATI.Current_Task, Name, Clock, Result, Index);
+      -- codemd: skipbegin
       case Result is
          when Barked | Rejected =>
             null;
@@ -216,7 +218,9 @@ package body Toolkit.Watchdog is
             Log ("enrolment table full (Max_Tasks =" & Max_Tasks'Image
                  & "); extra tasks are not watched", toolkit.logs.ERROR);
       end case;
+      -- codemd: skipend
    end Bark;
+   -- codemd: end
 
    procedure Retire is
       Index : Slot_Count;
@@ -265,7 +269,7 @@ package body Toolkit.Watchdog is
          end loop;
          exit when Report.Just_Fired;
       end loop;
-
+      -- codemd: skipbegin
       --  Fired. Latched until reset.
       Log ("WATCHDOG FIRED: " & Img (Report.Total) & " missed barks",
            toolkit.logs.CRITICAL);
@@ -281,7 +285,7 @@ package body Toolkit.Watchdog is
             end if;
          end;
       end loop;
-
+      -- codemd: skipend
       declare
          Fired_At    : constant Time := Clock;
          Reset_Armed : Boolean := False;
@@ -302,6 +306,7 @@ package body Toolkit.Watchdog is
             delay until Next;
          end loop;
       end;
+
    end Monitor;
    -- codemd: end
 

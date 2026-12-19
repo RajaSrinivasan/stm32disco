@@ -17,11 +17,15 @@ with Ada.Real_Time; use Ada.Real_Time;
 with toolkit.led.health;
 pragma Elaborate (toolkit.led.health);
 with toolkit.logs;
+
+-- codemd: begin segment=appwdenable caption="Enable the watchdog"
 with toolkit.watchdog;
 pragma Elaborate (toolkit.watchdog);
 
 with Barker;
 pragma Unreferenced (Barker);
+-- codemd: end
+
 
 procedure Watchdog is
    myname   : constant toolkit.logs.Source_Name_Type := "main  ";
