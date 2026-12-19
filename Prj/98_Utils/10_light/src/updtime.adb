@@ -18,7 +18,7 @@ with services ;
 with pkts ;
 procedure updtime is
    tty : constant String := Ada.Command_Line.Argument(1);
-   period : Integer := 60 ;
+   period : Integer := 1 ;
    sleeptime : duration := duration( period * 60.0 );
    buffer : System.Storage_Elements.Storage_Array(1..pkts.MAX_SIZE) ;
 
