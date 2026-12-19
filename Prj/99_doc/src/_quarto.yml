@@ -30,6 +30,7 @@ book:
     - setpoints.qmd
     - part: enabled-by-ai.qmd
     - spisdcard.qmd
+    - watchdog.qmd
   appendices:
     - appendix-a.qmd
 
