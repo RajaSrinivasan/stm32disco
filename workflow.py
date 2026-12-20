@@ -349,17 +349,23 @@ def nanopb_python(runner: Runner) -> str:
         return runner._nanopb_python
     except WorkflowError as exc:
         runner.log(f"venv setup failed ({exc}); falling back to pip --user")
-        runner.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--user",
-                "protobuf",
-                "grpcio-tools",
-            ]
-        )
+        try:
+            runner.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "--user",
+                    "protobuf",
+                    "grpcio-tools",
+                ]
+            )
+        except WorkflowError as pip_exc:
+            raise WorkflowError(
+                "grpcio-tools is required for nanopb generation; "
+                "install python3-venv or pip install grpcio-tools"
+            ) from pip_exc
         if not python_has_grpc_tools(sys.executable):
             raise WorkflowError(
                 "grpcio-tools is required for nanopb generation; "
@@ -367,6 +373,11 @@ def nanopb_python(runner: Runner) -> str:
             )
         runner._nanopb_python = sys.executable
         return runner._nanopb_python
+
+
+def nanopb_outputs_present(project: Project) -> bool:
+    out_dir = project.directory / project.nanopb_out
+    return any(out_dir.glob("*.pb.c")) and any(out_dir.glob("*.pb.h"))
 
 
 def generate_nanopb(runner: Runner, project: Project) -> None:
@@ -382,7 +393,16 @@ def generate_nanopb(runner: Runner, project: Project) -> None:
     out_dir = project.directory / project.nanopb_out
     if not runner.options.dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
-    python = nanopb_python(runner)
+    try:
+        python = nanopb_python(runner)
+    except WorkflowError:
+        if nanopb_outputs_present(project):
+            runner.log(
+                f"{project.name}: nanopb generator unavailable; "
+                f"using committed files in {project.nanopb_out}/"
+            )
+            return
+        raise
     proto_files = expand_globs(project.directory, project.nanopb_protos)
     if not proto_files and not runner.options.dry_run:
         raise WorkflowError(f"{project.name}: no .proto files matched {project.nanopb_protos}")

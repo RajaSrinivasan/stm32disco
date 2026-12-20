@@ -133,6 +133,10 @@ class WorkflowCliTests(unittest.TestCase):
         self.assertIn("NANOPBDIR=", buffer.getvalue())
         self.assertIn("TOOLKIT=", buffer.getvalue())
 
+    def test_committed_nanopb_outputs_are_present(self) -> None:
+        for name in ("08_blog", "09_i2c", "10_light"):
+            self.assertTrue(workflow.nanopb_outputs_present(self.catalog.get(name)))
+
     def test_list_command(self) -> None:
         buffer = io.StringIO()
         with redirect_stdout(buffer):

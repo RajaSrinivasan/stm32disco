@@ -42,6 +42,8 @@ builtools:
   script:
     - set -o pipefail
     - mkdir -p ci-logs
+    - apt-get update 2>&1 | tee ci-logs/apt-update.log
+    - apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
     - python3 workflow.py utils 2>&1 | tee ci-logs/buildutils.log
   artifacts:
     when: always
