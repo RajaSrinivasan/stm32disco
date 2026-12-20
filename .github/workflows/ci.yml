@@ -2,8 +2,9 @@
 #
 # Submodule URLs are rewritten only in the job workspace
 # (see .github/scripts/init-submodules.sh). .gitmodules no longer lists fatfs.
-# GitLab's job list is unchanged: buildapp runs Prj/buildall.sh, which builds
-# 11_sdcard and does not build the projects under Prj/attic.
+# GitLab's job list is unchanged: buildapp runs workflow.py, which builds
+# the default projectlets (including 11_sdcard and 13_watchdog) and does not
+# build the projects under Prj/attic.
 #
 # Images (anonymous pull verified against GHCR; linux/amd64 manifests returned 200):
 #   ghcr.io/rajasrinivasan/devops:latest
@@ -65,7 +66,7 @@ jobs:
           git submodule status 2>&1 | tee ci-logs/submodule-status.log
           apt-get update 2>&1 | tee ci-logs/apt-update.log
           apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
-          (cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc) 2>&1 | tee ci-logs/buildapp.log
+          python3 workflow.py ci-app 2>&1 | tee ci-logs/buildapp.log
 
       - name: Upload buildapp artifacts
         if: always()
@@ -116,7 +117,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p ci-logs
-          (cd Prj/98_Utils ; ./buildall.sh) 2>&1 | tee ci-logs/buildutils.log
+          apt-get update 2>&1 | tee ci-logs/apt-update.log
+          apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
+          python3 workflow.py utils 2>&1 | tee ci-logs/buildutils.log
 
       - name: Upload builtools artifacts
         if: always()

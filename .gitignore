@@ -1,0 +1,8 @@
+# Unified workflow artifacts
+/.workflow-venv/
+/release/
+/ci-logs/
+/__pycache__/
+/tests/__pycache__/
+/alr-*.tmp
+/Prj/98_Utils/bin/
