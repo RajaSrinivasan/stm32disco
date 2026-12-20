@@ -1,5 +1,47 @@
 # Notes
 
+## Build, documentation, and release
+
+The historic shell helpers (`Prj/buildall.sh`, `Prj/codemdall.sh`, `Prj/docall.sh`,
+`Prj/makedoc.sh`, `Prj/98_Utils/buildall.sh`, `messages/build.sh`, and the
+`build_images.sh` packaging steps) are orchestrated by one Python driver:
+`workflow.py`. Alire still compiles the Ada/GPR projects. The driver sets the
+same workspace environment as `setup.sh`, builds libraries before applications,
+regenerates nanopb C sources, and collects flashable images.
+
+CMake and West were evaluated and rejected for this tree: the projects are
+Alire crates with GPR files, `codemd` listings, Quarto books, and nanopb
+generation. A GPR/CMake rewrite would duplicate Alire, and West is a Zephyr
+meta-tool. A standard-library Python CLI (`argparse`, `subprocess`, `pathlib`,
+`tomllib`) stays zero-dependency on a MacBook and in Linux CI, and can still
+invoke `alr`, the nanopb generator, `codemd`, and `objcopy`.
+
+```sh
+python3 workflow.py --help
+python3 workflow.py list
+python3 workflow.py build                  # default projectlets, toolkit first
+python3 workflow.py build 08_blog 11_sdcard
+python3 workflow.py nanopb                 # 08_blog, 09_i2c, 10_light
+python3 workflow.py nanopb 10_light
+python3 workflow.py codemd
+python3 workflow.py docs
+python3 workflow.py utils                  # native Prj/98_Utils, after 00_std
+python3 workflow.py release                # build + .bin images + release/
+python3 workflow.py --dry-run build 01_blinker
+python3 workflow.py --keep-going --verbose build
+```
+
+Pass directory names to limit the command. With no names, `workflow.toml`
+supplies the default list. Dependencies such as `00_toolkit` and nanopb
+generation for `08_blog` / `09_i2c` / `10_light` are included automatically.
+`--skip-deps` builds only the named directories. `--skip-nanopb` uses the
+committed `c_src/*.pb.[ch]` files.
+
+Thin wrappers remain at the old script paths so existing notes and CI jobs
+keep working. `14_audio` is catalogued but not in the default list until the
+`audio-library` submodule is restored. Attic projects are opt-in:
+`python3 workflow.py attic`.
+
 ## Resource Usage
 
 | Projectlet    | Function/Example | Resource |

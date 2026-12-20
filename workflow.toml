@@ -1,0 +1,392 @@
+# Catalog for workflow.py. Directory names are the CLI identifiers.
+# Paths are relative to the repository root.
+
+[workspace]
+prj = "Prj"
+toolkit = "Prj/00_toolkit"
+std = "Prj/00_std"
+utils = "Prj/98_Utils"
+doc = "Prj/99_doc"
+adl = "adl"
+nanopb = "nanopb"
+release_dir = "release"
+venv_dir = ".workflow-venv"
+
+[defaults]
+# Matches the historic Prj/buildall.sh set, plus 13_watchdog (now a maintained
+# projectlet). 14_audio stays opt-in until the audio-library submodule is restored.
+build = [
+  "00_toolkit",
+  "01_blinker",
+  "02_cli",
+  "03_logger",
+  "04_crc",
+  "04a_crc",
+  "05_button",
+  "06_pot",
+  "07_timers",
+  "08_blog",
+  "09_i2c",
+  "10_light",
+  "11_sdcard",
+  "13_watchdog",
+]
+codemd = [
+  "00_toolkit",
+  "01_blinker",
+  "02_cli",
+  "03_logger",
+  "04_crc",
+  "04a_crc",
+  "05_button",
+  "06_pot",
+  "07_timers",
+  "08_blog",
+  "09_i2c",
+  "10_light",
+  "11_sdcard",
+  "13_watchdog",
+]
+docs = [
+  "01_blinker",
+  "02_cli",
+  "03_logger",
+  "04_crc",
+  "04a_crc",
+  "05_button",
+  "06_pot",
+  "07_timers",
+  "08_blog",
+  "09_i2c",
+  "10_light",
+  "11_sdcard",
+  "13_watchdog",
+]
+release = [
+  "01_blinker",
+  "02_cli",
+  "03_logger",
+  "04_crc",
+  "04a_crc",
+  "05_button",
+  "06_pot",
+  "07_timers",
+  "08_blog",
+  "09_i2c",
+  "10_light",
+  "11_sdcard",
+  "13_watchdog",
+]
+utils = [
+  "00_std",
+  "98_Utils/03_logger",
+  "98_Utils/08_blog",
+  "98_Utils/09_i2c",
+  "98_Utils/10_light",
+]
+nanopb = [
+  "08_blog",
+  "09_i2c",
+  "10_light",
+]
+attic = [
+  "attic/11_0_sdcard",
+  "attic/11_1_weather",
+  "attic/11_2_bootloader",
+  "attic/11_3_sdcard_boot",
+  "attic/11_4_weather_boot",
+]
+
+[toolchains]
+arm = "gnat_arm_elf"
+native = "gnat_native"
+
+# ---------------------------------------------------------------------------
+# Libraries
+# ---------------------------------------------------------------------------
+
+[[project]]
+name = "00_toolkit"
+path = "Prj/00_toolkit"
+kind = "library"
+toolchain = "arm"
+depends = []
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+
+[[project]]
+name = "00_std"
+path = "Prj/00_std"
+kind = "library"
+toolchain = "native"
+depends = []
+codemd_globs = ["src/*.ad*", "*.gpr"]
+
+# ---------------------------------------------------------------------------
+# Embedded applications
+# ---------------------------------------------------------------------------
+
+[[project]]
+name = "01_blinker"
+path = "Prj/01_blinker"
+kind = "app"
+toolchain = "arm"
+depends = []
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "02_cli"
+path = "Prj/02_cli"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "03_logger"
+path = "Prj/03_logger"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "04_crc"
+path = "Prj/04_crc"
+kind = "app"
+toolchain = "arm"
+depends = []
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "04a_crc"
+path = "Prj/04a_crc"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/toolkit.gpr", "../00_toolkit/src/toolkit-logs*.ad*"],
+]
+images = true
+
+[[project]]
+name = "05_button"
+path = "Prj/05_button"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/toolkit.gpr", "../00_toolkit/src/*button*.ad*"],
+]
+images = true
+
+[[project]]
+name = "06_pot"
+path = "Prj/06_pot"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/src/*adc.ad*"],
+]
+images = true
+
+[[project]]
+name = "07_timers"
+path = "Prj/07_timers"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/src/*timer*.ad*"],
+]
+images = true
+
+[[project]]
+name = "08_blog"
+path = "Prj/08_blog"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+nanopb_protos = ["messages/blog.proto"]
+nanopb_out = "c_src"
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/src/toolkit-messages*.ad*", "../00_toolkit/src/toolkit-datalogs*.ad*", "../00_toolkit/src/serial_io-binary*.ad*"],
+  ["messages/*.proto", "messages/*.h"],
+]
+images = true
+
+[[project]]
+name = "09_i2c"
+path = "Prj/09_i2c"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+nanopb_protos = ["messages/temp.proto"]
+nanopb_out = "c_src"
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/src/toolkit-i2c*.ad*", "../00_toolkit/src/ht16k33*.ad*", "../00_toolkit/src/stts22h.ad*"],
+  ["messages/*.proto", "messages/*.h"],
+  ["../98_Utils/09_i2c/src/*.ad*"],
+]
+images = true
+
+[[project]]
+name = "10_light"
+path = "Prj/10_light"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+nanopb_protos = ["messages/lightsensor.proto"]
+nanopb_out = "c_src"
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "11_sdcard"
+path = "Prj/11_sdcard"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit", "10_light"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_toolkit/src/toolkit-spi*.ad*"],
+]
+images = true
+
+[[project]]
+name = "13_watchdog"
+path = "Prj/13_watchdog"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+[[project]]
+name = "14_audio"
+path = "Prj/14_audio"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+requires = ["audio-library"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+images = true
+
+# ---------------------------------------------------------------------------
+# Host utilities (native GNAT)
+# ---------------------------------------------------------------------------
+
+[[project]]
+name = "98_Utils/03_logger"
+path = "Prj/98_Utils/03_logger"
+kind = "util"
+toolchain = "native"
+depends = ["00_std"]
+copy_bin_to = "Prj/98_Utils/bin"
+
+[[project]]
+name = "98_Utils/08_blog"
+path = "Prj/98_Utils/08_blog"
+kind = "util"
+toolchain = "native"
+depends = ["00_std"]
+nanopb_sources = ["08_blog"]
+copy_bin_to = "Prj/98_Utils/bin"
+
+[[project]]
+name = "98_Utils/09_i2c"
+path = "Prj/98_Utils/09_i2c"
+kind = "util"
+toolchain = "native"
+depends = ["00_std"]
+nanopb_sources = ["09_i2c"]
+copy_bin_to = "Prj/98_Utils/bin"
+
+[[project]]
+name = "98_Utils/10_light"
+path = "Prj/98_Utils/10_light"
+kind = "util"
+toolchain = "native"
+depends = ["00_std"]
+nanopb_sources = ["10_light"]
+copy_bin_to = "Prj/98_Utils/bin"
+
+# ---------------------------------------------------------------------------
+# Attic (opt-in)
+# ---------------------------------------------------------------------------
+
+[[project]]
+name = "attic/11_0_sdcard"
+path = "Prj/attic/11_0_sdcard"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+images = true
+
+[[project]]
+name = "attic/11_1_weather"
+path = "Prj/attic/11_1_weather"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+images = true
+
+[[project]]
+name = "attic/11_2_bootloader"
+path = "Prj/attic/11_2_bootloader"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+images = true
+
+[[project]]
+name = "attic/11_3_sdcard_boot"
+path = "Prj/attic/11_3_sdcard_boot"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit", "attic/11_0_sdcard"]
+images = true
+
+[[project]]
+name = "attic/11_4_weather_boot"
+path = "Prj/attic/11_4_weather_boot"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit", "attic/11_1_weather"]
+images = true
+
+[[project]]
+name = "attic/11_spi"
+path = "Prj/attic/11_spi"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+nanopb_protos = ["messages/*.proto"]
+nanopb_out = "c_src"
+images = true
+
+[[project]]
+name = "attic/12_spiproj"
+path = "Prj/attic/12_spiproj"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+nanopb_protos = ["messages/weather.proto"]
+nanopb_out = "c_src"
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["boot/*.ad*", "ld/layout_symbols.ld", "tools/bootstrap_image.py", "flash.sh"],
+  ["messages/*.proto", "c_src/shim.c"],
+  ["../../98_Utils/12_spiproj/src/weather.adb"],
+]
+images = true

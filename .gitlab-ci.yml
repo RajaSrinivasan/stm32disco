@@ -18,7 +18,7 @@ buildapp:
     - git submodule status 2>&1 | tee ci-logs/submodule-status.log
     - apt-get update 2>&1 | tee ci-logs/apt-update.log
     - apt-get install -y python3.14-venv 2>&1 | tee ci-logs/apt-install.log
-    - (cd Prj ; ./buildall.sh ; ./codemdall.sh ; mkdir 99_doc/.codemd ; python3 pushdoc.py -D ./99_doc) 2>&1 | tee ci-logs/buildapp.log
+    - python3 workflow.py ci-app 2>&1 | tee ci-logs/buildapp.log
   artifacts:
     when: always
     expire_in: 30 days
@@ -42,7 +42,7 @@ builtools:
   script:
     - set -o pipefail
     - mkdir -p ci-logs
-    - (cd Prj/98_Utils ; ./buildall.sh) 2>&1 | tee ci-logs/buildutils.log
+    - python3 workflow.py utils 2>&1 | tee ci-logs/buildutils.log
   artifacts:
     when: always
     expire_in: 30 days

@@ -1,7 +1,5 @@
-#!/bin/bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install protobuf grpcio-tools
-
-$NANOPBDIR/generator/protoc --nanopb_out=../c_src ./blog.proto
-
+#!/usr/bin/env bash
+# Compatibility wrapper. Prefer: python3 workflow.py nanopb 08_blog
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec python3 "$ROOT/workflow.py" nanopb 08_blog
