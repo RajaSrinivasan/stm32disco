@@ -23,10 +23,13 @@ only non-volatile store. The goals of this projectlet are:
 
 The linker script `ld/novram_rom.ld` maps code into Flash sectors 0-9
 and leaves sectors 10 and 11 (`0x080C0000`-`0x080FFFFF`) as two
-ping-pong banks. Application code instantiates `Novram.Variable` with a
-type, a default, and a key. Elaboration registers a RAM shadow. `Value`
-re-reads Flash and checks the CRC; `Set` writes the shadow, computes a
-new CRC, and commits a snapshot to the inactive bank.
+ping-pong banks. Application code instantiates `Novram.Slots` once per
+type and `Bind`s each variable, including record types. `Value`
+re-reads Flash and checks that variable's CRC; `Set` writes the shadow,
+computes a new CRC, and commits a snapshot. The bank header names the
+database, records when it was created, counts free and used slots, and
+stores a CRC of the whole image. A different design version wipes both
+banks. Encryption is reserved in the header flags and is not implemented.
 
 See `Prj/12_novram/README.md` for the memory map, record layout, CLI,
 and wiring.

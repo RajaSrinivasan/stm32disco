@@ -54,34 +54,35 @@ package body Cmd is
       Console.Put_Line ("nv list              show every non-volatile variable");
       Console.Put_Line ("nv get <key>         CRC-checked read");
       Console.Put_Line ("nv set <key> <val>   write, CRC, persist");
-      Console.Put_Line ("nv status            banks, sequence, first-boot");
+      Console.Put_Line ("nv set pid <kp> <ki> write the Pid_Gains record");
+      Console.Put_Line ("nv status            database header");
       Console.Put_Line ("nv verify            re-read every CRC");
       Console.Put_Line ("nv corrupt <key>     flip a payload bit in Flash");
-      Console.Put_Line ("nv defaults          erase both banks, restore defaults");
+      Console.Put_Line ("nv defaults          wipe both banks, restore defaults");
       Console.Put_Line ("nv dump              hex dump of the active bank header");
    end Help;
 
+   function Slot_Image (Slot : Novram.Slot_Id) return String is
+      Key : constant String := Novram.Key_Of (Slot);
+   begin
+      if Key = "oven_sp" then
+         return Trim_Image (Demo_Vars.Oven_Setpoint.Value);
+      elsif Key = "pid" then
+         return Demo_Vars.Pid.Value'Image;
+      elsif Key = "period_ms" then
+         return Trim_Image (Demo_Vars.Sample_Period.Value);
+      elsif Key = "heater_en" then
+         return Demo_Vars.Heater_Enable.Value'Image;
+      else
+         return "(raw)";
+      end if;
+   end Slot_Image;
+
    procedure Print_Slot (Slot : Novram.Slot_Id) is
-      Kind : constant Novram.Value_Kind := Novram.Kind_Of (Slot);
    begin
       Console.Put (Novram.Key_Of (Slot));
       Console.Put (" = ");
-      case Kind is
-         when Novram.Kind_Float =>
-            if Novram.Key_Of (Slot) = "oven_sp" then
-               Console.Put (Trim_Image (Demo_Vars.Oven_Setpoint.Value));
-            elsif Novram.Key_Of (Slot) = "pid_kp" then
-               Console.Put (Trim_Image (Demo_Vars.Pid_Kp.Value));
-            else
-               Console.Put (Trim_Image (Demo_Vars.Pid_Ki.Value));
-            end if;
-         when Novram.Kind_U32 =>
-            Console.Put (Trim_Image (Demo_Vars.Sample_Period_Ms.Value));
-         when Novram.Kind_Bool =>
-            Console.Put (Demo_Vars.Heater_Enable.Value'Image);
-         when others =>
-            Console.Put ("(raw)");
-      end case;
+      Console.Put (Slot_Image (Slot));
       Console.Put ("  ");
       Console.Put (Novram.Status_Of (Slot)'Image);
       Console.Put ("  crc=");
@@ -95,8 +96,39 @@ package body Cmd is
       end loop;
    end List_All;
 
+   function Stamp_Image (S : Novram.Stamp) return String is
+     (Trim (S.Year'Image, Both) & "-"
+      & Trim (S.Month'Image, Both) & "-"
+      & Trim (S.Day'Image, Both) & " "
+      & Trim (S.Hour'Image, Both) & ":"
+      & Trim (S.Minute'Image, Both) & ":"
+      & Trim (S.Second'Image, Both));
+
    procedure Status is
+      Db : constant Novram.Database_Info := Novram.Info;
    begin
+      Console.Put ("database ");
+      Console.Put_Line (Db.Name (1 .. Db.Name_Length));
+      Console.Put ("design version");
+      Console.Put_Line (Db.Version'Image);
+      Console.Put ("flags");
+      Console.Put_Line (Db.Flags'Image);
+      Console.Put ("initialized ");
+      Console.Put_Line (Stamp_Image (Db.Created));
+      Console.Put ("last commit ");
+      Console.Put_Line (Stamp_Image (Db.Last_Commit));
+      Console.Put ("slots occupied");
+      Console.Put (Db.Slots_Occupied'Image);
+      Console.Put (" available");
+      Console.Put_Line (Db.Slots_Available'Image);
+      Console.Put ("contents crc ");
+      Console.Put_Line (Hex.Image (Db.Contents_CRC));
+      Console.Put ("sequence");
+      Console.Put_Line (Db.Sequence'Image);
+      Console.Put ("first boot ");
+      Console.Put (Db.First_Boot'Image);
+      Console.Put (" wiped ");
+      Console.Put_Line (Db.Wiped'Image);
       Console.Put ("code flash ends at 0x");
       Console.Put_Line (Hex.Image (Flash_IF.Code_Flash_End));
       Console.Put ("novram 0x");
@@ -105,10 +137,6 @@ package body Cmd is
       Console.Put_Line (Hex.Image (Flash_IF.Novram_End));
       Console.Put ("active bank 0x");
       Console.Put_Line (Hex.Image (Novram.Active_Bank));
-      Console.Put ("sequence");
-      Console.Put_Line (Novram.Sequence'Image);
-      Console.Put ("first boot ");
-      Console.Put_Line (Novram.First_Boot'Image);
    end Status;
 
    procedure Dump is
@@ -118,7 +146,7 @@ package body Cmd is
          Console.Put_Line ("no active bank");
          return;
       end if;
-      for Row in 0 .. 3 loop
+      for Row in 0 .. 7 loop
          Console.Put (Hex.Image (Addr));
          Console.Put (": ");
          for Col in 0 .. 7 loop
@@ -142,6 +170,8 @@ package body Cmd is
 
    procedure Set_Key (Key, Value : String) is
       Slot : constant Novram.Slot_Id := Novram.Find (Key);
+      Work : Splitter;
+      From, To, From2, To2 : Integer;
    begin
       if Slot = 0 then
          Console.Put_Line ("unknown key " & Key);
@@ -149,12 +179,19 @@ package body Cmd is
       end if;
       if Key = "oven_sp" then
          Demo_Vars.Oven_Setpoint.Set (Float'Value (Value));
-      elsif Key = "pid_kp" then
-         Demo_Vars.Pid_Kp.Set (Float'Value (Value));
-      elsif Key = "pid_ki" then
-         Demo_Vars.Pid_Ki.Set (Float'Value (Value));
+      elsif Key = "pid" then
+         Work.Ptr := Value'First;
+         Split (Value, Work, From, To);
+         Split (Value, Work, From2, To2);
+         if To < From or else To2 < From2 then
+            Console.Put_Line ("usage: nv set pid <kp> <ki>");
+            return;
+         end if;
+         Demo_Vars.Pid.Set
+           ((Kp => Float'Value (Value (From .. To)),
+             Ki => Float'Value (Value (From2 .. To2))));
       elsif Key = "period_ms" then
-         Demo_Vars.Sample_Period_Ms.Set (Unsigned_32'Value (Value));
+         Demo_Vars.Sample_Period.Set (Unsigned_32'Value (Value));
       elsif Key = "heater_en" then
          if Value = "1" or else Value = "true" or else Value = "TRUE" then
             Demo_Vars.Heater_Enable.Set (True);

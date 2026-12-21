@@ -1,31 +1,60 @@
 with System.Storage_Elements; use System.Storage_Elements;
 
+with HAL;
 with toolkit.crc;
 with toolkit.logs;
+with toolkit.rtclsi;
 with Flash_IF;
 
 package body Novram is
    pragma SPARK_Mode (Off);
    use type Flash_IF.Status;
+   use type Unsigned_16;
 
    myname : constant toolkit.logs.Source_Name_Type := "novram";
 
-   Header_Size : constant := 16;
-   Record_Size : constant := 56;  --  16 key + 2 lens + 32 payload + 4 CRC, padded
-   Magic_0     : constant Unsigned_8 := Character'Pos ('N');
-   Magic_1     : constant Unsigned_8 := Character'Pos ('V');
-   Magic_2     : constant Unsigned_8 := Character'Pos ('R');
-   Magic_3     : constant Unsigned_8 := Character'Pos ('M');
+   Header_Size : constant := 64;
+   --  16 key + 2 lengths + 2 pad + payload + 4 CRC.
+   Record_Size : constant := 16 + 2 + 2 + Max_Payload + 4;
+
+   Magic_0 : constant Unsigned_8 := Character'Pos ('N');
+   Magic_1 : constant Unsigned_8 := Character'Pos ('V');
+   Magic_2 : constant Unsigned_8 := Character'Pos ('R');
+   Magic_3 : constant Unsigned_8 := Character'Pos ('M');
+
+   Off_Version     : constant Storage_Offset := 4;
+   Off_Flags       : constant Storage_Offset := 6;
+   Off_Name        : constant Storage_Offset := 8;
+   Off_Created     : constant Storage_Offset := 24;
+   Off_Sequence    : constant Storage_Offset := 32;
+   Off_Available   : constant Storage_Offset := 36;
+   Off_Occupied    : constant Storage_Offset := 38;
+   Off_Contents    : constant Storage_Offset := 40;
+   Off_Header_CRC  : constant Storage_Offset := 44;
+   Off_Last_Commit : constant Storage_Offset := 48;
 
    Slots : array (1 .. Max_Slots) of Slot_Record;
-   Count : Natural := 0;
-   Ready : Boolean := False;
-   Empty_Boot : Boolean := False;
-   Active : Unsigned_32 := 0;
-   Seq    : Unsigned_32 := 0;
+   Defaults : array (1 .. Max_Slots) of Storage_Array (1 .. Max_Payload) :=
+     (others => (others => 0));
+   Shadows : array (1 .. Max_Slots) of Storage_Array (1 .. Max_Payload) :=
+     (others => (others => 0));
+
+   Count         : Natural := 0;
+   Ready         : Boolean := False;
+   Empty_Boot    : Boolean := False;
+   Wiped_Boot    : Boolean := False;
+   Created_Known : Boolean := False;
+   Active        : Unsigned_32 := 0;
+   Seq           : Unsigned_32 := 0;
+   Contents      : Unsigned_32 := 0;
+   Db_Name       : Key_String := (Length => 5, Text => "disco           ");
+   Created_At    : Stamp;
+   Commit_At     : Stamp;
+   Shown         : Database_Info;
 
    Scratch : Storage_Array (1 .. Record_Size);
    Header  : Storage_Array (1 .. Header_Size);
+   Image   : Storage_Array (1 .. Max_Slots * Record_Size);
 
    function To_Flash_Status (S : Flash_IF.Status) return Flash_Status is
    begin
@@ -42,6 +71,7 @@ package body Novram is
    function Sequence return Unsigned_32 is (Seq);
    function First_Boot return Boolean is (Empty_Boot);
    function Registered_Count return Natural is (Count);
+   function Info return Database_Info is (Shown);
 
    function Status_Of (Slot : Slot_Id) return Slot_Status is
    begin
@@ -84,6 +114,23 @@ package body Novram is
       return Slots (Integer (Slot)).Length;
    end Payload_Length;
 
+   procedure Publish_Info is
+   begin
+      Shown :=
+        (Name            => Db_Name.Text,
+         Name_Length     => Db_Name.Length,
+         Version         => Design_Version,
+         Flags           => 0,
+         Slots_Available => Max_Slots,
+         Slots_Occupied  => Count,
+         Sequence        => Seq,
+         Contents_CRC    => Contents,
+         Created         => Created_At,
+         Last_Commit     => Commit_At,
+         First_Boot      => Empty_Boot,
+         Wiped           => Wiped_Boot);
+   end Publish_Info;
+
    procedure Copy_Bytes
      (From : System.Address;
       To   : out Storage_Array)
@@ -122,12 +169,11 @@ package body Novram is
    end Find;
 
    procedure Register
-     (Key           : String;
-      Kind          : Value_Kind;
-      Default_Addr  : System.Address;
-      Shadow_Addr   : System.Address;
-      Length        : Natural;
-      Slot          : out Slot_Id)
+     (Key          : String;
+      Kind         : Value_Kind;
+      Default_Addr : System.Address;
+      Length       : Natural;
+      Slot         : out Slot_Id)
    is
    begin
       Slot := 0;
@@ -153,18 +199,24 @@ package body Novram is
       Slots (Count).Key.Text (1 .. Key'Length) := Key;
       Slots (Count).Kind := Kind;
       Slots (Count).Length := Length;
-      Slots (Count).Default_Addr := Default_Addr;
-      Slots (Count).Shadow_Addr := Shadow_Addr;
       Slots (Count).Status := Uninitialized;
-
+      Defaults (Count) := (others => 0);
+      Shadows (Count) := (others => 0);
       declare
-         Default_Bytes : Storage_Array (1 .. Storage_Offset (Length));
+         Bytes : Storage_Array (1 .. Storage_Offset (Length));
       begin
-         Copy_Bytes (Default_Addr, Default_Bytes);
-         Store_Bytes (Default_Bytes, Shadow_Addr);
+         Copy_Bytes (Default_Addr, Bytes);
+         Defaults (Count) (1 .. Bytes'Length) := Bytes;
+         Shadows (Count) (1 .. Bytes'Length) := Bytes;
       end;
       Slot := Slot_Id (Count);
    end Register;
+
+   function U16_At (Buf : Storage_Array; Offset : Storage_Offset)
+     return Unsigned_16
+   is
+     (Unsigned_16 (Buf (Buf'First + Offset))
+      or Shift_Left (Unsigned_16 (Buf (Buf'First + Offset + 1)), 8));
 
    function U32_At (Buf : Storage_Array; Offset : Storage_Offset)
      return Unsigned_32
@@ -174,10 +226,21 @@ package body Novram is
       or Shift_Left (Unsigned_32 (Buf (Buf'First + Offset + 2)), 16)
       or Shift_Left (Unsigned_32 (Buf (Buf'First + Offset + 3)), 24));
 
-   procedure Put_U32
-     (Buf : in out Storage_Array;
+   procedure Put_U16
+     (Buf    : in out Storage_Array;
       Offset : Storage_Offset;
-      Value : Unsigned_32)
+      Value  : Unsigned_16)
+   is
+   begin
+      Buf (Buf'First + Offset) := Storage_Element (Value and 16#FF#);
+      Buf (Buf'First + Offset + 1) :=
+        Storage_Element (Shift_Right (Value, 8) and 16#FF#);
+   end Put_U16;
+
+   procedure Put_U32
+     (Buf    : in out Storage_Array;
+      Offset : Storage_Offset;
+      Value  : Unsigned_32)
    is
    begin
       Buf (Buf'First + Offset)     := Storage_Element (Value and 16#FF#);
@@ -197,42 +260,111 @@ package body Novram is
       return toolkit.crc.Calculate (Data'Address, Data'Length);
    end CRC_Of_Bytes;
 
-   function Header_Valid (Bank : Unsigned_32) return Boolean is
+   function Now return Stamp is
+      Y, M, D, WD, H, Min, Sec : HAL.UInt8;
+   begin
+      toolkit.rtclsi.Get_Date (Y, M, D, WD);
+      toolkit.rtclsi.Get_Time (H, Min, Sec);
+      return
+        (Year => Unsigned_8 (Y), Month => Unsigned_8 (M), Day => Unsigned_8 (D),
+         Hour => Unsigned_8 (H), Minute => Unsigned_8 (Min),
+         Second => Unsigned_8 (Sec), Weekday => Unsigned_8 (WD));
+   end Now;
+
+   procedure Put_Stamp
+     (Buf    : in out Storage_Array;
+      Offset : Storage_Offset;
+      Value  : Stamp)
+   is
+   begin
+      Buf (Buf'First + Offset)     := Storage_Element (Value.Year);
+      Buf (Buf'First + Offset + 1) := Storage_Element (Value.Month);
+      Buf (Buf'First + Offset + 2) := Storage_Element (Value.Day);
+      Buf (Buf'First + Offset + 3) := Storage_Element (Value.Hour);
+      Buf (Buf'First + Offset + 4) := Storage_Element (Value.Minute);
+      Buf (Buf'First + Offset + 5) := Storage_Element (Value.Second);
+      Buf (Buf'First + Offset + 6) := Storage_Element (Value.Weekday);
+   end Put_Stamp;
+
+   function Get_Stamp (Buf : Storage_Array; Offset : Storage_Offset)
+     return Stamp
+   is
+     (Year    => Unsigned_8 (Buf (Buf'First + Offset)),
+      Month   => Unsigned_8 (Buf (Buf'First + Offset + 1)),
+      Day     => Unsigned_8 (Buf (Buf'First + Offset + 2)),
+      Hour    => Unsigned_8 (Buf (Buf'First + Offset + 3)),
+      Minute  => Unsigned_8 (Buf (Buf'First + Offset + 4)),
+      Second  => Unsigned_8 (Buf (Buf'First + Offset + 5)),
+      Weekday => Unsigned_8 (Buf (Buf'First + Offset + 6)));
+
+   function Header_CRC_Input (Buf : Storage_Array) return Storage_Array is
+      --  Everything except the CRC word at offset 44.
+      Outb : Storage_Array (1 .. 60);
+   begin
+      Outb (1 .. 44) := Buf (Buf'First .. Buf'First + 43);
+      Outb (45 .. 60) := Buf (Buf'First + 48 .. Buf'First + 63);
+      return Outb;
+   end Header_CRC_Input;
+
+   function Magic_OK (Buf : Storage_Array) return Boolean is
+     (Unsigned_8 (Buf (Buf'First)) = Magic_0
+      and then Unsigned_8 (Buf (Buf'First + 1)) = Magic_1
+      and then Unsigned_8 (Buf (Buf'First + 2)) = Magic_2
+      and then Unsigned_8 (Buf (Buf'First + 3)) = Magic_3);
+
+   function Structural_OK (Bank : Unsigned_32) return Boolean is
       Stored : Unsigned_32;
-      Computed : Unsigned_32;
-      Body_Bytes : Storage_Array (1 .. 12);
+      Input  : Storage_Array (1 .. 60);
    begin
       Flash_IF.Read (Bank, Header);
-      if Unsigned_8 (Header (1)) /= Magic_0
-        or else Unsigned_8 (Header (2)) /= Magic_1
-        or else Unsigned_8 (Header (3)) /= Magic_2
-        or else Unsigned_8 (Header (4)) /= Magic_3
-      then
+      if not Magic_OK (Header) then
          return False;
       end if;
-      Body_Bytes := Header (1 .. 12);
-      Stored := U32_At (Header, 12);
-      Computed := CRC_Of_Bytes (Body_Bytes);
-      return Stored = Computed;
-   end Header_Valid;
+      Input := Header_CRC_Input (Header);
+      Stored := U32_At (Header, Off_Header_CRC);
+      return Stored = CRC_Of_Bytes (Input);
+   end Structural_OK;
 
-   function Header_Sequence (Bank : Unsigned_32) return Unsigned_32 is
+   function Stored_Name return String is
+      Last : Natural := 0;
+      Text : String (1 .. Max_Key);
    begin
-      Flash_IF.Read (Bank, Header);
-      return U32_At (Header, 4);
-   end Header_Sequence;
+      for I in 0 .. Max_Key - 1 loop
+         exit when Header (Header'First + Off_Name + Storage_Offset (I)) = 0;
+         Last := I + 1;
+         Text (Last) :=
+           Character'Val (Header (Header'First + Off_Name + Storage_Offset (I)));
+      end loop;
+      return Text (1 .. Last);
+   end Stored_Name;
 
-   function Header_Count (Bank : Unsigned_32) return Natural is
+   function Compatible return Boolean is
+      Version : constant Unsigned_16 := U16_At (Header, Off_Version);
+      Flags   : constant Unsigned_16 := U16_At (Header, Off_Flags);
+      Stored  : constant String := Stored_Name;
    begin
-      Flash_IF.Read (Bank, Header);
-      return Natural (Unsigned_16 (Header (9))
-        or Shift_Left (Unsigned_16 (Header (10)), 8));
-   end Header_Count;
+      return Version = Design_Version
+        and then Flags = 0
+        and then Stored = Db_Name.Text (1 .. Db_Name.Length);
+   end Compatible;
 
    function Record_Address (Bank : Unsigned_32; Index : Natural)
      return Unsigned_32
    is
      (Bank + Unsigned_32 (Header_Size + Index * Record_Size));
+
+   function Record_Key (Buf : Storage_Array) return String is
+      Key_Len : constant Natural := Natural (Buf (Buf'First + 16));
+      Text    : String (1 .. Max_Key);
+   begin
+      if Key_Len = 0 or else Key_Len > Max_Key then
+         return "";
+      end if;
+      for I in 1 .. Key_Len loop
+         Text (I) := Character'Val (Buf (Buf'First + Storage_Offset (I - 1)));
+      end loop;
+      return Text (1 .. Key_Len);
+   end Record_Key;
 
    function Record_CRC_Valid (Buf : Storage_Array) return Boolean is
       Key_Len : constant Natural := Natural (Buf (Buf'First + 16));
@@ -258,33 +390,19 @@ package body Novram is
          N := N + 1;
          CRC_Buf (N) := Buf (Buf'First + 20 + Storage_Offset (I));
       end loop;
-      Stored := U32_At (Buf, 52);
+      Stored := U32_At (Buf, 20 + Max_Payload);
       return Stored = CRC_Of_Bytes (CRC_Buf (1 .. N));
    end Record_CRC_Valid;
 
-   function Record_Key (Buf : Storage_Array) return String is
-      Key_Len : constant Natural := Natural (Buf (Buf'First + 16));
-      Text    : String (1 .. Max_Key);
+   procedure Load_Default (Index : Positive) is
    begin
-      if Key_Len = 0 or else Key_Len > Max_Key then
-         return "";
-      end if;
-      for I in 1 .. Key_Len loop
-         Text (I) := Character'Val (Buf (Buf'First + Storage_Offset (I - 1)));
-      end loop;
-      return Text (1 .. Key_Len);
-   end Record_Key;
-
-   procedure Load_Default (Slot : Slot_Record) is
-      Bytes : Storage_Array (1 .. Storage_Offset (Slot.Length));
-   begin
-      Copy_Bytes (Slot.Default_Addr, Bytes);
-      Store_Bytes (Bytes, Slot.Shadow_Addr);
+      Shadows (Index) := Defaults (Index);
+      Slots (Index).Status := Defaulted;
    end Load_Default;
 
    procedure Apply_Record (Buf : Storage_Array; Outcome : out Slot_Status) is
-      Key : constant String := Record_Key (Buf);
-      Id  : constant Slot_Id := Find (Key);
+      Key     : constant String := Record_Key (Buf);
+      Id      : constant Slot_Id := Find (Key);
       Pay_Len : Natural;
    begin
       Outcome := Defaulted;
@@ -295,7 +413,7 @@ package body Novram is
       if not Record_CRC_Valid (Buf)
         or else Pay_Len /= Slots (Integer (Id)).Length
       then
-         Load_Default (Slots (Integer (Id)));
+         Load_Default (Integer (Id));
          Slots (Integer (Id)).Status := CRC_Error;
          Outcome := CRC_Error;
          toolkit.logs.logger.Put_Line
@@ -303,83 +421,20 @@ package body Novram is
             level => toolkit.logs.ERROR, source => myname);
          return;
       end if;
-      declare
-         Payload : Storage_Array (1 .. Storage_Offset (Pay_Len));
-      begin
-         for I in Payload'Range loop
-            Payload (I) := Buf (Buf'First + 19 + I);
-         end loop;
-         Store_Bytes (Payload, Slots (Integer (Id)).Shadow_Addr);
-      end;
-      Slots (Integer (Id)).CRC := U32_At (Buf, 52);
+      for I in 1 .. Pay_Len loop
+         Shadows (Integer (Id)) (Storage_Offset (I)) :=
+           Buf (Buf'First + 19 + Storage_Offset (I));
+      end loop;
+      Slots (Integer (Id)).CRC := U32_At (Buf, 20 + Max_Payload);
       Slots (Integer (Id)).Status := Restored;
       Outcome := Restored;
    end Apply_Record;
 
-   function Find_Record
-     (Bank : Unsigned_32;
-      Key  : String;
-      Buf  : out Storage_Array) return Boolean
-   is
-      N : Natural;
-   begin
-      Buf := (others => 16#FF#);
-      if not Header_Valid (Bank) then
-         return False;
-      end if;
-      N := Header_Count (Bank);
-      if N > 512 then
-         return False;
-      end if;
-      for I in 0 .. N - 1 loop
-         Flash_IF.Read (Record_Address (Bank, I), Buf);
-         if Record_Key (Buf) = Key then
-            return True;
-         end if;
-      end loop;
-      return False;
-   end Find_Record;
-
-   procedure Select_Active_Bank is
-      A_OK : constant Boolean := Header_Valid (Flash_IF.Bank_A_Start);
-      B_OK : constant Boolean := Header_Valid (Flash_IF.Bank_B_Start);
-      A_Seq, B_Seq : Unsigned_32 := 0;
-   begin
-      if A_OK then
-         A_Seq := Header_Sequence (Flash_IF.Bank_A_Start);
-      end if;
-      if B_OK then
-         B_Seq := Header_Sequence (Flash_IF.Bank_B_Start);
-      end if;
-
-      if A_OK and B_OK then
-         if B_Seq > A_Seq then
-            Active := Flash_IF.Bank_B_Start;
-            Seq := B_Seq;
-         else
-            Active := Flash_IF.Bank_A_Start;
-            Seq := A_Seq;
-         end if;
-         Empty_Boot := False;
-      elsif A_OK then
-         Active := Flash_IF.Bank_A_Start;
-         Seq := A_Seq;
-         Empty_Boot := False;
-      elsif B_OK then
-         Active := Flash_IF.Bank_B_Start;
-         Seq := B_Seq;
-         Empty_Boot := False;
-      else
-         Active := 0;
-         Seq := 0;
-         Empty_Boot := True;
-      end if;
-   end Select_Active_Bank;
-
-   procedure Pack_Record (Slot : Slot_Record; Buf : out Storage_Array) is
+   procedure Pack_Record (Index : Positive; Buf : out Storage_Array) is
+      Slot    : Slot_Record renames Slots (Index);
       CRC_Buf : Storage_Array (1 .. 16 + 2 + Max_Payload);
       N       : Storage_Offset := 0;
-      Payload : Storage_Array (1 .. Storage_Offset (Slot.Length));
+      Pay_Len : constant Natural := Slot.Length;
       CRC     : Unsigned_32;
    begin
       Buf := (others => 16#FF#);
@@ -388,10 +443,10 @@ package body Novram is
            Storage_Element (Character'Pos (Slot.Key.Text (I)));
       end loop;
       Buf (Buf'First + 16) := Storage_Element (Slot.Key.Length);
-      Buf (Buf'First + 17) := Storage_Element (Slot.Length);
-      Copy_Bytes (Slot.Shadow_Addr, Payload);
-      for I in Payload'Range loop
-         Buf (Buf'First + 19 + I) := Payload (I);
+      Buf (Buf'First + 17) := Storage_Element (Pay_Len);
+      for I in 1 .. Pay_Len loop
+         Buf (Buf'First + 19 + Storage_Offset (I)) :=
+           Shadows (Index) (Storage_Offset (I));
       end loop;
 
       for I in 0 .. 15 loop
@@ -402,96 +457,61 @@ package body Novram is
       CRC_Buf (N) := Buf (Buf'First + 16);
       N := N + 1;
       CRC_Buf (N) := Buf (Buf'First + 17);
-      for I in Payload'Range loop
+      for I in 1 .. Pay_Len loop
          N := N + 1;
-         CRC_Buf (N) := Payload (I);
+         CRC_Buf (N) := Shadows (Index) (Storage_Offset (I));
       end loop;
       CRC := CRC_Of_Bytes (CRC_Buf (1 .. N));
-      Put_U32 (Buf, 52, CRC);
+      Put_U32 (Buf, 20 + Max_Payload, CRC);
+      Slots (Index).CRC := CRC;
    end Pack_Record;
 
-   procedure Write_Snapshot (Outcome : out Flash_IF.Status) is
-      Target : Unsigned_32;
-      Addr   : Unsigned_32;
-      Body_Bytes : Storage_Array (1 .. 12);
-      CRC : Unsigned_32;
+   function Contents_CRC (N : Natural) return Unsigned_32 is
+      Last : constant Storage_Offset := Storage_Offset (N * Record_Size);
    begin
-      if Active = Flash_IF.Bank_A_Start then
-         Target := Flash_IF.Bank_B_Start;
-      else
-         Target := Flash_IF.Bank_A_Start;
+      if N = 0 then
+         return toolkit.crc.Calculate (Unsigned_32'(0));
       end if;
+      return CRC_Of_Bytes (Image (1 .. Last));
+   end Contents_CRC;
 
-      Flash_IF.Erase_Bank (Target, Outcome);
-      if Outcome /= Flash_IF.OK then
-         return;
+   procedure Remember_Header is
+   begin
+      Created_At := Get_Stamp (Header, Off_Created);
+      Commit_At := Get_Stamp (Header, Off_Last_Commit);
+      Seq := U32_At (Header, Off_Sequence);
+      Contents := U32_At (Header, Off_Contents);
+      Created_Known := True;
+   end Remember_Header;
+
+   function Bank_Contents_OK (Bank : Unsigned_32) return Boolean is
+      N : constant Natural := Natural (U16_At (Header, Off_Occupied));
+      Stored : constant Unsigned_32 := U32_At (Header, Off_Contents);
+   begin
+      if N > Max_Slots then
+         return False;
       end if;
-
-      Header := (others => 16#FF#);
-      Header (1) := Storage_Element (Magic_0);
-      Header (2) := Storage_Element (Magic_1);
-      Header (3) := Storage_Element (Magic_2);
-      Header (4) := Storage_Element (Magic_3);
-      Put_U32 (Header, 4, Seq + 1);
-      Header (9)  := Storage_Element (Count);
-      Header (10) := 0;
-      Header (11) := 0;
-      Header (12) := 0;
-      Body_Bytes := Header (1 .. 12);
-      CRC := CRC_Of_Bytes (Body_Bytes);
-      Put_U32 (Header, 12, CRC);
-
-      Flash_IF.Begin_Program (Outcome);
-      if Outcome /= Flash_IF.OK then
-         return;
-      end if;
-      Flash_IF.Program (Target, Header, Outcome);
-      if Outcome /= Flash_IF.OK then
-         Flash_IF.End_Program;
-         return;
-      end if;
-
-      Addr := Target + Header_Size;
-      for I in 1 .. Count loop
-         Pack_Record (Slots (I), Scratch);
-         Flash_IF.Program (Addr, Scratch, Outcome);
-         if Outcome /= Flash_IF.OK then
-            Flash_IF.End_Program;
-            return;
-         end if;
-         Addr := Addr + Record_Size;
+      for I in 1 .. N loop
+         Flash_IF.Read
+           (Record_Address (Bank, I - 1),
+            Image (1 + Storage_Offset ((I - 1) * Record_Size)
+                   .. Storage_Offset (I * Record_Size)));
       end loop;
-      Flash_IF.End_Program;
+      return Stored = Contents_CRC (N);
+   end Bank_Contents_OK;
 
-      if not Header_Valid (Target) then
-         Outcome := Flash_IF.Failed;
-         return;
-      end if;
-      Active := Target;
-      Seq := Seq + 1;
-      Outcome := Flash_IF.OK;
-   end Write_Snapshot;
-
-   procedure Load_From_Active is
-      N : Natural;
+   procedure Load_Records (Bank : Unsigned_32) is
+      N  : constant Natural := Natural (U16_At (Header, Off_Occupied));
       St : Slot_Status;
       Seen : array (1 .. Max_Slots) of Boolean := (others => False);
    begin
       for I in 1 .. Count loop
-         Load_Default (Slots (I));
-         Slots (I).Status := Defaulted;
+         Load_Default (I);
       end loop;
-
-      if Active = 0 then
-         return;
-      end if;
-
-      N := Header_Count (Active);
-      if N > 512 then
-         return;
-      end if;
-      for I in 0 .. N - 1 loop
-         Flash_IF.Read (Record_Address (Active, I), Scratch);
+      for I in 1 .. N loop
+         Scratch :=
+           Image (1 + Storage_Offset ((I - 1) * Record_Size)
+                  .. Storage_Offset (I * Record_Size));
          Apply_Record (Scratch, St);
          declare
             Id : constant Slot_Id := Find (Record_Key (Scratch));
@@ -501,48 +521,220 @@ package body Novram is
             end if;
          end;
       end loop;
-
       for I in 1 .. Count loop
          if not Seen (I) then
-            Load_Default (Slots (I));
-            Slots (I).Status := Defaulted;
+            Load_Default (I);
             toolkit.logs.logger.Put_Line
               ("no stored record for " & Key_Of (Slot_Id (I))
                & ", using default",
                level => toolkit.logs.WARNING, source => myname);
          end if;
       end loop;
-   end Load_From_Active;
+   end Load_Records;
 
-   procedure Initialize is
+   procedure Write_Snapshot (Outcome : out Flash_IF.Status) is
+      Target : Unsigned_32;
+      Addr   : Unsigned_32;
+      Input  : Storage_Array (1 .. 60);
+   begin
+      if Active = Flash_IF.Bank_A_Start then
+         Target := Flash_IF.Bank_B_Start;
+      else
+         Target := Flash_IF.Bank_A_Start;
+      end if;
+
+      if not Created_Known then
+         Created_At := Now;
+         Created_Known := True;
+      end if;
+      Commit_At := Now;
+
+      for I in 1 .. Count loop
+         Pack_Record
+           (I,
+            Image (1 + Storage_Offset ((I - 1) * Record_Size)
+                   .. Storage_Offset (I * Record_Size)));
+      end loop;
+      Contents := Contents_CRC (Count);
+
+      Header := (others => 0);
+      Header (1) := Storage_Element (Magic_0);
+      Header (2) := Storage_Element (Magic_1);
+      Header (3) := Storage_Element (Magic_2);
+      Header (4) := Storage_Element (Magic_3);
+      Put_U16 (Header, Off_Version, Design_Version);
+      Put_U16 (Header, Off_Flags, 0);
+      for I in 1 .. Db_Name.Length loop
+         Header (Header'First + Off_Name + Storage_Offset (I - 1)) :=
+           Storage_Element (Character'Pos (Db_Name.Text (I)));
+      end loop;
+      Put_Stamp (Header, Off_Created, Created_At);
+      Put_U32 (Header, Off_Sequence, Seq + 1);
+      Put_U16 (Header, Off_Available, Unsigned_16 (Max_Slots));
+      Put_U16 (Header, Off_Occupied, Unsigned_16 (Count));
+      Put_U32 (Header, Off_Contents, Contents);
+      Put_Stamp (Header, Off_Last_Commit, Commit_At);
+      Input := Header_CRC_Input (Header);
+      Put_U32 (Header, Off_Header_CRC, CRC_Of_Bytes (Input));
+
+      Flash_IF.Erase_Bank (Target, Outcome);
+      if Outcome /= Flash_IF.OK then
+         return;
+      end if;
+      Flash_IF.Begin_Program (Outcome);
+      if Outcome /= Flash_IF.OK then
+         return;
+      end if;
+      Flash_IF.Program (Target, Header, Outcome);
+      if Outcome /= Flash_IF.OK then
+         Flash_IF.End_Program;
+         return;
+      end if;
+      Addr := Target + Header_Size;
+      for I in 1 .. Count loop
+         Scratch :=
+           Image (1 + Storage_Offset ((I - 1) * Record_Size)
+                  .. Storage_Offset (I * Record_Size));
+         Flash_IF.Program (Addr, Scratch, Outcome);
+         if Outcome /= Flash_IF.OK then
+            Flash_IF.End_Program;
+            return;
+         end if;
+         Addr := Addr + Record_Size;
+      end loop;
+      Flash_IF.End_Program;
+
+      if not Structural_OK (Target) then
+         Outcome := Flash_IF.Failed;
+         return;
+      end if;
+      Active := Target;
+      Seq := Seq + 1;
+      Outcome := Flash_IF.OK;
+      Publish_Info;
+   end Write_Snapshot;
+
+   procedure Wipe (Reason : String) is
       Outcome : Flash_IF.Status;
+   begin
+      toolkit.logs.logger.Put_Line
+        ("wiping NOVRAM: " & Reason, level => toolkit.logs.WARNING,
+         source => myname);
+      Flash_IF.Erase_Bank (Flash_IF.Bank_A_Start, Outcome);
+      Flash_IF.Erase_Bank (Flash_IF.Bank_B_Start, Outcome);
+      Active := 0;
+      Seq := 0;
+      Contents := 0;
+      Created_Known := False;
+      Empty_Boot := True;
+      Wiped_Boot := True;
+      for I in 1 .. Count loop
+         Load_Default (I);
+      end loop;
+      Write_Snapshot (Outcome);
+      if Outcome /= Flash_IF.OK then
+         toolkit.logs.logger.Put_Line
+           ("wipe snapshot failed: " & Outcome'Image,
+            level => toolkit.logs.ERROR, source => myname);
+      end if;
+   end Wipe;
+
+   procedure Adopt (Bank : Unsigned_32) is
+   begin
+      Flash_IF.Read (Bank, Header);
+      Remember_Header;
+      Active := Bank;
+      Empty_Boot := False;
+      Load_Records (Bank);
+      toolkit.logs.logger.Put_Line
+        ("NOVRAM " & Db_Name.Text (1 .. Db_Name.Length)
+         & " v" & Design_Version'Image
+         & " bank" & Bank'Image
+         & " sequence" & Seq'Image
+         & " slots" & Count'Image & "/" & Natural'(Max_Slots)'Image,
+         source => myname);
+      Publish_Info;
+   end Adopt;
+
+   --  Load this bank when its header matches this firmware and the
+   --  contents CRC matches the records. Header is left as read by
+   --  Structural_OK; Bank_Contents_OK fills Image.
+   function Try_Adopt (Bank : Unsigned_32) return Boolean is
+   begin
+      if not Structural_OK (Bank) or else not Compatible then
+         return False;
+      end if;
+      if not Bank_Contents_OK (Bank) then
+         return False;
+      end if;
+      Adopt (Bank);
+      return True;
+   end Try_Adopt;
+
+   function Incompatible (Bank : Unsigned_32) return Boolean is
+   begin
+      return Structural_OK (Bank) and then not Compatible;
+   end Incompatible;
+
+   procedure Initialize (Name : String := "disco") is
+      A_OK, B_OK : Boolean;
+      A_Seq, B_Seq : Unsigned_32 := 0;
+      Outcome : Flash_IF.Status;
+      First, Second : Unsigned_32;
    begin
       if Ready then
          return;
       end if;
-      Select_Active_Bank;
-      if Empty_Boot then
+      if Name'Length = 0 or else Name'Length > Max_Key then
+         toolkit.logs.logger.Put_Line
+           ("database name rejected, using disco",
+            level => toolkit.logs.ERROR, source => myname);
+      else
+         Db_Name.Length := Name'Length;
+         Db_Name.Text := (others => ' ');
+         Db_Name.Text (1 .. Name'Length) := Name;
+      end if;
+
+      A_OK := Structural_OK (Flash_IF.Bank_A_Start);
+      if A_OK then
+         A_Seq := U32_At (Header, Off_Sequence);
+      end if;
+      B_OK := Structural_OK (Flash_IF.Bank_B_Start);
+      if B_OK then
+         B_Seq := U32_At (Header, Off_Sequence);
+      end if;
+
+      if not A_OK and not B_OK then
          toolkit.logs.logger.Put_Line
            ("NOVRAM empty or erased (0xFF); loading defaults",
             level => toolkit.logs.WARNING, source => myname);
+         Empty_Boot := True;
          for I in 1 .. Count loop
-            Load_Default (Slots (I));
-            Slots (I).Status := Defaulted;
+            Load_Default (I);
          end loop;
          Write_Snapshot (Outcome);
-         if Outcome /= Flash_IF.OK then
-            toolkit.logs.logger.Put_Line
-              ("initial snapshot failed: " & Outcome'Image,
-               level => toolkit.logs.ERROR, source => myname);
-         end if;
+         Ready := True;
+         Publish_Info;
+         return;
+      end if;
+
+      if A_OK and then (not B_OK or else A_Seq >= B_Seq) then
+         First := Flash_IF.Bank_A_Start;
+         Second := Flash_IF.Bank_B_Start;
       else
-         Load_From_Active;
-         toolkit.logs.logger.Put_Line
-           ("NOVRAM bank"
-            & Active'Image
-            & " sequence"
-            & Seq'Image,
-            source => myname);
+         First := Flash_IF.Bank_B_Start;
+         Second := Flash_IF.Bank_A_Start;
+      end if;
+
+      if Try_Adopt (First) or else Try_Adopt (Second) then
+         Ready := True;
+         return;
+      end if;
+
+      if Incompatible (First) or else Incompatible (Second) then
+         Wipe ("version, name, or flags do not match this firmware");
+      else
+         Wipe ("contents CRC failed");
       end if;
       Ready := True;
    end Initialize;
@@ -554,6 +746,8 @@ package body Novram is
       Outcome : out Slot_Status)
    is
       Buf : Storage_Array (1 .. Record_Size);
+      Found : Boolean := False;
+      N : Natural;
    begin
       if not Ready then
          Initialize;
@@ -563,22 +757,23 @@ package body Novram is
          return;
       end if;
 
-      if Active /= 0
-        and then Find_Record (Active, Key_Of (Slot), Buf)
-      then
-         Apply_Record (Buf, Outcome);
-      else
-         Load_Default (Slots (Integer (Slot)));
-         Slots (Integer (Slot)).Status := Defaulted;
+      if Active /= 0 and then Structural_OK (Active) and then Compatible then
+         N := Natural (U16_At (Header, Off_Occupied));
+         for I in 1 .. N loop
+            Flash_IF.Read (Record_Address (Active, I - 1), Buf);
+            if Record_Key (Buf) = Key_Of (Slot) then
+               Apply_Record (Buf, Outcome);
+               Found := True;
+               exit;
+            end if;
+         end loop;
+      end if;
+      if not Found then
+         Load_Default (Integer (Slot));
          Outcome := Defaulted;
       end if;
-
-      declare
-         Bytes : Storage_Array (1 .. Storage_Offset (Length));
-      begin
-         Copy_Bytes (Slots (Integer (Slot)).Shadow_Addr, Bytes);
-         Store_Bytes (Bytes, Dest);
-      end;
+      Store_Bytes
+        (Shadows (Integer (Slot)) (1 .. Storage_Offset (Length)), Dest);
    end Recall;
 
    procedure Commit_Value
@@ -589,8 +784,6 @@ package body Novram is
    is
       Bytes : Storage_Array (1 .. Storage_Offset (Length));
       Flash_Outcome : Flash_IF.Status;
-      CRC_Buf : Storage_Array (1 .. 16 + 2 + Max_Payload);
-      N : Storage_Offset := 0;
    begin
       if not Ready then
          Initialize;
@@ -599,30 +792,8 @@ package body Novram is
       if Slot = 0 or else Length /= Slots (Integer (Slot)).Length then
          return;
       end if;
-
       Copy_Bytes (Source, Bytes);
-      Store_Bytes (Bytes, Slots (Integer (Slot)).Shadow_Addr);
-
-      for I in 1 .. Slots (Integer (Slot)).Key.Length loop
-         N := N + 1;
-         CRC_Buf (N) := Storage_Element
-           (Character'Pos (Slots (Integer (Slot)).Key.Text (I)));
-      end loop;
-      --  Pad key field to 16 to match the on-Flash CRC input.
-      while N < 16 loop
-         N := N + 1;
-         CRC_Buf (N) := 16#FF#;
-      end loop;
-      N := N + 1;
-      CRC_Buf (N) := Storage_Element (Slots (Integer (Slot)).Key.Length);
-      N := N + 1;
-      CRC_Buf (N) := Storage_Element (Length);
-      for I in Bytes'Range loop
-         N := N + 1;
-         CRC_Buf (N) := Bytes (I);
-      end loop;
-      Slots (Integer (Slot)).CRC := CRC_Of_Bytes (CRC_Buf (1 .. N));
-
+      Shadows (Integer (Slot)) (1 .. Bytes'Length) := Bytes;
       Write_Snapshot (Flash_Outcome);
       if Flash_Outcome /= Flash_IF.OK then
          Slots (Integer (Slot)).Status := Persist_Failed;
@@ -645,8 +816,7 @@ package body Novram is
          Initialize;
       end if;
       for I in 1 .. Count loop
-         Recall
-           (Slot_Id (I), Dummy'Address, Slots (I).Length, St);
+         Recall (Slot_Id (I), Dummy'Address, Slots (I).Length, St);
          toolkit.logs.logger.Put_Line
            (Key_Of (Slot_Id (I)) & " " & St'Image
             & " crc=" & CRC_Of (Slot_Id (I))'Image,
@@ -655,28 +825,18 @@ package body Novram is
    end Verify_All;
 
    procedure Restore_Defaults is
-      Outcome : Flash_IF.Status;
    begin
       if not Ready then
          Initialize;
       end if;
-      Flash_IF.Erase_Bank (Flash_IF.Bank_A_Start, Outcome);
-      Flash_IF.Erase_Bank (Flash_IF.Bank_B_Start, Outcome);
-      Active := 0;
-      Seq := 0;
-      Empty_Boot := True;
-      for I in 1 .. Count loop
-         Load_Default (Slots (I));
-         Slots (I).Status := Defaulted;
-      end loop;
-      Write_Snapshot (Outcome);
+      Wipe ("defaults requested");
    end Restore_Defaults;
 
    procedure Corrupt (Slot : Slot_Id; Outcome : out Flash_Status) is
-      Buf : Storage_Array (1 .. Record_Size);
+      Buf  : Storage_Array (1 .. Record_Size);
       Addr : Unsigned_32;
-      N : Natural;
-      F : Flash_IF.Status;
+      N    : Natural;
+      F    : Flash_IF.Status;
    begin
       Outcome := Failed;
       if not Ready then
@@ -686,15 +846,14 @@ package body Novram is
          Outcome := Rejected;
          return;
       end if;
-      if not Header_Valid (Active) then
+      if not Structural_OK (Active) then
          return;
       end if;
-      N := Header_Count (Active);
-      for I in 0 .. N - 1 loop
-         Addr := Record_Address (Active, I);
+      N := Natural (U16_At (Header, Off_Occupied));
+      for I in 1 .. N loop
+         Addr := Record_Address (Active, I - 1);
          Flash_IF.Read (Addr, Buf);
          if Record_Key (Buf) = Key_Of (Slot) then
-            --  Flip a payload bit; leave the stored CRC untouched.
             Flash_IF.Corrupt_Byte (Addr + 20, F);
             Outcome := To_Flash_Status (F);
             return;

@@ -33,26 +33,54 @@ window is **not** a loadable section, so programming the ELF (or a
 `alire.toml` sets `LOADER = "USER"` so the runtime does not also pass
 `common-ROM.ld` (that script maps the whole 1 MiB as code Flash).
 
+## Database header
+
+Each bank starts with a 64-byte header, design version 1:
+
+| Field | Meaning |
+|-------|---------|
+| Magic `NVRM` | image marker |
+| Version | `Novram.Design_Version` (currently 1) |
+| Flags | must be 0. Bit 0 is reserved for a future encrypted image |
+| Name | database name, up to 16 characters (`disco` in the demo) |
+| Created | RTC stamp captured the first time this database is written |
+| Sequence | commit counter; the higher valid bank wins |
+| Slots available / occupied | `Max_Slots` (16) and how many records follow |
+| Contents CRC | CRC-32 of the record bytes, separate from each record's CRC |
+| Header CRC | CRC-32 of the header with the CRC word itself left out |
+| Last commit | RTC stamp of this snapshot |
+
+A bank whose version, name, or flags do not match this firmware is
+erased (both banks) and rebuilt from defaults. That is how a layout
+change is applied: bump `Design_Version`. Erased Flash (`0xFF`) is a
+first boot, not a version mismatch.
+
+Encryption is not implemented. A future version can set `Flag_Encrypted`
+and store ciphertext. This firmware treats any non-zero flags as an
+image it must not decode, and wipes it.
+
 ## CRC scheme
 
 Each record stores the key, payload length, payload, and a CRC-32 of
 `(key field, lengths, payload)` computed with `toolkit.crc` (the
-STM32 CRC peripheral).
+STM32 CRC peripheral). A payload may be a scalar or a definite record;
+the CRC covers the whole value.
 
 - **Read (`Value`)**: the Flash record is fetched, the CRC is recomputed,
   and on a match the RAM shadow is refreshed. On a missing record,
   erased Flash (`0xFF`), or CRC mismatch, the declared default is
   loaded and the status is `Defaulted` or `CRC_Error`.
-- **Write (`Set`)**: the RAM shadow is updated, a new CRC is computed,
-  and a full snapshot is committed to the inactive bank.
+- **Write (`Set`)**: the RAM shadow is updated, a new per-value CRC and
+  a new contents CRC are computed, and a full snapshot is committed to
+  the inactive bank.
 
-The bank header (`NVRM`, sequence, count) has its own CRC. On boot the
-valid bank with the higher sequence is used.
+The header has its own CRC. On boot the compatible bank with the higher
+sequence and a matching contents CRC is used.
 
 ## Wear and commit strategy
 
 A commit erases the inactive 128 KiB sector and writes the header plus
-one 56-byte record per registered variable, then switches the active
+one 88-byte record per registered variable, then switches the active
 bank. The previous bank stays intact until the new header CRC verifies,
 so a reset mid-commit falls back to the last good snapshot.
 
@@ -66,21 +94,38 @@ the duration of the Flash operation.
 
 ## Declaring a non-volatile variable
 
-```ada
-with Novram.Variable;
+Instantiate `Novram.Slots` once per type. Each variable is an object.
+`Bind` registers it; call `Novram.Initialize` after every `Bind`.
 
-package Oven_Setpoint is new Novram.Variable
-  (Item => Float, Default_Value => 180.0, Key => "oven_sp",
-   Kind => Novram.Kind_Float);
+```ada
+package Float_NV is new Novram.Slots
+  (Item => Float, Kind => Novram.Kind_Float);
+
+Oven_Setpoint : Float_NV.Variable;
+...
+Float_NV.Bind (Oven_Setpoint, "oven_sp", 180.0);
+Novram.Initialize ("disco");
 
 Target := Oven_Setpoint.Value;  --  CRC checked
 Oven_Setpoint.Set (200.0);      --  new CRC, ping-pong commit
 ```
 
-`Item` must be a definite type of at most 32 bytes. Instantiate one
-package per variable; elaboration registers the key, default, and RAM
-shadow. Call `Novram.Initialize` once at start-up (the first `Value` /
-`Set` also initializes). Keys must be unique and at most 16 characters.
+A record is one slot. Its CRC covers the whole representation:
+
+```ada
+type Pid_Gains is record
+   Kp : Float := 1.25;
+   Ki : Float := 0.05;
+end record;
+
+package Pid_NV is new Novram.Slots
+  (Item => Pid_Gains, Kind => Novram.Kind_Record);
+Pid : Pid_NV.Variable;
+Pid_NV.Bind (Pid, "pid", (Kp => 1.25, Ki => 0.05));
+```
+
+`Item` must be definite and at most 64 bytes. Keys are unique and at
+most 16 characters. The database name is at most 16 characters.
 
 ## Demo CLI (USART1)
 
@@ -89,11 +134,11 @@ help
 nv list
 nv get oven_sp
 nv set oven_sp 200.0
-nv set pid_kp 1.5
-nv status
+nv set pid 1.5 0.08
+nv status              # name, version, created, slots, contents CRC
 nv verify
 nv corrupt oven_sp     # next get reports CRC_Error and 180.0
-nv defaults            # erase both banks, restore declared defaults
+nv defaults            # wipe both banks, restore declared defaults
 ```
 
 After `nv set`, reset the board: `nv get` should show the stored value
@@ -130,6 +175,6 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 * `ld/novram_rom.ld` - code window + NOVRAM symbols
 * `src/flash_if.ads/.adb` - STM32F4 unlock / erase / program / lock
 * `src/novram.ads/.adb` - banks, records, CRC, ping-pong commit
-* `src/novram-variable.ads/.adb` - generic transparent variable
-* `src/demo_vars.ads` - sample setpoints and tuning parameters
+* `src/novram-slots.ads/.adb` - one generic per type; variables are objects
+* `src/demo_vars.ads/.adb` - setpoints, a Pid_Gains record, period, heater
 * `src/console.*`, `src/cmd.*`, `src/novram_app.adb` - CLI demo

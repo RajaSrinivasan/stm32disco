@@ -33,26 +33,35 @@ procedure Novram_App is
    end Log_Slot;
 
 begin
-   Novram.Initialize;
+   Novram.Initialize ("disco");
 
    toolkit.logs.logger.Put_Line
      ("12_novram " & toolkit.version_string & toolkit.bd & " " & toolkit.bt,
       source => myname);
+   declare
+      Db : constant Novram.Database_Info := Novram.Info;
+   begin
+      toolkit.logs.logger.Put_Line
+        ("db " & Db.Name (1 .. Db.Name_Length)
+         & " v" & Db.Version'Image
+         & " slots" & Db.Slots_Occupied'Image & "/"
+         & Db.Slots_Available'Image
+         & " contents " & Hex.Image (Db.Contents_CRC)
+         & " first_boot=" & Db.First_Boot'Image,
+         source => myname);
+   end;
    toolkit.logs.logger.Put_Line
      ("NOVRAM 0x" & Hex.Image (Flash_IF.Novram_Start)
-      & " length 0x" & Hex.Image (Flash_IF.Novram_Length)
-      & " first_boot=" & Novram.First_Boot'Image,
+      & " length 0x" & Hex.Image (Flash_IF.Novram_Length),
       source => myname);
 
    --  Touch each variable so boot restore / defaulting is visible.
    declare
       Oven   : constant Float := Demo_Vars.Oven_Setpoint.Value;
-      Kp     : constant Float := Demo_Vars.Pid_Kp.Value;
-      Ki     : constant Float := Demo_Vars.Pid_Ki.Value;
-      Period : constant Interfaces.Unsigned_32 :=
-        Demo_Vars.Sample_Period_Ms.Value;
+      Gains  : constant Demo_Vars.Pid_Gains := Demo_Vars.Pid.Value;
+      Period : constant Interfaces.Unsigned_32 := Demo_Vars.Sample_Period.Value;
       Heat   : constant Boolean := Demo_Vars.Heater_Enable.Value;
-      pragma Unreferenced (Oven, Kp, Ki, Period, Heat);
+      pragma Unreferenced (Oven, Gains, Period, Heat);
    begin
       for I in 1 .. Novram.Registered_Count loop
          Log_Slot (Novram.Slot_Id (I));
