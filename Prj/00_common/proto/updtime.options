@@ -1,0 +1,9 @@
+# Standardized nanopb options for Prj/00_common/proto/updtime.proto.
+# Every field is a required uint32 scalar, so the generated message is a
+# fixed struct with no callbacks and no dynamic allocation.
+Updtime.yy  int_size:IS_32
+Updtime.mm  int_size:IS_32
+Updtime.dd  int_size:IS_32
+Updtime.hh  int_size:IS_32
+Updtime.min int_size:IS_32
+Updtime.ss  int_size:IS_32

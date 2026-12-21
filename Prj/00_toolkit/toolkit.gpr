@@ -15,12 +15,19 @@ project Toolkit is
      external ("TOOLKIT_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
    for Library_Kind use Library_Type;
    -- codemd: end
-   for Source_Dirs use ("src/", "config/");
+   for Languages use ("Ada", "C");
+   NANOPBDIR := External ("NANOPBDIR", "../../nanopb");
+   --  00_common is source-only (no .gpr). Hex and the standardized proto
+   --  shims live there and are compiled with this library.
+   for Source_Dirs use ("src/", "config/", "../00_common/src", "../00_common/c_src");
    for Object_Dir use "obj/" & Toolkit_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Library_Dir use "lib";
    package Compiler is
        for Default_Switches ("Ada") use common.Compiler_Switches ;
+       --  nanopb runtime stays with the applications that already compile it.
+       --  Toolkit only needs the headers while building the common C shims.
+       for Default_Switches ("C") use ("-I" & NANOPBDIR, "-I../00_common/c_src");
    end Compiler;
 
    package Binder is

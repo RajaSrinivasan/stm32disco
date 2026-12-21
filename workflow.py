@@ -171,6 +171,7 @@ def workspace_env(catalog: Catalog) -> dict[str, str]:
     workspace = catalog.workspace
     env["TOP"] = str(root)
     env["PRJ"] = str(root / workspace.get("prj", "Prj"))
+    env["COMMON"] = str(root / workspace.get("common", "Prj/00_common"))
     env["TOOLKIT"] = str(root / workspace.get("toolkit", "Prj/00_toolkit"))
     env["ADL"] = str(root / workspace.get("adl", "adl"))
     env["NANOPBDIR"] = str(root / workspace.get("nanopb", "nanopb"))
@@ -213,6 +214,9 @@ def resolve_names(catalog: Catalog, tokens: Sequence[str]) -> list[str]:
         if name in {"98_Utils", "utils"}:
             resolved.extend(catalog.defaults.get("utils", []))
             continue
+        if name in {"updtime", "updtime.proto", "proto"}:
+            resolved.extend(catalog.defaults.get("proto", ["00_common"]))
+            continue
         if name in {"attic", "attic/11x"}:
             resolved.extend(catalog.defaults.get("attic", []))
             continue
@@ -232,6 +236,7 @@ def default_names(catalog: Catalog, command: str) -> list[str]:
         "release": "release",
         "utils": "utils",
         "nanopb": "nanopb",
+        "proto": "proto",
         "images": "release",
         "attic": "attic",
     }
@@ -425,6 +430,13 @@ def generate_nanopb(runner: Runner, project: Project) -> None:
 
 def build_project(runner: Runner, project: Project) -> None:
     check_requires(runner.catalog, project)
+    if project.kind == "proto":
+        # Source-only trees have no alire.toml / .gpr. Precompile .proto files
+        # here; libraries that list those directories in Source_Dirs compile
+        # the generated C with alr.
+        if not runner.options.skip_nanopb:
+            generate_nanopb(runner, project)
+        return
     select_toolchain(runner, project.toolchain)
     if not runner.options.skip_nanopb:
         for source_name in project.nanopb_sources:
@@ -611,7 +623,18 @@ def selected_names(catalog: Catalog, command: str, tokens: Sequence[str], option
         # nanopb generation does not need a full rebuild of dependents, but
         # 11_sdcard still needs 10_light's generated C sources.
         expanded = expand_with_deps(catalog, names, options.skip_deps)
-        names = [name for name in expanded if catalog.get(name).nanopb_protos]
+        names = [
+            name
+            for name in expanded
+            if catalog.get(name).nanopb_protos and catalog.get(name).kind != "proto"
+        ]
+    elif command == "proto":
+        # Independent precompilation of standardized .proto files. Dependents
+        # such as 00_toolkit compile the generated C later with alr.
+        expanded = expand_with_deps(catalog, names, options.skip_deps)
+        names = [name for name in expanded if catalog.get(name).kind == "proto"]
+        if not names:
+            raise WorkflowError("no standardized proto projects matched")
     return names
 
 
@@ -620,7 +643,9 @@ def cmd_list(catalog: Catalog, tokens: Sequence[str]) -> int:
     for name in names:
         project = catalog.get(name)
         flags = [project.kind, project.toolchain]
-        if project.nanopb_protos:
+        if project.kind == "proto":
+            flags.append("proto")
+        elif project.nanopb_protos:
             flags.append("nanopb")
         if project.images:
             flags.append("images")
@@ -630,7 +655,7 @@ def cmd_list(catalog: Catalog, tokens: Sequence[str]) -> int:
 
 def cmd_env(catalog: Catalog) -> int:
     env = workspace_env(catalog)
-    for key in ("TOP", "PRJ", "TOOLKIT", "ADL", "NANOPBDIR", "UTILTOP", "DOCTOP"):
+    for key in ("TOP", "PRJ", "COMMON", "TOOLKIT", "ADL", "NANOPBDIR", "UTILTOP", "DOCTOP"):
         print(f'export {key}="{env[key]}"')
     return 0
 
@@ -681,8 +706,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="workflow.py",
         parents=[shared],
         description=(
-            "Unified stm32disco workflow: build Alire projects, generate nanopb "
-            "C sources, emit codemd listings, render docs, and collect release images."
+            "Unified stm32disco workflow: build Alire projects, precompile "
+            "standardized .proto files, generate nanopb C sources, emit codemd "
+            "listings, render docs, and collect release images."
         ),
     )
     parser.set_defaults(
@@ -707,6 +733,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_dirs(sub.add_parser("codemd", help="generate .codemd listings for the selected projects"))
     add_dirs(sub.add_parser("docs", help="run quarto render in each selected project doc/ directory"))
     add_dirs(sub.add_parser("nanopb", help="generate nanopb C sources from messages/*.proto"))
+    add_dirs(sub.add_parser("proto", help="precompile standardized Prj/00_common .proto files to nanopb C"))
     add_dirs(sub.add_parser("images", help="convert built ELFs to flashable .bin images"))
     add_dirs(sub.add_parser("release", help="build, create .bin images, and collect a release/ tree"))
     add_dirs(sub.add_parser("utils", help="build native host utilities into Prj/98_Utils/bin"))
@@ -762,6 +789,8 @@ def dispatch(args: argparse.Namespace) -> int:
         apply_to_projects(runner, names, lambda project: render_docs(runner, project), label="docs")
     elif command == "nanopb":
         apply_to_projects(runner, names, lambda project: generate_nanopb(runner, project), label="nanopb")
+    elif command == "proto":
+        apply_to_projects(runner, names, lambda project: generate_nanopb(runner, project), label="proto")
     elif command == "images":
         apply_to_projects(runner, names, lambda project: make_images(runner, project), label="images")
     elif command == "release":

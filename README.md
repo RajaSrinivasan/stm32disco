@@ -23,6 +23,8 @@ python3 workflow.py build                  # default projectlets, toolkit first
 python3 workflow.py build 08_blog 11_sdcard
 python3 workflow.py nanopb                 # 08_blog, 09_i2c, 10_light
 python3 workflow.py nanopb 10_light
+python3 workflow.py proto                  # Prj/00_common, starting with updtime.proto
+python3 workflow.py proto updtime
 python3 workflow.py codemd
 python3 workflow.py docs
 python3 workflow.py utils                  # native Prj/98_Utils, after 00_std
@@ -35,7 +37,9 @@ Pass directory names to limit the command. With no names, `workflow.toml`
 supplies the default list. Dependencies such as `00_toolkit` and nanopb
 generation for `08_blog` / `09_i2c` / `10_light` are included automatically.
 `--skip-deps` builds only the named directories. `--skip-nanopb` uses the
-committed `c_src/*.pb.[ch]` files.
+committed `c_src/*.pb.[ch]` files. Shared sources and standardized `.proto`
+files live in `Prj/00_common` (no `.gpr`); `00_toolkit` and `00_std` compile
+those directories, and `python3 workflow.py proto` regenerates the nanopb C.
 
 Thin wrappers remain at the old script paths so existing notes and CI jobs
 keep working. `14_audio` is catalogued but not in the default list until the

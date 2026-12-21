@@ -3,6 +3,7 @@
 
 [workspace]
 prj = "Prj"
+common = "Prj/00_common"
 toolkit = "Prj/00_toolkit"
 std = "Prj/00_std"
 utils = "Prj/98_Utils"
@@ -16,6 +17,7 @@ venv_dir = ".workflow-venv"
 # Matches the historic Prj/buildall.sh set, plus 13_watchdog (now a maintained
 # projectlet). 14_audio stays opt-in until the audio-library submodule is restored.
 build = [
+  "00_common",
   "00_toolkit",
   "01_blinker",
   "02_cli",
@@ -78,6 +80,7 @@ release = [
   "13_watchdog",
 ]
 utils = [
+  "00_common",
   "00_std",
   "98_Utils/03_logger",
   "98_Utils/08_blog",
@@ -88,6 +91,9 @@ nanopb = [
   "08_blog",
   "09_i2c",
   "10_light",
+]
+proto = [
+  "00_common",
 ]
 attic = [
   "attic/11_0_sdcard",
@@ -102,23 +108,40 @@ arm = "gnat_arm_elf"
 native = "gnat_native"
 
 # ---------------------------------------------------------------------------
-# Libraries
+# Shared sources and libraries
 # ---------------------------------------------------------------------------
+
+[[project]]
+# Source-only tree: no alire.toml and no .gpr. Proto precompilation writes
+# nanopb C into c_src/; toolkit.gpr and std.gpr compile those sources.
+name = "00_common"
+path = "Prj/00_common"
+kind = "proto"
+toolchain = "arm"
+depends = []
+nanopb_protos = ["proto/*.proto"]
+nanopb_out = "c_src"
+codemd_globs = ["src/*.ad*", "proto/*.proto", "c_src/*.h"]
 
 [[project]]
 name = "00_toolkit"
 path = "Prj/00_toolkit"
 kind = "library"
 toolchain = "arm"
-depends = []
+depends = ["00_common"]
+nanopb_sources = ["00_common"]
 codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
+codemd_extra = [
+  ["../00_common/src/*.ad*"],
+]
 
 [[project]]
 name = "00_std"
 path = "Prj/00_std"
 kind = "library"
 toolchain = "native"
-depends = []
+depends = ["00_common"]
+nanopb_sources = ["00_common"]
 codemd_globs = ["src/*.ad*", "*.gpr"]
 
 # ---------------------------------------------------------------------------
