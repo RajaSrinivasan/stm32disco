@@ -20,7 +20,7 @@ invoke `alr`, the nanopb generator, `codemd`, and `objcopy`.
 python3 workflow.py --help
 python3 workflow.py list
 python3 workflow.py build                  # default projectlets, toolkit first
-python3 workflow.py build 08_blog 11_sdcard
+python3 workflow.py build 08_blog 11_sdcard 12_novram
 python3 workflow.py nanopb                 # 08_blog, 09_i2c, 10_light
 python3 workflow.py nanopb 10_light
 python3 workflow.py proto                  # Prj/00_common, starting with updtime.proto
@@ -75,6 +75,9 @@ keep working. `14_audio` is catalogued but not in the default list until the
 | | microSD CS | PB12 |
 | | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
 | | Binary log (toolkit.datalogs, sdapp) | USART_3 PB10 / PB11 |
+| 12_novram | Non-volatile setpoints in top-of-Flash | Internal Flash sectors 10-11 (`0x080C0000`) |
+| | CLI (USART_1) | TX = PB6, RX = PB7 |
+| | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
 | 13_watchdog | Software watchdog (toolkit.watchdog) | Orange LED PD13 (onboard; 4 Hz when the app dies) |
 | | Text log (toolkit.logs) | USART_2 PA2 / PA3 |
 | | Optional hardware reset (off by default) | IWDG |

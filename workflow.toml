@@ -14,8 +14,9 @@ release_dir = "release"
 venv_dir = ".workflow-venv"
 
 [defaults]
-# Matches the historic Prj/buildall.sh set, plus 13_watchdog (now a maintained
-# projectlet). 14_audio stays opt-in until the audio-library submodule is restored.
+# Matches the historic Prj/buildall.sh set, plus 12_novram and 13_watchdog
+# (maintained projectlets). 14_audio stays opt-in until the audio-library
+# submodule is restored.
 build = [
   "00_common",
   "00_toolkit",
@@ -31,6 +32,7 @@ build = [
   "09_i2c",
   "10_light",
   "11_sdcard",
+  "12_novram",
   "13_watchdog",
 ]
 codemd = [
@@ -47,6 +49,7 @@ codemd = [
   "09_i2c",
   "10_light",
   "11_sdcard",
+  "12_novram",
   "13_watchdog",
 ]
 docs = [
@@ -62,6 +65,7 @@ docs = [
   "09_i2c",
   "10_light",
   "11_sdcard",
+  "12_novram",
   "13_watchdog",
 ]
 release = [
@@ -77,6 +81,7 @@ release = [
   "09_i2c",
   "10_light",
   "11_sdcard",
+  "12_novram",
   "13_watchdog",
 ]
 utils = [
@@ -284,6 +289,15 @@ codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
 codemd_extra = [
   ["../00_toolkit/src/toolkit-spi*.ad*"],
 ]
+images = true
+
+[[project]]
+name = "12_novram"
+path = "Prj/12_novram"
+kind = "app"
+toolchain = "arm"
+depends = ["00_toolkit"]
+codemd_globs = ["src/*.ad*", "imports/*.ad*", "*.gpr"]
 images = true
 
 [[project]]

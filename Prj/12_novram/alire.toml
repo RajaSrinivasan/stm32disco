@@ -1,0 +1,23 @@
+name = "novram"
+description = "12: non-volatile variables in top-of-Flash NOVRAM"
+version = "0.1.0-dev"
+
+authors = ["R Srinivasan"]
+maintainers = ["R Srinivasan <rajasrinivasan@hotmail.com>"]
+maintainers-logins = ["rajasrinivasan"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["novram_app"]
+project-files = ["novram.gpr"]
+
+#  Custom linker script reserves sectors 10-11; LOADER=USER stops the
+#  runtime from adding common-ROM.ld (1 MiB Flash, no NOVRAM hole).
+[gpr-set-externals]
+LOADER = "USER"
+
+#  GNAT 15 or later (same as 13_watchdog): the 13.x/14.x arm-elf
+#  toolchains fail on the toolkit. Built in CI with what devops:latest selects.
+[[depends-on]]
+gnat_arm_elf = ">=15"
