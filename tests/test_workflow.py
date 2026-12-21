@@ -23,7 +23,7 @@ class WorkflowCliTests(unittest.TestCase):
     def test_help_lists_required_commands(self) -> None:
         parser = workflow.build_parser()
         help_text = parser.format_help()
-        for command in ("build", "codemd", "release", "nanopb", "utils", "docs"):
+        for command in ("build", "codemd", "release", "nanopb", "proto", "utils", "docs"):
             self.assertIn(command, help_text)
         self.assertIn("--dry-run", help_text)
         self.assertIn("--keep-going", help_text)
@@ -36,7 +36,8 @@ class WorkflowCliTests(unittest.TestCase):
 
     def test_default_build_list_includes_toolkit_and_nanopb_apps(self) -> None:
         names = workflow.default_names(self.catalog, "build")
-        self.assertEqual(names[0], "00_toolkit")
+        self.assertEqual(names[0], "00_common")
+        self.assertEqual(names[1], "00_toolkit")
         self.assertIn("08_blog", names)
         self.assertIn("11_sdcard", names)
         self.assertNotIn("14_audio", names)
@@ -63,7 +64,8 @@ class WorkflowCliTests(unittest.TestCase):
             ["11_sdcard"],
             workflow.Options(),
         )
-        self.assertEqual(names[0], "00_toolkit")
+        self.assertEqual(names[0], "00_common")
+        self.assertEqual(names[1], "00_toolkit")
         self.assertIn("10_light", names)
         self.assertEqual(names[-1], "11_sdcard")
         self.assertLess(names.index("10_light"), names.index("11_sdcard"))
@@ -93,7 +95,9 @@ class WorkflowCliTests(unittest.TestCase):
             ["98_Utils/08_blog"],
             workflow.Options(),
         )
+        self.assertIn("00_common", names)
         self.assertIn("00_std", names)
+        self.assertLess(names.index("00_common"), names.index("00_std"))
         self.assertNotIn("08_blog", names)
         self.assertEqual(names[-1], "98_Utils/08_blog")
 
@@ -103,11 +107,13 @@ class WorkflowCliTests(unittest.TestCase):
             code = workflow.main(["--dry-run", "build", "08_blog"])
         output = buffer.getvalue()
         self.assertEqual(code, 0)
+        self.assertIn("=== build 00_common", output)
         self.assertIn("=== build 00_toolkit", output)
         self.assertIn("=== build 08_blog", output)
         self.assertIn("alr -n build", output)
         self.assertIn("--nanopb_out=", output)
         self.assertIn("blog.proto", output)
+        self.assertIn("updtime.proto", output)
 
     def test_dry_run_codemd_and_release(self) -> None:
         buffer = io.StringIO()
@@ -132,9 +138,10 @@ class WorkflowCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("NANOPBDIR=", buffer.getvalue())
         self.assertIn("TOOLKIT=", buffer.getvalue())
+        self.assertIn("COMMON=", buffer.getvalue())
 
     def test_committed_nanopb_outputs_are_present(self) -> None:
-        for name in ("08_blog", "09_i2c", "10_light"):
+        for name in ("00_common", "08_blog", "09_i2c", "10_light"):
             self.assertTrue(workflow.nanopb_outputs_present(self.catalog.get(name)))
 
     def test_list_command(self) -> None:
@@ -145,6 +152,38 @@ class WorkflowCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("00_toolkit", output)
         self.assertIn("nanopb", output)
+
+    def test_proto_command_is_independent_and_selects_common(self) -> None:
+        names = workflow.selected_names(
+            self.catalog,
+            "proto",
+            [],
+            workflow.Options(),
+        )
+        self.assertEqual(names, ["00_common"])
+        self.assertEqual(
+            workflow.resolve_names(self.catalog, ["updtime"]),
+            ["00_common"],
+        )
+
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = workflow.main(["--dry-run", "proto"])
+        output = buffer.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn("=== proto 00_common", output)
+        self.assertIn("updtime.proto", output)
+        self.assertIn("--nanopb_out=", output)
+        self.assertNotIn("alr -n build", output)
+
+    def test_common_tree_has_no_gpr(self) -> None:
+        common = ROOT / "Prj" / "00_common"
+        self.assertTrue((common / "src" / "hex.ads").is_file())
+        self.assertTrue((common / "src" / "hex.adb").is_file())
+        self.assertTrue((common / "proto" / "updtime.proto").is_file())
+        self.assertFalse(any(common.glob("*.gpr")))
+        self.assertFalse((ROOT / "Prj" / "00_toolkit" / "src" / "hex.ads").exists())
+        self.assertFalse((ROOT / "Prj" / "00_std" / "src" / "hex.ads").exists())
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ The driver therefore orchestrates; it does not replace Alire.
 ```text
 python3 workflow.py build   [dirs...]
 python3 workflow.py nanopb  [dirs...]
+python3 workflow.py proto   [dirs...]
 python3 workflow.py codemd  [dirs...]
 python3 workflow.py docs    [dirs...]
 python3 workflow.py utils   [dirs...]
@@ -41,10 +42,11 @@ Global flags: `--dry-run` / `-n`, `--verbose` / `-v`, `--keep-going` / `-k`,
 
 ## Dependency order
 
-1. `00_toolkit` (embedded library) or `00_std` (native library)
-2. nanopb generation for projects with `messages/*.proto`
-3. the requested applications
-4. `11_sdcard` after `10_light`, because `sdcard_log.gpr` withs `light.gpr`
+1. `00_common` proto precompilation (source-only; no `.gpr`)
+2. `00_toolkit` (embedded library) or `00_std` (native library)
+3. nanopb generation for projects with `messages/*.proto`
+4. the requested applications
+5. `11_sdcard` after `10_light`, because `sdcard_log.gpr` withs `light.gpr`
 
 Host utilities under `Prj/98_Utils` compile the matching embedded sources and
 nanopb runtime, so `utils` regenerates those `.proto` files first.
@@ -52,11 +54,15 @@ nanopb runtime, so `utils` regenerates those `.proto` files first.
 ## nanopb / C libraries
 
 `workflow.py nanopb` runs `nanopb/generator/protoc --nanopb_out=<project>/c_src`
-for each `.proto`. If `grpcio-tools` is missing, the driver creates
+for each project `messages/*.proto`. `workflow.py proto` does the same for
+standardized files under `Prj/00_common/proto` (starting with `updtime.proto`)
+and can be run on its own. If `grpcio-tools` is missing, the driver creates
 `.workflow-venv` and installs `protobuf` plus `grpcio-tools`. The generated
-`.pb.c` / `.pb.h` files, project `shim.c` / `getsetlib.c`, and the nanopb
-runtime in the `nanopb` submodule are then compiled by the existing GPR
-`Source_Dirs`. There is no separate CMake C library.
+`.pb.c` / `.pb.h` files, project `shim.c` / `getsetlib.c`, the common
+`updtime_shim.c`, and the nanopb runtime in the `nanopb` submodule are then
+compiled by the existing GPR `Source_Dirs`. `00_toolkit` and `00_std` include
+`Prj/00_common` directly; that tree has no `.gpr` of its own. There is no
+separate CMake C library.
 
 ## Release
 

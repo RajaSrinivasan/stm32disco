@@ -8,7 +8,7 @@ project Capture is
    PRJ := External( "PRJ" , "") ;
    PRJEMB := PRJ & "/09_i2c" ;
    
-   for Source_Dirs use ("src/", "config/" , TOOLKIT & "/src" , PRJEMB & "/src" , PRJEMB & "/c_src" , NANOPBDIR ) ;
+   for Source_Dirs use ("src/", "config/" , TOOLKIT & "/src" , "../../00_common/src" , PRJEMB & "/src" , PRJEMB & "/c_src" , NANOPBDIR ) ;
    -- for Source_Dirs use ("src/", "config/" ) ;
 
    for Object_Dir use "obj/" & Capture_Config.Build_Profile;
