@@ -45,6 +45,162 @@ package body toolkit.cli.cmd is
       from := cmd'last + 1;
       to := 0;
    end Split;
+
+   procedure Next_Token
+     (Line   : String;
+      Cursor : in out Integer;
+      From   : out Integer;
+      To     : out Integer)
+   is
+      Work : SplitterType := (length => Line'Length, ptr => Cursor);
+   begin
+      Split (Line, Work, From, To);
+      Cursor := Work.ptr;
+   end Next_Token;
+
+   function Is_Builtin (Name : String) return Boolean is
+   begin
+      return
+        Name = "help"
+        or else Name = "version"
+        or else Name = "random"
+        or else Name = "date"
+        or else Name = "time"
+        or else Name = "led"
+        or else Name = "crc"
+        or else Name = "i2c";
+   end Is_Builtin;
+
+   function Has_Space (Text : String) return Boolean is
+   begin
+      for C of Text loop
+         if C = ' ' then
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Has_Space;
+
+   subtype Name_String is String (1 .. Max_Command_Name);
+   subtype Help_String is String (1 .. Max_Command_Help);
+
+   type Command_Entry is record
+      Used     : Boolean := False;
+      Name     : Name_String := (others => ' ');
+      Name_Len : Natural := 0;
+      Help     : Help_String := (others => ' ');
+      Help_Len : Natural := 0;
+      Action   : Action_Procedure := null;
+   end record;
+
+   type Command_Table is array (1 .. Max_Registered_Commands) of Command_Entry;
+
+   protected Registry is
+      procedure Add
+        (Name    : String;
+         Help    : String;
+         Action  : Action_Procedure;
+         Success : out Boolean);
+      function Count return Natural;
+      function Find (Name : String) return Action_Procedure;
+      procedure Copy
+        (Index    : Positive;
+         Name     : out Name_String;
+         Name_Len : out Natural;
+         Help     : out Help_String;
+         Help_Len : out Natural);
+   private
+      Table : Command_Table;
+      Used  : Natural := 0;
+   end Registry;
+
+   protected body Registry is
+      procedure Add
+        (Name    : String;
+         Help    : String;
+         Action  : Action_Procedure;
+         Success : out Boolean)
+      is
+      begin
+         Success := False;
+         if Used = Max_Registered_Commands then
+            return;
+         end if;
+         for I in 1 .. Used loop
+            if Table (I).Name (1 .. Table (I).Name_Len) = Name then
+               return;
+            end if;
+         end loop;
+         Used := Used + 1;
+         Table (Used).Used := True;
+         Table (Used).Name_Len := Name'Length;
+         Table (Used).Name := (others => ' ');
+         Table (Used).Name (1 .. Name'Length) := Name;
+         Table (Used).Help_Len := Help'Length;
+         Table (Used).Help := (others => ' ');
+         if Help'Length > 0 then
+            Table (Used).Help (1 .. Help'Length) := Help;
+         end if;
+         Table (Used).Action := Action;
+         Success := True;
+      end Add;
+
+      function Count return Natural is
+      begin
+         return Used;
+      end Count;
+
+      function Find (Name : String) return Action_Procedure is
+      begin
+         for I in 1 .. Used loop
+            if Table (I).Name (1 .. Table (I).Name_Len) = Name then
+               return Table (I).Action;
+            end if;
+         end loop;
+         return null;
+      end Find;
+
+      procedure Copy
+        (Index    : Positive;
+         Name     : out Name_String;
+         Name_Len : out Natural;
+         Help     : out Help_String;
+         Help_Len : out Natural)
+      is
+      begin
+         if Index > Used then
+            Name := (others => ' ');
+            Name_Len := 0;
+            Help := (others => ' ');
+            Help_Len := 0;
+            return;
+         end if;
+         Name := Table (Index).Name;
+         Name_Len := Table (Index).Name_Len;
+         Help := Table (Index).Help;
+         Help_Len := Table (Index).Help_Len;
+      end Copy;
+   end Registry;
+
+   function Register
+     (Name   : String;
+      Help   : String;
+      Action : Action_Procedure) return Boolean
+   is
+      Success : Boolean := False;
+   begin
+      if Action = null
+        or else Name'Length = 0
+        or else Name'Length > Max_Command_Name
+        or else Help'Length > Max_Command_Help
+        or else Has_Space (Name)
+        or else Is_Builtin (Name)
+      then
+         return False;
+      end if;
+      Registry.Add (Name, Help, Action, Success);
+      return Success;
+   end Register;
    -----------------------------------------
    procedure Help (name : String; full : String) is
    begin
@@ -67,6 +223,17 @@ package body toolkit.cli.cmd is
       Help ("led", "[blue|green|red|orange|ext] toggles the led");
       Help ("crc", "hex string or quoted string to compute and display CRC");
       Help ("i2c enum", "List the devices that answer on the I2C network");
+      declare
+         Name     : Name_String;
+         Name_Len : Natural;
+         Text     : Help_String;
+         Text_Len : Natural;
+      begin
+         for I in 1 .. Registry.Count loop
+            Registry.Copy (I, Name, Name_Len, Text, Text_Len);
+            Help (Name (1 .. Name_Len), Text (1 .. Text_Len));
+         end loop;
+      end;
    end Help;
 
    procedure Version is
@@ -360,8 +527,17 @@ package body toolkit.cli.cmd is
       elsif Req (from .. to) = "i2c" then
          I2C (Req, splitter);
       else
-         Put_Line ("Unknown command: " & Req);
-         Help;
+         declare
+            Action : constant Action_Procedure :=
+              Registry.Find (Req (from .. to));
+         begin
+            if Action /= null then
+               Action (Req);
+            else
+               Put_Line ("Unknown command: " & Req);
+               Help;
+            end if;
+         end;
       end if;
    end Execute;
 
