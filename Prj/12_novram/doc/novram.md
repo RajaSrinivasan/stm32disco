@@ -21,7 +21,7 @@ only non-volatile store. The goals of this projectlet are:
 
 ## Design
 
-The linker script `ld/novram_rom.ld` maps code into Flash sectors 0-9
+The linker script `Prj/00_toolkit/etc/novram_rom.ld` maps code into Flash sectors 0-9
 and leaves sectors 10 and 11 (`0x080C0000`-`0x080FFFFF`) as two
 ping-pong banks. Application code instantiates `toolkit.novram.slots` once per
 type and `Bind`s each variable, including record types. `Value`

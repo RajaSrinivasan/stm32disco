@@ -1,5 +1,6 @@
 --  12_novram: standalone image at 0x08000000. Code Flash is sectors 0-9;
---  sectors 10-11 are the NOVRAM ping-pong banks (ld/novram_rom.ld).
+--  sectors 10-11 are the NOVRAM ping-pong banks
+--  (../00_toolkit/etc/novram_rom.ld).
 with "../00_toolkit/toolkit.gpr";
 with "../common.gpr";
 with "config/novram_config.gpr";
@@ -24,7 +25,7 @@ project Novram is
 
    package Linker is
       for Default_Switches ("Ada") use
-        ("-Wl,-T," & Project'Project_Dir & "ld/novram_rom.ld",
+        ("-Wl,-T," & Project'Project_Dir & "../00_toolkit/etc/novram_rom.ld",
          "-Wl,--gc-sections",
          "-Wl,-Map=" & Project'Project_Dir & "bin/novram.map");
    end Linker;

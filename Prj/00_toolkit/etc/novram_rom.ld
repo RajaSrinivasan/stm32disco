@@ -1,4 +1,5 @@
-/* 12_novram ROM linker script for STM32F407VG (1 MiB Flash).
+/* Shared NOVRAM ROM linker script for STM32F407VG (1 MiB Flash).
+ * Any application that uses toolkit.novram can link with this script.
  *
  * Replaces the runtime common-ROM.ld (alr / gprbuild -XLOADER=USER).
  * Code and constants occupy sectors 0-9 (768 KiB at 0x08000000).

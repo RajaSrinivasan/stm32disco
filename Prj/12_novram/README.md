@@ -29,7 +29,7 @@ STM32F407VG Flash is 1 MiB at `0x08000000`–`0x080FFFFF`.
 | NOVRAM bank A | 10 | `0x080C0000`–`0x080DFFFF` | 128 KiB |
 | NOVRAM bank B | 11 | `0x080E0000`–`0x080FFFFF` | 128 KiB |
 
-`ld/novram_rom.ld` shrinks the linker `flash` region to 768 KiB, names a
+`../00_toolkit/etc/novram_rom.ld` shrinks the linker `flash` region to 768 KiB, names a
 `novram` region for the top 256 KiB, and exports `__novram_start`,
 `__novram_length`, `__novram_end`, `__novram_bank_a`, `__novram_bank_b`.
 The link fails if the load image would enter sector 10. The NOVRAM
@@ -137,6 +137,11 @@ Pid_NV.Bind (Pid, "pid", (Kp => 1.25, Ki => 0.05));
 `Item` must be definite and at most 64 bytes. Keys are unique and at
 most 16 characters. The database name is at most 16 characters.
 
+Another application uses the same store by linking
+`Prj/00_toolkit/etc/novram_rom.ld` with `LOADER = "USER"`, declaring its
+own `toolkit.novram.slots` objects, and calling `toolkit.novram.Initialize`.
+The demo variables and this CLI stay in `12_novram`.
+
 ## Demo CLI (USART1, `toolkit.cli` output)
 
 The prompt is `nv> `. Toolkit commands (`help`, `version`, `date`,
@@ -193,7 +198,7 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 
 ## Files
 
-* `ld/novram_rom.ld` - code window + NOVRAM symbols
+* `../00_toolkit/etc/novram_rom.ld` - code window + NOVRAM symbols, shared by any app that uses `toolkit.novram`
 * `../00_toolkit/src/toolkit-flash.ads/.adb` - STM32F4 unlock / erase / program / lock
 * `../00_toolkit/src/toolkit-novram.ads/.adb` - banks, records, CRC, ping-pong commit
 * `../00_toolkit/src/toolkit-novram-slots.ads/.adb` - one generic per type; variables are objects
