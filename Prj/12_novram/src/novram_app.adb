@@ -23,20 +23,19 @@ with Message_Buffers;
 with Cmd;
 with Demo_Vars;
 pragma Elaborate (Demo_Vars);
-with Novram_Map;
+with toolkit.novram;
 with Hex;
-with Novram;
 
 procedure Novram_App is
    myname : constant toolkit.logs.Source_Name_Type := "main  ";
 
    Incoming : aliased Message_Buffers.Message (Physical_Size => 80);
 
-   procedure Log_Slot (Slot : Novram.Slot_Id) is
+   procedure Log_Slot (Slot : toolkit.novram.Slot_Id) is
    begin
       toolkit.logs.logger.Put_Line
-        (Novram.Key_Of (Slot) & " " & Novram.Status_Of (Slot)'Image
-         & " crc=" & Hex.Image (Novram.CRC_Of (Slot)),
+        (toolkit.novram.Key_Of (Slot) & " " & toolkit.novram.Status_Of (Slot)'Image
+         & " crc=" & Hex.Image (toolkit.novram.CRC_Of (Slot)),
          source => myname);
    end Log_Slot;
 
@@ -50,13 +49,13 @@ procedure Novram_App is
    end Receive;
 
 begin
-   Novram.Initialize ("disco");
+   toolkit.novram.Initialize ("disco");
 
    toolkit.logs.logger.Put_Line
      ("12_novram " & toolkit.version_string & toolkit.bd & " " & toolkit.bt,
       source => myname);
    declare
-      Db : constant Novram.Database_Info := Novram.Info;
+      Db : constant toolkit.novram.Database_Info := toolkit.novram.Info;
    begin
       toolkit.logs.logger.Put_Line
         ("db " & Db.Name (1 .. Db.Name_Length)
@@ -84,11 +83,11 @@ begin
       end if;
    end;
    toolkit.logs.logger.Put_Line
-     ("NOVRAM 0x" & Hex.Image (Novram_Map.Novram_Start)
-      & " length 0x" & Hex.Image (Novram_Map.Novram_Length),
+     ("NOVRAM 0x" & Hex.Image (toolkit.novram.Novram_Start)
+      & " length 0x" & Hex.Image (toolkit.novram.Novram_Length),
       source => myname);
 
-   if not Novram.Mismatched then
+   if not toolkit.novram.Mismatched then
       --  Touch each variable so boot restore / defaulting is visible.
       declare
          Oven   : constant Float := Demo_Vars.Oven_Setpoint.Value;
@@ -98,8 +97,8 @@ begin
          Heat   : constant Boolean := Demo_Vars.Heater_Enable.Value;
          pragma Unreferenced (Oven, Gains, Period, Heat);
       begin
-         for I in 1 .. Novram.Registered_Count loop
-            Log_Slot (Novram.Slot_Id (I));
+         for I in 1 .. toolkit.novram.Registered_Count loop
+            Log_Slot (toolkit.novram.Slot_Id (I));
          end loop;
       end;
    end if;

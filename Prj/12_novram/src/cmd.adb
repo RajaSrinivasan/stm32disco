@@ -3,16 +3,15 @@ with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Interfaces;        use Interfaces;
 
 with Demo_Vars;
-with Novram_Map;
+with toolkit.novram;
 with Hex;
-with Novram;
 with toolkit.cli; use toolkit.cli;
 with toolkit.cli.cmd;
 
 package body Cmd is
    pragma SPARK_Mode (Off);
-   use type Novram.Slot_Id;
-   use type Novram.Slot_Status;
+   use type toolkit.novram.Slot_Id;
+   use type toolkit.novram.Slot_Status;
 
    type Splitter is record
       Ptr : Integer := 0;
@@ -62,7 +61,7 @@ package body Cmd is
    end Help;
 
    procedure Report_Mismatch is
-      Db : constant Novram.Database_Info := Novram.Info;
+      Db : constant toolkit.novram.Database_Info := toolkit.novram.Info;
    begin
       Put_Line
         ("NOVRAM mismatch: stored version"
@@ -83,15 +82,15 @@ package body Cmd is
 
    function Refuse_If_Mismatch return Boolean is
    begin
-      if Novram.Mismatched then
+      if toolkit.novram.Mismatched then
          Report_Mismatch;
          return True;
       end if;
       return False;
    end Refuse_If_Mismatch;
 
-   function Slot_Image (Slot : Novram.Slot_Id) return String is
-      Key : constant String := Novram.Key_Of (Slot);
+   function Slot_Image (Slot : toolkit.novram.Slot_Id) return String is
+      Key : constant String := toolkit.novram.Key_Of (Slot);
    begin
       if Key = "oven_sp" then
          return Trim_Image (Demo_Vars.Oven_Setpoint.Value);
@@ -106,15 +105,15 @@ package body Cmd is
       end if;
    end Slot_Image;
 
-   procedure Print_Slot (Slot : Novram.Slot_Id) is
+   procedure Print_Slot (Slot : toolkit.novram.Slot_Id) is
    begin
-      Put (Novram.Key_Of (Slot));
+      Put (toolkit.novram.Key_Of (Slot));
       Put (" = ");
       Put (Slot_Image (Slot));
       Put ("  ");
-      Put (Novram.Status_Of (Slot)'Image);
+      Put (toolkit.novram.Status_Of (Slot)'Image);
       Put ("  crc=");
-      Put_Line (Hex.Image (Novram.CRC_Of (Slot)));
+      Put_Line (Hex.Image (toolkit.novram.CRC_Of (Slot)));
    end Print_Slot;
 
    procedure List_All is
@@ -122,12 +121,12 @@ package body Cmd is
       if Refuse_If_Mismatch then
          return;
       end if;
-      for I in 1 .. Novram.Registered_Count loop
-         Print_Slot (Novram.Slot_Id (I));
+      for I in 1 .. toolkit.novram.Registered_Count loop
+         Print_Slot (toolkit.novram.Slot_Id (I));
       end loop;
    end List_All;
 
-   function Stamp_Image (S : Novram.Stamp) return String is
+   function Stamp_Image (S : toolkit.novram.Stamp) return String is
      (Trim (S.Year'Image, Both) & "-"
       & Trim (S.Month'Image, Both) & "-"
       & Trim (S.Day'Image, Both) & " "
@@ -136,7 +135,7 @@ package body Cmd is
       & Trim (S.Second'Image, Both));
 
    procedure Status is
-      Db : constant Novram.Database_Info := Novram.Info;
+      Db : constant toolkit.novram.Database_Info := toolkit.novram.Info;
    begin
       Put ("database ");
       Put_Line (Db.Name (1 .. Db.Name_Length));
@@ -174,18 +173,18 @@ package body Cmd is
          Report_Mismatch;
       end if;
       Put ("code flash ends at 0x");
-      Put_Line (Hex.Image (Novram_Map.Code_Flash_End));
+      Put_Line (Hex.Image (toolkit.novram.Code_Flash_End));
       Put ("novram 0x");
-      Put (Hex.Image (Novram_Map.Novram_Start));
+      Put (Hex.Image (toolkit.novram.Novram_Start));
       Put (" .. 0x");
-      Put_Line (Hex.Image (Novram_Map.Novram_End));
+      Put_Line (Hex.Image (toolkit.novram.Novram_End));
       Put ("active bank 0x");
-      Put_Line (Hex.Image (Novram.Active_Bank));
+      Put_Line (Hex.Image (toolkit.novram.Active_Bank));
    end Status;
 
    procedure Dump is
-      Addr : Unsigned_32 := Novram.Active_Bank;
-      Db   : constant Novram.Database_Info := Novram.Info;
+      Addr : Unsigned_32 := toolkit.novram.Active_Bank;
+      Db   : constant toolkit.novram.Database_Info := toolkit.novram.Info;
    begin
       if Db.Mismatch then
          Addr := Db.Mismatch_Bank;
@@ -199,7 +198,7 @@ package body Cmd is
          Put (Hex.Image (Addr));
          Put (": ");
          for Col in 0 .. 7 loop
-            Put (Hex.Image (Novram_Map.Byte_At (Addr)));
+            Put (Hex.Image (toolkit.novram.Byte_At (Addr)));
             Put (" ");
             Addr := Addr + 1;
          end loop;
@@ -208,7 +207,7 @@ package body Cmd is
    end Dump;
 
    procedure Get_Key (Key : String) is
-      Slot : constant Novram.Slot_Id := Novram.Find (Key);
+      Slot : constant toolkit.novram.Slot_Id := toolkit.novram.Find (Key);
    begin
       if Refuse_If_Mismatch then
          return;
@@ -221,7 +220,7 @@ package body Cmd is
    end Get_Key;
 
    procedure Set_Key (Key, Value : String) is
-      Slot : constant Novram.Slot_Id := Novram.Find (Key);
+      Slot : constant toolkit.novram.Slot_Id := toolkit.novram.Find (Key);
       Work : Splitter;
       From, To, From2, To2 : Integer;
    begin
@@ -257,7 +256,7 @@ package body Cmd is
          Put_Line ("key is not writable from the CLI");
          return;
       end if;
-      if Novram.Status_Of (Slot) = Novram.Mismatch then
+      if toolkit.novram.Status_Of (Slot) = toolkit.novram.Mismatch then
          Report_Mismatch;
          return;
       end if;
@@ -287,10 +286,10 @@ package body Cmd is
          if Refuse_If_Mismatch then
             return;
          end if;
-         Novram.Verify_All;
+         toolkit.novram.Verify_All;
          List_All;
       elsif Line (Sub .. Sub_To) = "defaults" then
-         Novram.Restore_Defaults;
+         toolkit.novram.Restore_Defaults;
          Put_Line ("defaults restored");
          List_All;
       elsif Line (Sub .. Sub_To) = "dump" then
@@ -318,14 +317,14 @@ package body Cmd is
             return;
          else
             declare
-               Slot : constant Novram.Slot_Id :=
-                 Novram.Find (Line (Key .. Key_To));
-               Outcome : Novram.Flash_Status;
+               Slot : constant toolkit.novram.Slot_Id :=
+                 toolkit.novram.Find (Line (Key .. Key_To));
+               Outcome : toolkit.novram.Flash_Status;
             begin
                if Slot = 0 then
                   Put_Line ("unknown key");
                else
-                  Novram.Corrupt (Slot, Outcome);
+                  toolkit.novram.Corrupt (Slot, Outcome);
                   Put_Line ("corrupt " & Outcome'Image);
                   Put_Line
                     ("next get should report CRC_Error and the default");

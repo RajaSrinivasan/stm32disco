@@ -4,14 +4,92 @@ with HAL;
 with toolkit.crc;
 with toolkit.logs;
 with toolkit.rtclsi;
-with Novram_Map;
+with toolkit.flash;
 
-package body Novram is
+package body toolkit.novram is
    pragma SPARK_Mode (Off);
-   use type Novram_Map.Status;
+   use type toolkit.flash.Status;
    use type Unsigned_16;
 
    myname : constant toolkit.logs.Source_Name_Type := "novram";
+
+   function Byte_At (Address : Unsigned_32) return Unsigned_8 is
+     (toolkit.flash.Byte_At (Address));
+
+   function In_Window (Address, Length : Unsigned_32) return Boolean is
+     (Length > 0
+      and then Address >= Novram_Start
+      and then Address < Novram_End
+      and then Length <= Novram_End - Address);
+
+   procedure Erase_Bank
+     (Bank_Start : Unsigned_32;
+      Outcome    : out toolkit.flash.Status)
+   is
+      Index : Unsigned_32;
+   begin
+      if Bank_Start = Bank_A_Start then
+         Index := 10;
+      elsif Bank_Start = Bank_B_Start then
+         Index := 11;
+      else
+         Outcome := toolkit.flash.Rejected;
+         return;
+      end if;
+      toolkit.flash.Erase_Sector (Index, Outcome);
+   end Erase_Bank;
+
+   procedure Program_Window
+     (Address : Unsigned_32;
+      Data    : Storage_Array;
+      Outcome : out toolkit.flash.Status)
+   is
+   begin
+      if Data'Length > 0
+        and then not In_Window (Address, Unsigned_32 (Data'Length))
+      then
+         Outcome := toolkit.flash.Rejected;
+         return;
+      end if;
+      toolkit.flash.Program (Address, Data, Outcome);
+   end Program_Window;
+
+   procedure Corrupt_Byte
+     (Address : Unsigned_32;
+      Outcome : out toolkit.flash.Status)
+   is
+      Current : Unsigned_8;
+      Target  : Unsigned_8;
+      Aligned : Unsigned_32;
+      Half    : Unsigned_16;
+   begin
+      Outcome := toolkit.flash.OK;
+      if not In_Window (Address, 1) then
+         Outcome := toolkit.flash.Rejected;
+         return;
+      end if;
+      Current := toolkit.flash.Byte_At (Address);
+      if Current = 0 then
+         Outcome := toolkit.flash.Failed;
+         return;
+      end if;
+      Target := Current and (Current - 1);
+      toolkit.flash.Begin_Program (Outcome);
+      if Outcome /= toolkit.flash.OK then
+         return;
+      end if;
+      Aligned := Address and not 1;
+      if Address = Aligned then
+         Half := Unsigned_16 (Target)
+           or Shift_Left
+             (Unsigned_16 (toolkit.flash.Byte_At (Address + 1)), 8);
+      else
+         Half := Unsigned_16 (toolkit.flash.Byte_At (Aligned))
+           or Shift_Left (Unsigned_16 (Target), 8);
+      end if;
+      toolkit.flash.Program_Halfword (Aligned, Half, Outcome);
+      toolkit.flash.End_Program;
+   end Corrupt_Byte;
 
    Header_Size : constant := 64;
    --  16 key + 2 lengths + 2 pad + payload + 4 CRC.
@@ -61,13 +139,13 @@ package body Novram is
    Header  : Storage_Array (1 .. Header_Size);
    Image   : Storage_Array (1 .. Max_Slots * Record_Size);
 
-   function To_Flash_Status (S : Novram_Map.Status) return Flash_Status is
+   function To_Flash_Status (S : toolkit.flash.Status) return Flash_Status is
    begin
       case S is
-         when Novram_Map.OK       => return OK;
-         when Novram_Map.Failed   => return Failed;
-         when Novram_Map.Rejected => return Rejected;
-         when Novram_Map.Timeout  => return Timeout;
+         when toolkit.flash.OK       => return OK;
+         when toolkit.flash.Failed   => return Failed;
+         when toolkit.flash.Rejected => return Rejected;
+         when toolkit.flash.Timeout  => return Timeout;
       end case;
    end To_Flash_Status;
 
@@ -334,7 +412,7 @@ package body Novram is
       Stored : Unsigned_32;
       Input  : Storage_Array (1 .. 60);
    begin
-      Novram_Map.Read (Bank, Header);
+      toolkit.flash.Read (Bank, Header);
       if not Magic_OK (Header) then
          return False;
       end if;
@@ -510,7 +588,7 @@ package body Novram is
          return False;
       end if;
       for I in 1 .. N loop
-         Novram_Map.Read
+         toolkit.flash.Read
            (Record_Address (Bank, I - 1),
             Image (1 + Storage_Offset ((I - 1) * Record_Size)
                    .. Storage_Offset (I * Record_Size)));
@@ -550,19 +628,19 @@ package body Novram is
       end loop;
    end Load_Records;
 
-   procedure Write_Snapshot (Outcome : out Novram_Map.Status) is
+   procedure Write_Snapshot (Outcome : out toolkit.flash.Status) is
       Target : Unsigned_32;
       Addr   : Unsigned_32;
       Input  : Storage_Array (1 .. 60);
    begin
       if Mismatch_Boot then
-         Outcome := Novram_Map.Rejected;
+         Outcome := toolkit.flash.Rejected;
          return;
       end if;
-      if Active = Novram_Map.Bank_A_Start then
-         Target := Novram_Map.Bank_B_Start;
+      if Active = Bank_A_Start then
+         Target := Bank_B_Start;
       else
-         Target := Novram_Map.Bank_A_Start;
+         Target := Bank_A_Start;
       end if;
 
       if not Created_Known then
@@ -599,17 +677,17 @@ package body Novram is
       Input := Header_CRC_Input (Header);
       Put_U32 (Header, Off_Header_CRC, CRC_Of_Bytes (Input));
 
-      Novram_Map.Erase_Bank (Target, Outcome);
-      if Outcome /= Novram_Map.OK then
+      Erase_Bank (Target, Outcome);
+      if Outcome /= toolkit.flash.OK then
          return;
       end if;
-      Novram_Map.Begin_Program (Outcome);
-      if Outcome /= Novram_Map.OK then
+      toolkit.flash.Begin_Program (Outcome);
+      if Outcome /= toolkit.flash.OK then
          return;
       end if;
-      Novram_Map.Program (Target, Header, Outcome);
-      if Outcome /= Novram_Map.OK then
-         Novram_Map.End_Program;
+      Program_Window (Target, Header, Outcome);
+      if Outcome /= toolkit.flash.OK then
+         toolkit.flash.End_Program;
          return;
       end if;
       Addr := Target + Header_Size;
@@ -617,33 +695,33 @@ package body Novram is
          Scratch :=
            Image (1 + Storage_Offset ((I - 1) * Record_Size)
                   .. Storage_Offset (I * Record_Size));
-         Novram_Map.Program (Addr, Scratch, Outcome);
-         if Outcome /= Novram_Map.OK then
-            Novram_Map.End_Program;
+         Program_Window (Addr, Scratch, Outcome);
+         if Outcome /= toolkit.flash.OK then
+            toolkit.flash.End_Program;
             return;
          end if;
          Addr := Addr + Record_Size;
       end loop;
-      Novram_Map.End_Program;
+      toolkit.flash.End_Program;
 
       if not Structural_OK (Target) then
-         Outcome := Novram_Map.Failed;
+         Outcome := toolkit.flash.Failed;
          return;
       end if;
       Active := Target;
       Seq := Seq + 1;
-      Outcome := Novram_Map.OK;
+      Outcome := toolkit.flash.OK;
       Publish_Info;
    end Write_Snapshot;
 
    procedure Wipe (Reason : String) is
-      Outcome : Novram_Map.Status;
+      Outcome : toolkit.flash.Status;
    begin
       toolkit.logs.logger.Put_Line
         ("wiping NOVRAM: " & Reason, level => toolkit.logs.WARNING,
          source => myname);
-      Novram_Map.Erase_Bank (Novram_Map.Bank_A_Start, Outcome);
-      Novram_Map.Erase_Bank (Novram_Map.Bank_B_Start, Outcome);
+      Erase_Bank (Bank_A_Start, Outcome);
+      Erase_Bank (Bank_B_Start, Outcome);
       Active := 0;
       Seq := 0;
       Contents := 0;
@@ -659,7 +737,7 @@ package body Novram is
          Load_Default (I);
       end loop;
       Write_Snapshot (Outcome);
-      if Outcome /= Novram_Map.OK then
+      if Outcome /= toolkit.flash.OK then
          toolkit.logs.logger.Put_Line
            ("wipe snapshot failed: " & Outcome'Image,
             level => toolkit.logs.ERROR, source => myname);
@@ -668,7 +746,7 @@ package body Novram is
 
    procedure Adopt (Bank : Unsigned_32) is
    begin
-      Novram_Map.Read (Bank, Header);
+      toolkit.flash.Read (Bank, Header);
       Remember_Header;
       Active := Bank;
       Empty_Boot := False;
@@ -721,7 +799,7 @@ package body Novram is
 
    procedure Hold_Mismatch (Bank : Unsigned_32) is
    begin
-      Novram_Map.Read (Bank, Header);
+      toolkit.flash.Read (Bank, Header);
       Capture_Stored_Header;
       Mismatch_Boot := True;
       Mismatch_At := Bank;
@@ -772,7 +850,7 @@ package body Novram is
    procedure Initialize (Name : String := "disco") is
       A_OK, B_OK : Boolean;
       A_Seq, B_Seq : Unsigned_32 := 0;
-      Outcome : Novram_Map.Status;
+      Outcome : toolkit.flash.Status;
       First, Second : Unsigned_32;
    begin
       if Ready then
@@ -788,11 +866,11 @@ package body Novram is
          Db_Name.Text (1 .. Name'Length) := Name;
       end if;
 
-      A_OK := Structural_OK (Novram_Map.Bank_A_Start);
+      A_OK := Structural_OK (Bank_A_Start);
       if A_OK then
          A_Seq := U32_At (Header, Off_Sequence);
       end if;
-      B_OK := Structural_OK (Novram_Map.Bank_B_Start);
+      B_OK := Structural_OK (Bank_B_Start);
       if B_OK then
          B_Seq := U32_At (Header, Off_Sequence);
       end if;
@@ -812,11 +890,11 @@ package body Novram is
       end if;
 
       if A_OK and then (not B_OK or else A_Seq >= B_Seq) then
-         First := Novram_Map.Bank_A_Start;
-         Second := Novram_Map.Bank_B_Start;
+         First := Bank_A_Start;
+         Second := Bank_B_Start;
       else
-         First := Novram_Map.Bank_B_Start;
-         Second := Novram_Map.Bank_A_Start;
+         First := Bank_B_Start;
+         Second := Bank_A_Start;
       end if;
 
       if Try_Adopt (First) or else Try_Adopt (Second) then
@@ -863,7 +941,7 @@ package body Novram is
       if Active /= 0 and then Structural_OK (Active) and then Compatible then
          N := Natural (U16_At (Header, Off_Occupied));
          for I in 1 .. N loop
-            Novram_Map.Read (Record_Address (Active, I - 1), Buf);
+            toolkit.flash.Read (Record_Address (Active, I - 1), Buf);
             if Record_Key (Buf) = Key_Of (Slot) then
                Apply_Record (Buf, Outcome);
                Found := True;
@@ -886,7 +964,7 @@ package body Novram is
       Outcome : out Slot_Status)
    is
       Bytes : Storage_Array (1 .. Storage_Offset (Length));
-      Flash_Outcome : Novram_Map.Status;
+      Flash_Outcome : toolkit.flash.Status;
    begin
       if not Ready then
          Initialize;
@@ -907,7 +985,7 @@ package body Novram is
       Copy_Bytes (Source, Bytes);
       Shadows (Integer (Slot)) (1 .. Bytes'Length) := Bytes;
       Write_Snapshot (Flash_Outcome);
-      if Flash_Outcome /= Novram_Map.OK then
+      if Flash_Outcome /= toolkit.flash.OK then
          Slots (Integer (Slot)).Status := Persist_Failed;
          Outcome := Persist_Failed;
          toolkit.logs.logger.Put_Line
@@ -954,7 +1032,7 @@ package body Novram is
       Buf  : Storage_Array (1 .. Record_Size);
       Addr : Unsigned_32;
       N    : Natural;
-      F    : Novram_Map.Status;
+      F    : toolkit.flash.Status;
    begin
       Outcome := Failed;
       if not Ready then
@@ -977,9 +1055,9 @@ package body Novram is
       N := Natural (U16_At (Header, Off_Occupied));
       for I in 1 .. N loop
          Addr := Record_Address (Active, I - 1);
-         Novram_Map.Read (Addr, Buf);
+         toolkit.flash.Read (Addr, Buf);
          if Record_Key (Buf) = Key_Of (Slot) then
-            Novram_Map.Corrupt_Byte (Addr + 20, F);
+            Corrupt_Byte (Addr + 20, F);
             Outcome := To_Flash_Status (F);
             return;
          end if;
@@ -987,4 +1065,4 @@ package body Novram is
       Outcome := Rejected;
    end Corrupt;
 
-end Novram;
+end toolkit.novram;

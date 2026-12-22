@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------------
 --  One instantiation per type. Each variable is an object, not a package.
 --
---    package Float_NV is new Novram.Slots (Item => Float, Kind => Kind_Float);
+--    package Float_NV is new toolkit.novram.slots (Item => Float, Kind => Kind_Float);
 --    Oven_Setpoint : Float_NV.Variable;
 --    ...
 --    Float_NV.Bind (Oven_Setpoint, "oven_sp", 180.0);
@@ -9,13 +9,13 @@
 --    Oven_Setpoint.Set (200.0);
 --
 --  Item may be a scalar or a definite record. The whole value is one slot
---  and has one CRC. Bind before Novram.Initialize.
+--  and has one CRC. Bind before toolkit.novram.Initialize.
 ------------------------------------------------------------------------------
 
 generic
    type Item is private;
    Kind : Value_Kind := Kind_Raw;
-package Novram.Slots is
+package toolkit.novram.slots is
    pragma SPARK_Mode (Off);
 
    type Variable is tagged limited private;
@@ -35,4 +35,4 @@ private
    type Variable is tagged limited record
       Slot : Slot_Id := 0;
    end record;
-end Novram.Slots;
+end toolkit.novram.slots;

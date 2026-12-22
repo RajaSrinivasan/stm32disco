@@ -1,6 +1,6 @@
 with System;
 
-package body Novram.Slots is
+package body toolkit.novram.slots is
    pragma SPARK_Mode (Off);
    use type Slot_Id;
 
@@ -54,4 +54,4 @@ package body Novram.Slots is
 
    function Name (This : Variable) return String is (Key_Of (This.Slot));
 
-end Novram.Slots;
+end toolkit.novram.slots;

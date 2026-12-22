@@ -46,7 +46,7 @@ Each bank starts with a 64-byte header, design version 1:
 | Field | Meaning |
 |-------|---------|
 | Magic `NVRM` | image marker |
-| Version | `Novram.Design_Version` (currently 1) |
+| Version | `toolkit.novram.Design_Version` (currently 1) |
 | Flags | must be 0. Bit 0 is reserved for a future encrypted image |
 | Name | database name, up to 16 characters (`disco` in the demo) |
 | Created | RTC stamp captured the first time this database is written |
@@ -60,7 +60,7 @@ A bank whose version, name, or flags do not match this firmware is left
 intact. `Initialize` reports the mismatch, and every later NOVRAM
 operation (reads, writes, commits, corrupt, and any Flash effect of
 bind/register) fails until an explicit wipe. The wipe is `nv defaults`
-(`Novram.Restore_Defaults`). Bump `Design_Version` when the on-Flash
+(`toolkit.novram.Restore_Defaults`). Bump `Design_Version` when the on-Flash
 layout changes; do not expect the firmware to erase the old image.
 Erased Flash (`0xFF`) is a first boot, not a version mismatch.
 
@@ -104,17 +104,17 @@ the duration of the Flash operation.
 
 ## Declaring a non-volatile variable
 
-Instantiate `Novram.Slots` once per type. Each variable is an object.
-`Bind` registers it; call `Novram.Initialize` after every `Bind`.
+Instantiate `toolkit.novram.slots` once per type. Each variable is an object.
+`Bind` registers it; call `toolkit.novram.Initialize` after every `Bind`.
 
 ```ada
-package Float_NV is new Novram.Slots
-  (Item => Float, Kind => Novram.Kind_Float);
+package Float_NV is new toolkit.novram.slots
+  (Item => Float, Kind => toolkit.novram.Kind_Float);
 
 Oven_Setpoint : Float_NV.Variable;
 ...
 Float_NV.Bind (Oven_Setpoint, "oven_sp", 180.0);
-Novram.Initialize ("disco");
+toolkit.novram.Initialize ("disco");
 
 Target := Oven_Setpoint.Value;  --  CRC checked
 Oven_Setpoint.Set (200.0);      --  new CRC, ping-pong commit
@@ -128,8 +128,8 @@ type Pid_Gains is record
    Ki : Float := 0.05;
 end record;
 
-package Pid_NV is new Novram.Slots
-  (Item => Pid_Gains, Kind => Novram.Kind_Record);
+package Pid_NV is new toolkit.novram.slots
+  (Item => Pid_Gains, Kind => toolkit.novram.Kind_Record);
 Pid : Pid_NV.Variable;
 Pid_NV.Bind (Pid, "pid", (Kp => 1.25, Ki => 0.05));
 ```
@@ -195,8 +195,7 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 
 * `ld/novram_rom.ld` - code window + NOVRAM symbols
 * `../00_toolkit/src/toolkit-flash.ads/.adb` - STM32F4 unlock / erase / program / lock
-* `src/novram_map.ads/.adb` - NOVRAM linker symbols and bank window checks
-* `src/novram.ads/.adb` - banks, records, CRC, ping-pong commit
-* `src/novram-slots.ads/.adb` - one generic per type; variables are objects
+* `../00_toolkit/src/toolkit-novram.ads/.adb` - banks, records, CRC, ping-pong commit
+* `../00_toolkit/src/toolkit-novram-slots.ads/.adb` - one generic per type; variables are objects
 * `src/demo_vars.ads/.adb` - setpoints, a Pid_Gains record, period, heater
 * `src/cmd.*`, `src/novram_app.adb` - `nv` commands; console I/O via `toolkit.cli`

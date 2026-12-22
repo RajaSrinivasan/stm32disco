@@ -6,14 +6,14 @@
 --  CRC-protected record per variable. A record may be a scalar or any
 --  definite composite, including an Ada record.
 --
---  Declare holders with Novram.Slots (one instantiation per type), not one
+--  Declare holders with toolkit.novram.slots (one instantiation per type), not one
 --  package per variable.
 ------------------------------------------------------------------------------
 
 with Interfaces; use Interfaces;
 with System;
 
-package Novram is
+package toolkit.novram is
    pragma SPARK_Mode (Off);
 
    Max_Slots   : constant := 16;
@@ -74,6 +74,18 @@ package Novram is
    --  with another name, another Design_Version, or non-zero flags is
    --  left intact. Initialize reports the mismatch; later operations fail
    --  until Restore_Defaults. Erased Flash (0xFF) is a first boot.
+   --  STM32F407VG sectors 10 and 11. An application that uses this package
+   --  must keep its linker script from placing code in that window.
+   Bank_A_Start   : constant Unsigned_32 := 16#080C_0000#;
+   Bank_B_Start   : constant Unsigned_32 := 16#080E_0000#;
+   Bank_Size      : constant Unsigned_32 := 16#0002_0000#;
+   Novram_Start   : constant Unsigned_32 := Bank_A_Start;
+   Novram_Length  : constant Unsigned_32 := 16#0004_0000#;
+   Novram_End     : constant Unsigned_32 := 16#0810_0000#;
+   Code_Flash_End : constant Unsigned_32 := Novram_Start;
+
+   function Byte_At (Address : Unsigned_32) return Unsigned_8;
+
    procedure Initialize (Name : String := "disco");
 
    function Initialized return Boolean;
@@ -135,4 +147,4 @@ private
       Status : Slot_Status := Uninitialized;
    end record;
 
-end Novram;
+end toolkit.novram;
