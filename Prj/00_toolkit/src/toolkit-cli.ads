@@ -30,6 +30,9 @@ package toolkit.cli is
 
    procedure Initialize;
    task type Service_Type;
-
+   --  Reads a line from USART1 and dispatches it with toolkit.cli.cmd.Execute.
+   --  Built-in commands run first. A project adds its own commands with
+   --  toolkit.cli.cmd.Register; see that package for the action procedure
+   --  signature and an example. with toolkit.services starts this task.
 
 end toolkit.cli;
