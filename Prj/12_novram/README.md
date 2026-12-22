@@ -194,7 +194,8 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 ## Files
 
 * `ld/novram_rom.ld` - code window + NOVRAM symbols
-* `src/flash_if.ads/.adb` - STM32F4 unlock / erase / program / lock
+* `../00_toolkit/src/toolkit-flash.ads/.adb` - STM32F4 unlock / erase / program / lock
+* `src/novram_map.ads/.adb` - NOVRAM linker symbols and bank window checks
 * `src/novram.ads/.adb` - banks, records, CRC, ping-pong commit
 * `src/novram-slots.ads/.adb` - one generic per type; variables are objects
 * `src/demo_vars.ads/.adb` - setpoints, a Pid_Gains record, period, heater

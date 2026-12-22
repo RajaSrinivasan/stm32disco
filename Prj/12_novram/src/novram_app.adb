@@ -23,7 +23,7 @@ with Message_Buffers;
 with Cmd;
 with Demo_Vars;
 pragma Elaborate (Demo_Vars);
-with Flash_IF;
+with Novram_Map;
 with Hex;
 with Novram;
 
@@ -84,8 +84,8 @@ begin
       end if;
    end;
    toolkit.logs.logger.Put_Line
-     ("NOVRAM 0x" & Hex.Image (Flash_IF.Novram_Start)
-      & " length 0x" & Hex.Image (Flash_IF.Novram_Length),
+     ("NOVRAM 0x" & Hex.Image (Novram_Map.Novram_Start)
+      & " length 0x" & Hex.Image (Novram_Map.Novram_Length),
       source => myname);
 
    if not Novram.Mismatched then

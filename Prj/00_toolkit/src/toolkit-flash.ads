@@ -1,26 +1,27 @@
 ------------------------------------------------------------------------------
---  STM32F407 internal Flash driver for the NOVRAM window (sectors 10-11).
---  Unlock, wait for BSY, sector erase, word/halfword program, lock, and
---  instruction/data cache handling. Code sectors are never erased.
+--  STM32F407 internal Flash: unlock, wait for BSY, sector erase, word and
+--  halfword program, lock, and instruction/data cache handling.
+--
+--  Addresses are the 1 MiB device window 0x0800_0000 .. 0x080F_FFFF.
+--  Callers that must not touch a region (for example a NOVRAM window)
+--  check that region themselves before calling Erase_Sector or Program.
 ------------------------------------------------------------------------------
 
 with Interfaces; use Interfaces;
 with System.Storage_Elements;
 
-package Flash_IF is
+package toolkit.flash is
    pragma SPARK_Mode (Off);
 
    type Status is (OK, Failed, Rejected, Timeout);
 
-   function Code_Flash_End return Unsigned_32;
-   function Novram_Start return Unsigned_32;
-   function Novram_Length return Unsigned_32;
-   function Novram_End return Unsigned_32;
-   function Bank_A_Start return Unsigned_32;
-   function Bank_B_Start return Unsigned_32;
-   function Bank_Size return Unsigned_32;
+   Flash_Base  : constant Unsigned_32 := 16#0800_0000#;
+   Flash_Limit : constant Unsigned_32 := 16#0810_0000#;  --  exclusive
+   Last_Sector : constant Unsigned_32 := 11;
 
-   function In_Novram (Address, Length : Unsigned_32) return Boolean;
+   function In_Flash (Address, Length : Unsigned_32) return Boolean;
+   function Sector_Start (Index : Unsigned_32) return Unsigned_32;
+   function Sector_Size (Index : Unsigned_32) return Unsigned_32;
 
    function Byte_At (Address : Unsigned_32) return Unsigned_8;
    function Halfword_At (Address : Unsigned_32) return Unsigned_16;
@@ -30,7 +31,7 @@ package Flash_IF is
      (Address : Unsigned_32;
       Data    : out System.Storage_Elements.Storage_Array);
 
-   procedure Erase_Bank (Bank_Start : Unsigned_32; Outcome : out Status);
+   procedure Erase_Sector (Index : Unsigned_32; Outcome : out Status);
 
    procedure Begin_Program (Outcome : out Status);
    procedure End_Program;
@@ -50,10 +51,4 @@ package Flash_IF is
       Data    : System.Storage_Elements.Storage_Array;
       Outcome : out Status);
 
-   --  Clear bits in an already programmed window (1 -> 0 only). Used by the
-   --  demo to simulate Flash corruption without updating the stored CRC.
-   procedure Corrupt_Byte
-     (Address : Unsigned_32;
-      Outcome : out Status);
-
-end Flash_IF;
+end toolkit.flash;

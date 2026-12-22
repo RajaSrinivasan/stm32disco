@@ -3,7 +3,7 @@ with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Interfaces;        use Interfaces;
 
 with Demo_Vars;
-with Flash_IF;
+with Novram_Map;
 with Hex;
 with Novram;
 with toolkit.cli; use toolkit.cli;
@@ -174,11 +174,11 @@ package body Cmd is
          Report_Mismatch;
       end if;
       Put ("code flash ends at 0x");
-      Put_Line (Hex.Image (Flash_IF.Code_Flash_End));
+      Put_Line (Hex.Image (Novram_Map.Code_Flash_End));
       Put ("novram 0x");
-      Put (Hex.Image (Flash_IF.Novram_Start));
+      Put (Hex.Image (Novram_Map.Novram_Start));
       Put (" .. 0x");
-      Put_Line (Hex.Image (Flash_IF.Novram_End));
+      Put_Line (Hex.Image (Novram_Map.Novram_End));
       Put ("active bank 0x");
       Put_Line (Hex.Image (Novram.Active_Bank));
    end Status;
@@ -199,7 +199,7 @@ package body Cmd is
          Put (Hex.Image (Addr));
          Put (": ");
          for Col in 0 .. 7 loop
-            Put (Hex.Image (Flash_IF.Byte_At (Addr)));
+            Put (Hex.Image (Novram_Map.Byte_At (Addr)));
             Put (" ");
             Addr := Addr + 1;
          end loop;

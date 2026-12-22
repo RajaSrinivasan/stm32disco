@@ -5,53 +5,46 @@ with System.Storage_Elements; use System.Storage_Elements;
 with HAL; use HAL;
 with STM32_SVD.FLASH; use STM32_SVD.FLASH;
 
-package body Flash_IF is
+package body toolkit.flash is
    pragma SPARK_Mode (Off);
-
-   Code_End_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__code_flash_end";
-   Novram_Start_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_start";
-   Novram_Length_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_length";
-   Novram_End_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_end";
-   Bank_A_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_bank_a";
-   Bank_B_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_bank_b";
-   Bank_Size_Mark : Unsigned_8
-     with Import, Convention => C, External_Name => "__novram_bank_size";
-
-   function Addr_Of (Mark : Unsigned_8) return Unsigned_32 is
-     (Unsigned_32 (System.Storage_Elements.To_Integer (Mark'Address)));
-
-   function Code_Flash_End return Unsigned_32 is (Addr_Of (Code_End_Mark));
-   function Novram_Start return Unsigned_32 is (Addr_Of (Novram_Start_Mark));
-   function Novram_Length return Unsigned_32 is (Addr_Of (Novram_Length_Mark));
-   function Novram_End return Unsigned_32 is (Addr_Of (Novram_End_Mark));
-   function Bank_A_Start return Unsigned_32 is (Addr_Of (Bank_A_Mark));
-   function Bank_B_Start return Unsigned_32 is (Addr_Of (Bank_B_Mark));
-   function Bank_Size return Unsigned_32 is (Addr_Of (Bank_Size_Mark));
 
    KEY1 : constant HAL.UInt32 := 16#4567_0123#;
    KEY2 : constant HAL.UInt32 := 16#CDEF_89AB#;
 
-   --  128 KiB sector erase max is well under 4 s at 168 MHz.
+   --  A 128 KiB sector erase stays under 4 s at 168 MHz.
    Erase_Timeout_Cycles   : constant Unsigned_32 := 168_000_000 * 4;
    Program_Timeout_Cycles : constant Unsigned_32 := 168_000_000 / 10;
    Idle_Timeout_Cycles    : constant Unsigned_32 := 168_000_000 / 10;
 
-   DEMCR     : Unsigned_32 with Volatile, Import,
-     Address => System'To_Address (16#E000_EDFC#);
-   DWT_CTRL  : Unsigned_32 with Volatile, Import,
-     Address => System'To_Address (16#E000_1000#);
-   DWT_CYCCNT : Unsigned_32 with Volatile, Import,
-     Address => System'To_Address (16#E000_1004#);
+   DEMCR : Unsigned_32
+     with Volatile, Import, Address => System'To_Address (16#E000_EDFC#);
+   DWT_CTRL : Unsigned_32
+     with Volatile, Import, Address => System'To_Address (16#E000_1000#);
+   DWT_CYCCNT : Unsigned_32
+     with Volatile, Import, Address => System'To_Address (16#E000_1004#);
 
-   Saved_PRIMASK : Unsigned_32 := 0;
+   Saved_PRIMASK  : Unsigned_32 := 0;
    Caches_Were_On : Boolean := False;
-   Programming : Boolean := False;
+   Programming    : Boolean := False;
+
+   type Sector is record
+      Start : Unsigned_32;
+      Size  : Unsigned_32;
+   end record;
+
+   Sectors : constant array (0 .. 11) of Sector :=
+     ((16#0800_0000#, 16 * 1024),
+      (16#0800_4000#, 16 * 1024),
+      (16#0800_8000#, 16 * 1024),
+      (16#0800_C000#, 16 * 1024),
+      (16#0801_0000#, 64 * 1024),
+      (16#0802_0000#, 128 * 1024),
+      (16#0804_0000#, 128 * 1024),
+      (16#0806_0000#, 128 * 1024),
+      (16#0808_0000#, 128 * 1024),
+      (16#080A_0000#, 128 * 1024),
+      (16#080C_0000#, 128 * 1024),
+      (16#080E_0000#, 128 * 1024));
 
    procedure Enable_Cycle_Counter is
    begin
@@ -91,7 +84,6 @@ package body Flash_IF is
    procedure Restore_Caches is
       ACR : ACR_Register := FLASH_Periph.ACR;
    begin
-      --  Reset is only allowed while the corresponding cache is disabled.
       ACR.ICRST := True;
       ACR.DCRST := True;
       FLASH_Periph.ACR := ACR;
@@ -156,43 +148,53 @@ package body Flash_IF is
       FLASH_Periph.CR := CR;
    end Lock;
 
-   function Sector_Index (Bank_Start : Unsigned_32) return Unsigned_32 is
-   begin
-      if Bank_Start = Bank_A_Start then
-         return 10;
-      elsif Bank_Start = Bank_B_Start then
-         return 11;
-      else
-         return 16#FFFF_FFFF#;
-      end if;
-   end Sector_Index;
-
-   function In_Novram (Address, Length : Unsigned_32) return Boolean is
-      Limit : constant Unsigned_32 := Novram_End;
+   function In_Flash (Address, Length : Unsigned_32) return Boolean is
    begin
       return Length > 0
-        and then Address >= Novram_Start
-        and then Address < Limit
-        and then Length <= Limit - Address;
-   end In_Novram;
+        and then Address >= Flash_Base
+        and then Address < Flash_Limit
+        and then Length <= Flash_Limit - Address;
+   end In_Flash;
+
+   function Sector_Start (Index : Unsigned_32) return Unsigned_32 is
+   begin
+      if Index > Last_Sector then
+         return 0;
+      end if;
+      return Sectors (Integer (Index)).Start;
+   end Sector_Start;
+
+   function Sector_Size (Index : Unsigned_32) return Unsigned_32 is
+   begin
+      if Index > Last_Sector then
+         return 0;
+      end if;
+      return Sectors (Integer (Index)).Size;
+   end Sector_Size;
 
    function Byte_At (Address : Unsigned_32) return Unsigned_8 is
-      V : Unsigned_8 with Volatile, Import, Address =>
-        System'To_Address (System.Storage_Elements.Integer_Address (Address));
+      V : Unsigned_8
+        with Volatile, Import,
+          Address => System'To_Address
+            (System.Storage_Elements.Integer_Address (Address));
    begin
       return V;
    end Byte_At;
 
    function Halfword_At (Address : Unsigned_32) return Unsigned_16 is
-      V : Unsigned_16 with Volatile, Import, Address =>
-        System'To_Address (System.Storage_Elements.Integer_Address (Address));
+      V : Unsigned_16
+        with Volatile, Import,
+          Address => System'To_Address
+            (System.Storage_Elements.Integer_Address (Address));
    begin
       return V;
    end Halfword_At;
 
    function Word_At (Address : Unsigned_32) return Unsigned_32 is
-      V : Unsigned_32 with Volatile, Import, Address =>
-        System'To_Address (System.Storage_Elements.Integer_Address (Address));
+      V : Unsigned_32
+        with Volatile, Import,
+          Address => System'To_Address
+            (System.Storage_Elements.Integer_Address (Address));
    begin
       return V;
    end Word_At;
@@ -231,12 +233,11 @@ package body Flash_IF is
            Volatile => True);
    end Store_Halfword;
 
-   procedure Erase_Bank (Bank_Start : Unsigned_32; Outcome : out Status) is
-      Index : constant Unsigned_32 := Sector_Index (Bank_Start);
-      CR    : CR_Register;
+   procedure Erase_Sector (Index : Unsigned_32; Outcome : out Status) is
+      CR : CR_Register;
    begin
       Outcome := OK;
-      if Index > 11 or else not In_Novram (Bank_Start, Bank_Size) then
+      if Index > Last_Sector then
          Outcome := Rejected;
          return;
       end if;
@@ -260,7 +261,7 @@ package body Flash_IF is
              SER    => True,
              MER    => False,
              SNB    => CR_SNB_Field (Index),
-             PSIZE  => 2,  --  x32 at 3.3 V
+             PSIZE  => 2,
              STRT   => True,
              EOPIE  => False,
              ERRIE  => False,
@@ -271,7 +272,7 @@ package body Flash_IF is
       Restore_Caches;
       Lock;
       Restore_IRQ;
-   end Erase_Bank;
+   end Erase_Sector;
 
    procedure Begin_Program (Outcome : out Status) is
    begin
@@ -310,7 +311,7 @@ package body Flash_IF is
       CR : CR_Register;
    begin
       Outcome := OK;
-      if Address mod 4 /= 0 or else not In_Novram (Address, 4) then
+      if Address mod 4 /= 0 or else not In_Flash (Address, 4) then
          Outcome := Rejected;
          return;
       end if;
@@ -346,7 +347,7 @@ package body Flash_IF is
       CR : CR_Register;
    begin
       Outcome := OK;
-      if Address mod 2 /= 0 or else not In_Novram (Address, 2) then
+      if Address mod 2 /= 0 or else not In_Flash (Address, 2) then
          Outcome := Rejected;
          return;
       end if;
@@ -388,12 +389,11 @@ package body Flash_IF is
       if Data'Length = 0 then
          return;
       end if;
-      if not In_Novram (Address, Unsigned_32 (Data'Length)) then
+      if not In_Flash (Address, Unsigned_32 (Data'Length)) then
          Outcome := Rejected;
          return;
       end if;
 
-      --  Align to a word with halfword / word stores.
       while Cursor <= Data'Last loop
          if Addr mod 4 = 0 and then Cursor + 3 <= Data'Last then
             Word := Unsigned_32 (Data (Cursor))
@@ -412,52 +412,10 @@ package body Flash_IF is
             Cursor := Cursor + 2;
             Addr := Addr + 2;
          else
-            --  STM32F407 cannot program a single byte at 3.3 V safely in
-            --  this driver; callers pad records to 4 bytes.
             Outcome := Rejected;
             return;
          end if;
       end loop;
    end Program;
 
-   procedure Corrupt_Byte
-     (Address : Unsigned_32;
-      Outcome : out Status)
-   is
-      Current : Unsigned_8;
-      Target  : Unsigned_8;
-      Aligned : Unsigned_32;
-      Half    : Unsigned_16;
-   begin
-      Outcome := OK;
-      if not In_Novram (Address, 1) then
-         Outcome := Rejected;
-         return;
-      end if;
-      Current := Byte_At (Address);
-      if Current = 0 then
-         --  Already fully programmed; flip a neighbour if possible.
-         Outcome := Failed;
-         return;
-      end if;
-      --  Clear the lowest set bit so the stored CRC no longer matches.
-      Target := Current and (Current - 1);
-
-      Begin_Program (Outcome);
-      if Outcome /= OK then
-         return;
-      end if;
-
-      Aligned := Address and not 1;
-      if Address = Aligned then
-         Half := Unsigned_16 (Target)
-           or Shift_Left (Unsigned_16 (Byte_At (Address + 1)), 8);
-      else
-         Half := Unsigned_16 (Byte_At (Aligned))
-           or Shift_Left (Unsigned_16 (Target), 8);
-      end if;
-      Program_Halfword (Aligned, Half, Outcome);
-      End_Program;
-   end Corrupt_Byte;
-
-end Flash_IF;
+end toolkit.flash;
