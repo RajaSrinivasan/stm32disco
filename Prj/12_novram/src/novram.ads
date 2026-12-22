@@ -21,11 +21,13 @@ package Novram is
    Max_Payload : constant := 64;
 
    --  Bump this when the on-Flash layout changes. A stored image with a
-   --  different version is erased and rebuilt from defaults.
+   --  different version is left intact. Initialize reports the mismatch,
+   --  and later NOVRAM operations fail until Restore_Defaults.
    Design_Version : constant Unsigned_16 := 1;
 
    --  Reserved. Version 1 stores plaintext. A set bit means a future image
-   --  this firmware cannot read; the bank is wiped rather than decoded.
+   --  this firmware cannot read. The banks are left intact; operations
+   --  fail until an explicit wipe.
    Flag_Encrypted : constant Unsigned_16 := 2#0000_0000_0000_0001#;
 
    type Slot_Id is range 0 .. Max_Slots;
@@ -35,7 +37,8 @@ package Novram is
       Restored,
       Defaulted,
       CRC_Error,
-      Persist_Failed);
+      Persist_Failed,
+      Mismatch);
 
    type Value_Kind is
      (Kind_Raw, Kind_Float, Kind_U32, Kind_I32, Kind_Bool, Kind_Record);
@@ -59,13 +62,22 @@ package Novram is
       Last_Commit      : Stamp;
       First_Boot       : Boolean := True;
       Wiped            : Boolean := False;
+      Mismatch         : Boolean := False;
+      Mismatch_Bank    : Unsigned_32 := 0;
+      Stored_Name      : String (1 .. Max_Key) := (others => ' ');
+      Stored_Name_Length : Natural := 0;
+      Stored_Version   : Unsigned_16 := 0;
+      Stored_Flags     : Unsigned_16 := 0;
    end record;
 
    --  Name is the database identity stored in the header. A stored image
-   --  with another name or another Design_Version is wiped.
+   --  with another name, another Design_Version, or non-zero flags is
+   --  left intact. Initialize reports the mismatch; later operations fail
+   --  until Restore_Defaults. Erased Flash (0xFF) is a first boot.
    procedure Initialize (Name : String := "disco");
 
    function Initialized return Boolean;
+   function Mismatched return Boolean;
    function Info return Database_Info;
    function Active_Bank return Unsigned_32;
    function Sequence return Unsigned_32;
@@ -93,6 +105,8 @@ package Novram is
    type Flash_Status is (OK, Failed, Rejected, Timeout);
 
    procedure Verify_All;
+   --  Explicit wipe of both banks, then a snapshot of the declared defaults.
+   --  This is the only path that clears a version, name, or flags mismatch.
    procedure Restore_Defaults;
    procedure Corrupt (Slot : Slot_Id; Outcome : out Flash_Status);
 

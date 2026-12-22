@@ -28,8 +28,11 @@ type and `Bind`s each variable, including record types. `Value`
 re-reads Flash and checks that variable's CRC; `Set` writes the shadow,
 computes a new CRC, and commits a snapshot. The bank header names the
 database, records when it was created, counts free and used slots, and
-stores a CRC of the whole image. A different design version wipes both
-banks. Encryption is reserved in the header flags and is not implemented.
+stores a CRC of the whole image. A different design version, name, or
+flags value is reported as a mismatch; the banks stay intact and later
+NOVRAM operations fail until `nv defaults`. Encryption is reserved in
+the header flags and is not implemented. Console output uses
+`toolkit.cli`; the `nv` receive loop stays in `12_novram`.
 
 See `Prj/12_novram/README.md` for the memory map, record layout, CLI,
 and wiring.

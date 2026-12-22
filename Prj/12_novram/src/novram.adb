@@ -43,11 +43,16 @@ package body Novram is
    Ready         : Boolean := False;
    Empty_Boot    : Boolean := False;
    Wiped_Boot    : Boolean := False;
+   Mismatch_Boot : Boolean := False;
    Created_Known : Boolean := False;
    Active        : Unsigned_32 := 0;
    Seq           : Unsigned_32 := 0;
    Contents      : Unsigned_32 := 0;
    Db_Name       : Key_String := (Length => 5, Text => "disco           ");
+   Stored_Db     : Key_String;
+   Stored_Ver    : Unsigned_16 := 0;
+   Stored_Fl     : Unsigned_16 := 0;
+   Mismatch_At   : Unsigned_32 := 0;
    Created_At    : Stamp;
    Commit_At     : Stamp;
    Shown         : Database_Info;
@@ -67,6 +72,7 @@ package body Novram is
    end To_Flash_Status;
 
    function Initialized return Boolean is (Ready);
+   function Mismatched return Boolean is (Mismatch_Boot);
    function Active_Bank return Unsigned_32 is (Active);
    function Sequence return Unsigned_32 is (Seq);
    function First_Boot return Boolean is (Empty_Boot);
@@ -128,7 +134,13 @@ package body Novram is
          Created         => Created_At,
          Last_Commit     => Commit_At,
          First_Boot      => Empty_Boot,
-         Wiped           => Wiped_Boot);
+         Wiped           => Wiped_Boot,
+         Mismatch        => Mismatch_Boot,
+         Mismatch_Bank   => Mismatch_At,
+         Stored_Name     => Stored_Db.Text,
+         Stored_Name_Length => Stored_Db.Length,
+         Stored_Version  => Stored_Ver,
+         Stored_Flags    => Stored_Fl);
    end Publish_Info;
 
    procedure Copy_Bytes
@@ -177,6 +189,12 @@ package body Novram is
    is
    begin
       Slot := 0;
+      if Mismatch_Boot then
+         toolkit.logs.logger.Put_Line
+           ("register refused: NOVRAM mismatch; banks left intact",
+            level => toolkit.logs.ERROR, source => myname);
+         return;
+      end if;
       if Length = 0 or else Length > Max_Payload
         or else Key'Length = 0 or else Key'Length > Max_Key
         or else Count = Max_Slots
@@ -537,6 +555,10 @@ package body Novram is
       Addr   : Unsigned_32;
       Input  : Storage_Array (1 .. 60);
    begin
+      if Mismatch_Boot then
+         Outcome := Flash_IF.Rejected;
+         return;
+      end if;
       if Active = Flash_IF.Bank_A_Start then
          Target := Flash_IF.Bank_B_Start;
       else
@@ -628,6 +650,11 @@ package body Novram is
       Created_Known := False;
       Empty_Boot := True;
       Wiped_Boot := True;
+      Mismatch_Boot := False;
+      Mismatch_At := 0;
+      Stored_Db := (Length => 0, Text => (others => ' '));
+      Stored_Ver := 0;
+      Stored_Fl := 0;
       for I in 1 .. Count loop
          Load_Default (I);
       end loop;
@@ -675,6 +702,72 @@ package body Novram is
    begin
       return Structural_OK (Bank) and then not Compatible;
    end Incompatible;
+
+   procedure Capture_Stored_Header is
+      Last : Natural := 0;
+   begin
+      Stored_Ver := U16_At (Header, Off_Version);
+      Stored_Fl := U16_At (Header, Off_Flags);
+      Stored_Db := (Length => 0, Text => (others => ' '));
+      for I in 0 .. Max_Key - 1 loop
+         exit when Header (Header'First + Off_Name + Storage_Offset (I)) = 0;
+         Last := I + 1;
+         Stored_Db.Text (Last) :=
+           Character'Val
+             (Header (Header'First + Off_Name + Storage_Offset (I)));
+      end loop;
+      Stored_Db.Length := Last;
+   end Capture_Stored_Header;
+
+   procedure Hold_Mismatch (Bank : Unsigned_32) is
+   begin
+      Flash_IF.Read (Bank, Header);
+      Capture_Stored_Header;
+      Mismatch_Boot := True;
+      Mismatch_At := Bank;
+      Empty_Boot := False;
+      Wiped_Boot := False;
+      Active := 0;
+      Seq := 0;
+      Contents := 0;
+      for I in 1 .. Count loop
+         Load_Default (I);
+         Slots (I).Status := Mismatch;
+      end loop;
+      toolkit.logs.logger.Put_Line
+        ("NOVRAM mismatch: stored version"
+         & Stored_Ver'Image
+         & " name "
+         & Stored_Db.Text (1 .. Stored_Db.Length)
+         & " flags"
+         & Stored_Fl'Image
+         & "; firmware expects version"
+         & Design_Version'Image
+         & " name "
+         & Db_Name.Text (1 .. Db_Name.Length)
+         & " flags 0. Banks left intact. Further operations fail until"
+         & " nv defaults.",
+         level => toolkit.logs.ERROR, source => myname);
+      if Stored_Ver /= Design_Version then
+         toolkit.logs.logger.Put_Line
+           ("mismatch reason: design version",
+            level => toolkit.logs.ERROR, source => myname);
+      end if;
+      if Stored_Db.Length /= Db_Name.Length
+        or else Stored_Db.Text (1 .. Stored_Db.Length)
+          /= Db_Name.Text (1 .. Db_Name.Length)
+      then
+         toolkit.logs.logger.Put_Line
+           ("mismatch reason: database name",
+            level => toolkit.logs.ERROR, source => myname);
+      end if;
+      if Stored_Fl /= 0 then
+         toolkit.logs.logger.Put_Line
+           ("mismatch reason: flags",
+            level => toolkit.logs.ERROR, source => myname);
+      end if;
+      Publish_Info;
+   end Hold_Mismatch;
 
    procedure Initialize (Name : String := "disco") is
       A_OK, B_OK : Boolean;
@@ -731,8 +824,10 @@ package body Novram is
          return;
       end if;
 
-      if Incompatible (First) or else Incompatible (Second) then
-         Wipe ("version, name, or flags do not match this firmware");
+      if Incompatible (First) then
+         Hold_Mismatch (First);
+      elsif Incompatible (Second) then
+         Hold_Mismatch (Second);
       else
          Wipe ("contents CRC failed");
       end if;
@@ -754,6 +849,14 @@ package body Novram is
       end if;
       Outcome := Uninitialized;
       if Slot = 0 or else Length /= Slots (Integer (Slot)).Length then
+         return;
+      end if;
+      if Mismatch_Boot then
+         Load_Default (Integer (Slot));
+         Slots (Integer (Slot)).Status := Mismatch;
+         Outcome := Mismatch;
+         Store_Bytes
+           (Shadows (Integer (Slot)) (1 .. Storage_Offset (Length)), Dest);
          return;
       end if;
 
@@ -792,6 +895,15 @@ package body Novram is
       if Slot = 0 or else Length /= Slots (Integer (Slot)).Length then
          return;
       end if;
+      if Mismatch_Boot then
+         Slots (Integer (Slot)).Status := Mismatch;
+         Outcome := Mismatch;
+         toolkit.logs.logger.Put_Line
+           ("persist refused for " & Key_Of (Slot)
+            & ": NOVRAM mismatch; banks left intact",
+            level => toolkit.logs.ERROR, source => myname);
+         return;
+      end if;
       Copy_Bytes (Source, Bytes);
       Shadows (Integer (Slot)) (1 .. Bytes'Length) := Bytes;
       Write_Snapshot (Flash_Outcome);
@@ -814,6 +926,12 @@ package body Novram is
    begin
       if not Ready then
          Initialize;
+      end if;
+      if Mismatch_Boot then
+         toolkit.logs.logger.Put_Line
+           ("verify refused: NOVRAM mismatch; banks left intact",
+            level => toolkit.logs.ERROR, source => myname);
+         return;
       end if;
       for I in 1 .. Count loop
          Recall (Slot_Id (I), Dummy'Address, Slots (I).Length, St);
@@ -841,6 +959,13 @@ package body Novram is
       Outcome := Failed;
       if not Ready then
          Initialize;
+      end if;
+      if Mismatch_Boot then
+         Outcome := Rejected;
+         toolkit.logs.logger.Put_Line
+           ("corrupt refused: NOVRAM mismatch; banks left intact",
+            level => toolkit.logs.ERROR, source => myname);
+         return;
       end if;
       if Slot = 0 or else Active = 0 then
          Outcome := Rejected;

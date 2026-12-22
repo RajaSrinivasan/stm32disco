@@ -10,8 +10,14 @@ reset by combining:
    ping-pong commits so a power loss during erase/program keeps the
    previous snapshot.
 
-Standalone image at `0x08000000`. CLI on USART1 (PB6/PB7); text log on
-USART2 (PA2/PA3), both 115200 8N1.
+Standalone image at `0x08000000`. Console output and USART1 setup use
+`toolkit.cli` (`Initialize`, `Put`, `Put_Line`, `New_Line`, `COM_cli`) on
+PB6/PB7; text log on USART2 (PA2/PA3), both 115200 8N1. The prompt is
+`nv> `. `12_novram` keeps its own receive loop and `nv` command handler:
+`toolkit.cli.Receive` is not public, and `toolkit.cli.Service_Type`
+always dispatches to `toolkit.cli.cmd.Execute`, which does not know
+`nv`. Non-`nv` lines are forwarded to `toolkit.cli.cmd`, so `help`,
+`version`, `date`, `time`, and the other toolkit commands stay available.
 
 ## Memory map
 
@@ -50,14 +56,18 @@ Each bank starts with a 64-byte header, design version 1:
 | Header CRC | CRC-32 of the header with the CRC word itself left out |
 | Last commit | RTC stamp of this snapshot |
 
-A bank whose version, name, or flags do not match this firmware is
-erased (both banks) and rebuilt from defaults. That is how a layout
-change is applied: bump `Design_Version`. Erased Flash (`0xFF`) is a
-first boot, not a version mismatch.
+A bank whose version, name, or flags do not match this firmware is left
+intact. `Initialize` reports the mismatch, and every later NOVRAM
+operation (reads, writes, commits, corrupt, and any Flash effect of
+bind/register) fails until an explicit wipe. The wipe is `nv defaults`
+(`Novram.Restore_Defaults`). Bump `Design_Version` when the on-Flash
+layout changes; do not expect the firmware to erase the old image.
+Erased Flash (`0xFF`) is a first boot, not a version mismatch.
 
 Encryption is not implemented. A future version can set `Flag_Encrypted`
 and store ciphertext. This firmware treats any non-zero flags as an
-image it must not decode, and wipes it.
+image it must not decode, reports a mismatch, and leaves the banks
+untouched.
 
 ## CRC scheme
 
@@ -127,10 +137,13 @@ Pid_NV.Bind (Pid, "pid", (Kp => 1.25, Ki => 0.05));
 `Item` must be definite and at most 64 bytes. Keys are unique and at
 most 16 characters. The database name is at most 16 characters.
 
-## Demo CLI (USART1)
+## Demo CLI (USART1, `toolkit.cli` output)
+
+The prompt is `nv> `. Toolkit commands (`help`, `version`, `date`,
+`time`, `random`, `crc`, `i2c enum`, `led`) are forwarded to
+`toolkit.cli.cmd`. NOVRAM commands:
 
 ```
-help
 nv list
 nv get oven_sp
 nv set oven_sp 200.0
@@ -139,10 +152,18 @@ nv status              # name, version, created, slots, contents CRC
 nv verify
 nv corrupt oven_sp     # next get reports CRC_Error and 180.0
 nv defaults            # wipe both banks, restore declared defaults
+nv dump
 ```
 
 After `nv set`, reset the board: `nv get` should show the stored value
 (`Restored`), not the default.
+
+If the stored header does not match this firmware, boot logs a mismatch
+and leaves both banks unchanged. `nv status` shows `mismatch TRUE`, the
+stored name/version/flags, and the firmware identity. `nv get`,
+`nv set`, `nv list`, `nv verify`, and `nv corrupt` print the mismatch
+and fail. `nv dump` still shows the mismatched header. `nv defaults`
+is the explicit wipe that rebuilds from the declared defaults.
 
 ## Wiring
 
@@ -177,4 +198,4 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 * `src/novram.ads/.adb` - banks, records, CRC, ping-pong commit
 * `src/novram-slots.ads/.adb` - one generic per type; variables are objects
 * `src/demo_vars.ads/.adb` - setpoints, a Pid_Gains record, period, heater
-* `src/console.*`, `src/cmd.*`, `src/novram_app.adb` - CLI demo
+* `src/cmd.*`, `src/novram_app.adb` - `nv` commands; console I/O via `toolkit.cli`
