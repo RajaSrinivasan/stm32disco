@@ -3,7 +3,7 @@
 # Submodule URLs are rewritten only in the job workspace
 # (see .github/scripts/init-submodules.sh). .gitmodules no longer lists fatfs.
 # GitLab's job list is unchanged: buildapp runs workflow.py, which builds
-# the default projectlets (including 11_sdcard and 13_watchdog) and does not
+# the default projectlets (including 11_sdcard, 12_novram and 13_watchdog) and does not
 # build the projects under Prj/attic.
 #
 # Images (anonymous pull verified against GHCR; linux/amd64 manifests returned 200):
