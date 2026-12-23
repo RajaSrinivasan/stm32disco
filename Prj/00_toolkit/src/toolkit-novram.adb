@@ -117,6 +117,9 @@ package body toolkit.novram is
    Shadows : array (1 .. Max_Slots) of Storage_Array (1 .. Max_Payload) :=
      (others => (others => 0));
 
+   Images : array (1 .. Max_Slots) of Slot_Image_Fn := (others => null);
+   Parses : array (1 .. Max_Slots) of Slot_Parse_Fn := (others => null);
+
    Count         : Natural := 0;
    Ready         : Boolean := False;
    Empty_Boot    : Boolean := False;
@@ -306,7 +309,38 @@ package body toolkit.novram is
          Shadows (Count) (1 .. Bytes'Length) := Bytes;
       end;
       Slot := Slot_Id (Count);
+      Images (Count) := null;
+      Parses (Count) := null;
    end Register;
+
+   procedure Set_Text_Codec
+     (Slot  : Slot_Id;
+      Image : Slot_Image_Fn;
+      Parse : Slot_Parse_Fn)
+   is
+   begin
+      if Slot = 0 then
+         return;
+      end if;
+      Images (Integer (Slot)) := Image;
+      Parses (Integer (Slot)) := Parse;
+   end Set_Text_Codec;
+
+   function Image_Fn (Slot : Slot_Id) return Slot_Image_Fn is
+   begin
+      if Slot = 0 then
+         return null;
+      end if;
+      return Images (Integer (Slot));
+   end Image_Fn;
+
+   function Parse_Fn (Slot : Slot_Id) return Slot_Parse_Fn is
+   begin
+      if Slot = 0 then
+         return null;
+      end if;
+      return Parses (Integer (Slot));
+   end Parse_Fn;
 
    function U16_At (Buf : Storage_Array; Offset : Storage_Offset)
      return Unsigned_16

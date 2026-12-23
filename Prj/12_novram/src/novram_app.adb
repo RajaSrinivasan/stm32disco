@@ -3,10 +3,11 @@
 --
 --  RAM shadows hold the live values. Flash sectors 10-11 at the top of the
 --  STM32F407VG store a CRC-protected snapshot. Console output and USART1
---  setup use toolkit.cli (PB6/PB7). The receive loop stays here: Receive
---  is not public, and toolkit.cli.Service_Type always dispatches to
---  toolkit.cli.cmd, which does not know the nv commands. Text log on
---  USART2 (PA2/PA3). Green LED is the toolkit health blinker.
+--  setup use toolkit.cli (PB6/PB7). The nv commands live in
+--  toolkit.novram.cli and are attached with Register. The receive loop
+--  stays here so the prompt remains nv>; toolkit.cli.Receive is not
+--  public. Text log on USART2 (PA2/PA3). Green LED is the toolkit health
+--  blinker.
 ------------------------------------------------------------------------------
 
 with Interfaces;
@@ -16,14 +17,15 @@ pragma Elaborate (toolkit.led.health);
 with toolkit.logs;
 with toolkit;
 with toolkit.cli;
+with toolkit.cli.cmd;
 
 with Serial_IO.Nonblocking;
 with Message_Buffers;
 
-with Cmd;
 with Demo_Vars;
 pragma Elaborate (Demo_Vars);
 with toolkit.novram;
+with toolkit.novram.cli;
 with Hex;
 
 procedure Novram_App is
@@ -48,8 +50,32 @@ procedure Novram_App is
       return Incoming.Content;
    end Receive;
 
+   function First_Token (Req : String) return String is
+      Start : Integer := Req'First;
+      Stop  : Integer;
+   begin
+      if Req'Length = 0 then
+         return "";
+      end if;
+      while Start <= Req'Last and then Req (Start) = ' ' loop
+         Start := Start + 1;
+      end loop;
+      if Start > Req'Last then
+         return "";
+      end if;
+      Stop := Start;
+      while Stop < Req'Last and then Req (Stop + 1) /= ' ' loop
+         Stop := Stop + 1;
+      end loop;
+      return Req (Start .. Stop);
+   end First_Token;
+
 begin
    toolkit.novram.Initialize ("disco");
+   toolkit.novram.Set_Text_Codec
+     (Slot  => Demo_Vars.Pid.Id,
+      Image => Demo_Vars.Pid_Image'Access,
+      Parse => null);
 
    toolkit.logs.logger.Put_Line
      ("12_novram " & toolkit.version_string & toolkit.bd & " " & toolkit.bt,
@@ -105,12 +131,18 @@ begin
 
    toolkit.cli.Initialize;
    Incoming.Set_Terminator (To => ASCII.CR);
+   if not toolkit.novram.cli.Register then
+      toolkit.cli.Put_Line ("could not register nv");
+   end if;
    toolkit.cli.Put_Line ("12_novram ready. type help");
    loop
       declare
          Req : constant String := Receive;
       begin
-         Cmd.Execute (Req);
+         toolkit.cli.cmd.Execute (Req);
+         if First_Token (Req) = "help" then
+            toolkit.novram.cli.Put_Help;
+         end if;
       end;
    end loop;
 end Novram_App;

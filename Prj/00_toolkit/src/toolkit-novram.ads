@@ -7,7 +7,7 @@
 --  definite composite, including an Ada record.
 --
 --  Declare holders with toolkit.novram.slots (one instantiation per type), not one
---  package per variable.
+--  package per variable. Console commands are in toolkit.novram.cli.
 ------------------------------------------------------------------------------
 
 with Interfaces; use Interfaces;
@@ -130,6 +130,20 @@ package toolkit.novram is
       Default_Addr : System.Address;
       Length       : Natural;
       Slot         : out Slot_Id);
+
+   --  Optional typed text codec used by toolkit.novram.cli. An application
+   --  may install Item'Image for a record so nv get prints the Ada image.
+   type Slot_Image_Fn is access function (Slot : Slot_Id) return String;
+   type Slot_Parse_Fn is access procedure
+     (Slot : Slot_Id; Text : String; Success : out Boolean);
+
+   procedure Set_Text_Codec
+     (Slot  : Slot_Id;
+      Image : Slot_Image_Fn;
+      Parse : Slot_Parse_Fn);
+
+   function Image_Fn (Slot : Slot_Id) return Slot_Image_Fn;
+   function Parse_Fn (Slot : Slot_Id) return Slot_Parse_Fn;
 
 private
 
