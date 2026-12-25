@@ -1,4 +1,5 @@
 with Interfaces;
+with toolkit.novram;
 with toolkit.novram.slots;
 
 --  One Slots instance per type. Pid_Gains is a record: one slot, one CRC
@@ -25,4 +26,6 @@ package Demo_Vars is
    Sample_Period : U32_NV.Variable;
    Heater_Enable : Bool_NV.Variable;
 
+   function Pid_Image (Slot : toolkit.novram.Slot_Id) return String;
+   --  Typed image for nv get pid, matching Pid_Gains'Image.
 end Demo_Vars;

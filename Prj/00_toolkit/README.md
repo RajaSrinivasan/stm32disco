@@ -58,3 +58,27 @@ used as actions; keep the action at library level so `'Access` is valid.
 
 Reply with `toolkit.cli.Put`, `Put_Line`, and `New_Line`. Those are the same
 USART1 writers the built-in commands use.
+
+## NOVRAM console commands
+
+`toolkit.novram.cli` implements the `nv` commands (`list`, `get`, `set`,
+`status`, `verify`, `corrupt`, `defaults`, `dump`, `help`) against
+`toolkit.novram`. The commands use slot keys, kinds, and payloads. They
+do not depend on any one application's variables.
+
+An application that already called `toolkit.novram.Initialize` enables
+them with:
+
+```ada
+if not toolkit.novram.cli.Register then
+   toolkit.cli.Put_Line ("could not register nv");
+end if;
+```
+
+`Register` calls `toolkit.cli.cmd.Register`. After that, `help` lists
+`nv`, and `toolkit.cli.Service_Type` (or a project loop that calls
+`toolkit.cli.cmd.Execute`) dispatches `nv ...` lines. Projects that do
+not use NOVRAM never call `Register`, so their CLI stays unchanged.
+
+`12_novram` registers these commands and keeps its own `nv> ` receive
+loop.

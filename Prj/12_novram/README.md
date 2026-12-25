@@ -13,11 +13,13 @@ reset by combining:
 Standalone image at `0x08000000`. Console output and USART1 setup use
 `toolkit.cli` (`Initialize`, `Put`, `Put_Line`, `New_Line`, `COM_cli`) on
 PB6/PB7; text log on USART2 (PA2/PA3), both 115200 8N1. The prompt is
-`nv> `. `12_novram` keeps its own receive loop and `nv` command handler:
-`toolkit.cli.Receive` is not public, and `toolkit.cli.Service_Type`
-always dispatches to `toolkit.cli.cmd.Execute`, which does not know
-`nv`. Non-`nv` lines are forwarded to `toolkit.cli.cmd`, so `help`,
-`version`, `date`, `time`, and the other toolkit commands stay available.
+`nv> `. The `nv` commands live in `toolkit.novram.cli`. This application
+calls `toolkit.novram.cli.Register`, which attaches `nv` through
+`toolkit.cli.cmd.Register`. The receive loop stays here because
+`toolkit.cli.Receive` is not public, and the prompt is `nv> ` rather
+than `cli> `. Each line is dispatched with `toolkit.cli.cmd.Execute`,
+so `help`, `version`, `date`, `time`, the other toolkit commands, and
+`nv` stay available.
 
 ## Memory map
 
@@ -139,14 +141,15 @@ most 16 characters. The database name is at most 16 characters.
 
 Another application uses the same store by linking
 `Prj/00_toolkit/etc/novram_rom.ld` with `LOADER = "USER"`, declaring its
-own `toolkit.novram.slots` objects, and calling `toolkit.novram.Initialize`.
-The demo variables and this CLI stay in `12_novram`.
+own `toolkit.novram.slots` objects, calling `toolkit.novram.Initialize`,
+and calling `toolkit.novram.cli.Register` if it wants the `nv` console
+commands. The demo variables and this application stay in `12_novram`.
 
 ## Demo CLI (USART1, `toolkit.cli` output)
 
 The prompt is `nv> `. Toolkit commands (`help`, `version`, `date`,
-`time`, `random`, `crc`, `i2c enum`, `led`) are forwarded to
-`toolkit.cli.cmd`. NOVRAM commands:
+`time`, `random`, `crc`, `i2c enum`, `led`) run through
+`toolkit.cli.cmd`. NOVRAM commands come from `toolkit.novram.cli`:
 
 ```
 nv list
@@ -202,5 +205,6 @@ Needs GNAT `gnat_arm_elf` 15 or later (built with 16.1).
 * `../00_toolkit/src/toolkit-flash.ads/.adb` - STM32F4 unlock / erase / program / lock
 * `../00_toolkit/src/toolkit-novram.ads/.adb` - banks, records, CRC, ping-pong commit
 * `../00_toolkit/src/toolkit-novram-slots.ads/.adb` - one generic per type; variables are objects
+* `../00_toolkit/src/toolkit-novram-cli.ads/.adb` - `nv` console commands
 * `src/demo_vars.ads/.adb` - setpoints, a Pid_Gains record, period, heater
-* `src/cmd.*`, `src/novram_app.adb` - `nv` commands; console I/O via `toolkit.cli`
+* `src/novram_app.adb` - demo application; registers `nv` and keeps the `nv> ` console
