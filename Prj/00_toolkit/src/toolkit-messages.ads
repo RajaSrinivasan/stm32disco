@@ -73,6 +73,12 @@ package toolkit.messages is
    function State (This : Buffer) return Status_Type
    with Inline;
 
+   function Status (This : Buffer) return Status_Type
+   with Inline;
+
+   function Payload_Length (This : Buffer) return Natural
+   with Post => Payload_Length'Result <= MAX_PAYLOAD, Inline;
+
    procedure Set (This : in out Buffer; To : Buffer)
    with Post => Length (This) = Length (To);
 
@@ -112,6 +118,17 @@ package toolkit.messages is
        and then To'Last >= To'First + Storage_Offset (Length (This)) - 1,
      Post => Length (This) = 0 and Stored <= MAX_SIZE,
      Inline;
+
+   procedure Retrieve
+     (This       : in out Buffer;
+      payload    : in out Storage_Array;
+      payloadlen : out Storage_Count;
+      mtype      : out Message_Type)
+   with
+     Pre =>
+       payload'First = 1
+       and then payload'Last >= Storage_Offset (MAX_PAYLOAD),
+     Post => Length (This) = 0 and payloadlen <= Storage_Count (MAX_PAYLOAD);
 
    function PacketComplete (This : Buffer) return Boolean
    with inline;

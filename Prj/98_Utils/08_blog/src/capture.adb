@@ -54,6 +54,21 @@ procedure Capture is
          Put(hex.Image(Unsigned_8(byte))) ;
       end loop ;
       Put(" Checksum : "); Put(hex.Image(Unsigned_8(byte))) ; Put(" "); Put_Line(">");
+      declare
+         cs : Unsigned_8 := 0;
+      begin
+         if packetlen = 0 then
+            Put_Line("Checksum error; packet dropped");
+            return;
+         end if;
+         for i in 1 .. pktlen - 1 loop
+            cs := cs + Unsigned_8 (buffer (i));
+         end loop;
+         if cs /= Unsigned_8 (buffer (pktlen)) then
+            Put_Line("Checksum error; packet dropped");
+            return;
+         end if;
+      end;
       status := getset.GetSensorsOnBoard (buffer(3)'Address , Int(pktlen-3) , vbat , temp , vbatf , tempf );
       if Status < 0
       then

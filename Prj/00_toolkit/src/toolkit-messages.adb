@@ -135,6 +135,25 @@ package body toolkit.messages is
       return Pk.State (This.Data);
    end State;
 
+   function Status (This : Buffer) return Status_Type is
+   begin
+      return Pk.Status (This.Data);
+   end Status;
+
+   function Payload_Length (This : Buffer) return Natural is
+   begin
+      return Pk.Payload_Length (This.Data);
+   end Payload_Length;
+
+   procedure Retrieve
+     (This       : in out Buffer;
+      payload    : in out Storage_Array;
+      payloadlen : out Storage_Count;
+      mtype      : out Message_Type) is
+   begin
+      Pk.Retrieve (This.Data, payload, payloadlen, mtype);
+   end Retrieve;
+
    function PacketComplete (This : Buffer) return Boolean is
    begin
       return Pk.PacketComplete (This.Data);
