@@ -38,7 +38,8 @@ package toolkit.memmap is
       Main_Stack,
       Heap);
 
-   Max_Name : constant := 15;
+   Max_Name : constant := 16;
+   --  Longest name is ".ccmdata (flash)" (16 characters).
 
    subtype Name_String is String (1 .. Max_Name);
 

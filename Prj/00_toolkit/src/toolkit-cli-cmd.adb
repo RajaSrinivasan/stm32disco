@@ -519,7 +519,8 @@ package body toolkit.cli.cmd is
       if Text'Length <= Width then
          Result (1 .. Text'Length) := Text;
       else
-         Result := Text (Text'First .. Text'First + Width - 1);
+         --  Never cut off part of a name or a number.
+         return Text & " ";
       end if;
       return Result;
    end Pad_Right;
@@ -530,7 +531,8 @@ package body toolkit.cli.cmd is
       if Text'Length <= Width then
          Result (Width - Text'Length + 1 .. Width) := Text;
       else
-         Result := Text (Text'Last - Width + 1 .. Text'Last);
+         --  Never cut off part of a number.
+         return Text;
       end if;
       return Result;
    end Pad_Left;
@@ -582,7 +584,7 @@ package body toolkit.cli.cmd is
 
       procedure Row (Item : Segment) is
       begin
-         Put (Pad_Right (Item.Name (1 .. Max_Name), 15));
+         Put (Pad_Right (Item.Name (1 .. Max_Name), Max_Name + 1));
          Put (Hex32 (Item.Start));
          Put ("  ");
          if Item.Size = 0 then
@@ -607,7 +609,7 @@ package body toolkit.cli.cmd is
                      / Interfaces.Unsigned_64 (Limit)))));
    begin
       New_Line;
-      Put_Line ("Segment        Start       End         Size");
+      Put_Line ("Segment          Start       End               Size");
       for I in 1 .. Table.Count loop
          Row (Table.Items (I));
       end loop;
@@ -690,10 +692,11 @@ package body toolkit.cli.cmd is
          T0, T1    : Ada.Real_Time.Time;
          Average   : Interfaces.Unsigned_64;
       begin
-         Put (Pad_Right (Item.Name (1 .. Memmap.Max_Name), 17));
+         Put (Pad_Right (Item.Name (1 .. Memmap.Max_Name),
+                        Memmap.Max_Name + 1));
          Put (Hex32 (Item.Start));
          Put ("  ");
-         Put (Pad_Left (Commas (Interfaces.Unsigned_64 (Item.Size)), 8));
+         Put (Pad_Left (Commas (Interfaces.Unsigned_64 (Item.Size)), 10));
          Put ("  ");
          Total_Size := Total_Size + Interfaces.Unsigned_64 (Item.Size);
          if Item.Size = 0 then
@@ -784,8 +787,8 @@ package body toolkit.cli.cmd is
       New_Line;
       Put_Line ("CRC: STM32 CRC-32 (0x04C11DB7), N=" & Trim (Count'Image));
       Put_Line
-        ("Segment          Start         Size  CRC         Time (us)"
-         & "  Bytes/ms");
+        ("Segment          Start       "
+         & "      Size  CRC          Time (us)   Bytes/ms");
 
       if Use_Code then
          Crc_Row (Memmap.Code_Range);
@@ -798,10 +801,10 @@ package body toolkit.cli.cmd is
       end if;
 
       if Selected = 0 and then not Use_Code then
-         Put (Pad_Right ("Total", 17));
+         Put (Pad_Right ("Total", Memmap.Max_Name + 1));
          Put (Pad_Right ("-", 10));
          Put ("  ");
-         Put (Pad_Left (Commas (Total_Size), 8));
+         Put (Pad_Left (Commas (Total_Size), 10));
          Put ("  ");
          Put (Pad_Left ("-", 10));
          Put ("  ");
