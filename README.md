@@ -46,6 +46,30 @@ keep working. `14_audio` is catalogued but not in the default list until the
 `audio-library` submodule is restored. Attic projects are opt-in:
 `python3 workflow.py attic`.
 
+## Linker script
+
+Projects link with the runtime's default linker script unless their `.gpr`
+says otherwise. `Prj/00_toolkit/etc/novram_rom.ld` is an alternative script
+that reserves Flash sectors 10-11 (`0x080C0000`) for NOVRAM and defines
+`__text_end`, `__rodata_start` and `__code_flash_end`. It is not picked up
+automatically: a project uses it only if its `.gpr` passes it to the linker.
+Today only `12_novram` does:
+
+```ada
+package Linker is
+   for Default_Switches ("Ada") use
+     ("-Wl,-T," & Project'Project_Dir & "../00_toolkit/etc/novram_rom.ld", ...);
+end Linker;
+```
+
+The toolkit CLI commands `memuse` and `memcrc` work with either script. The
+extra symbols are weak imports, so with the runtime script code and constants
+show as one `code+const` row; with `novram_rom.ld` they split into `.text`
+and `.rodata` rows, and the Flash total uses the 768 KiB below NOVRAM.
+
+To use the script in another project, add the same `Linker` package to its
+`.gpr`, or move the switch into a shared project that every app imports.
+
 ## Resource Usage
 
 | Projectlet    | Function/Example | Resource |
