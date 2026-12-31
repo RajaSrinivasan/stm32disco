@@ -44,6 +44,7 @@ SECTIONS
     KEEP (*(.vectors))
     *(.text .text.* .gnu.linkonce.t*)
     *(.gnu.warning)
+    __text_end = .;
   } > flash
 
   .ARM.extab   : { *(.ARM.extab* .gnu.linkonce.armextab.*) } > flash
@@ -93,6 +94,7 @@ SECTIONS
 
   .rodata :
   {
+    __rodata_start = .;
     *(.lit)
     *(.rodata .rodata.* .gnu.linkonce.r*)
     . = ALIGN(0x4);

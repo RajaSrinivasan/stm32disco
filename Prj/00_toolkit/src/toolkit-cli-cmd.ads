@@ -5,8 +5,9 @@ package toolkit.cli.cmd is
    --  -----------------------
    --  toolkit.cli owns the USART1 console and toolkit.cli.Service_Type reads
    --  each line and calls Execute. Built-in commands (help, version, random,
-   --  date, time, led, crc, i2c) stay in this package. A project adds its own
-   --  commands by registering a name, a help line, and an action procedure.
+   --  date, time, led, crc, i2c, memuse, memcrc) stay in this package.
+   --  A project adds its own commands by registering a name, a help line,
+   --  and an action procedure.
    --  Execute runs a built-in when the first token matches one; otherwise it
    --  looks up a registered project command. help lists the built-in commands
    --  and then every registered project command.
