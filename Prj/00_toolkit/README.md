@@ -6,7 +6,45 @@ Embedded support library for the STM32F407 Discovery projectlets.
 
 `toolkit.cli` owns the USART1 console (PB6 TX, PB7 RX). `toolkit.cli.Service_Type`
 reads a line and calls `toolkit.cli.cmd.Execute`. The built-in commands are
-`help`, `version`, `random`, `date`, `time`, `led`, `crc`, and `i2c`.
+`help`, `version`, `random`, `date`, `time`, `led`, `crc`, `i2c`, `memuse`,
+and `memcrc`.
+
+### memuse
+
+`memuse` lists the segments of the running image from the linker symbols:
+`code+const`, or `.text`, `flash other` and `.rodata` when the image is linked
+with `etc/novram_rom.ld`, then `.data (ram)`, `.ccmdata`, `.bss`, `irq stacks`,
+`main stack` and `heap (free)`. Each row shows the start address, the address
+of the last byte, and the size. `.data (ram)` and `.ccmdata` also show the
+flash address of their initial contents (`load`). The totals give flash used
+(through the flash copy of `.ccmdata`) out of the code flash limit, RAM used
+out of 128 KiB, and CCM used out of 64 KiB. Task stacks are included in
+`.bss`. The layout is also available to other code through `toolkit.memmap`.
+
+### memcrc
+
+`memcrc [segment] [count]` computes the STM32 CRC-32 of each segment with
+`toolkit.crc` (hardware CRC unit, polynomial `0x04C11DB7`) and reports the
+elapsed time in microseconds and the throughput in bytes per millisecond.
+Without a segment it checks every row of `memuse`, plus the flash copies of
+`.data` and `.ccmdata` as `.data (flash)` and `.ccmdata (flash)`. Segment names
+are `code`, `text`, `other`, `rodata`, `data`, `data-flash`, `ccmdata`,
+`ccmdata-flash`, `bss`, `irq`, `stack` and `heap`; `code` is the whole range
+from the start of flash to `__rom_end`. `count` (1..100) repeats the CRC and
+reports the average time; a row is marked `changed` if repeated CRCs differ.
+Empty segments are skipped.
+
+The flash rows (`code+const`, `.text`, `flash other`, `.rodata`,
+`.data (flash)`, `.ccmdata (flash)`) do not change while the program runs and
+can be compared with the devops CRC tool applied to the same ELF. The RAM rows
+change while the program runs, so their CRCs are snapshots. The hardware CRC
+works on little-endian 32-bit words without reflection, so it does not match a
+standard CRC-32 unless the host tool uses the same algorithm. Times are
+approximate, because the CLI task can be preempted.
+
+The CRC unit is shared with the `crc` command and `toolkit.novram`. `memcrc`
+does not lock it; do not use `memcrc` while another task may be using
+`toolkit.crc`.
 
 A project adds its own commands without replacing that console or the built-in
 dispatcher:

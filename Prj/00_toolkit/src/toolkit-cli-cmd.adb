@@ -6,6 +6,9 @@ with toolkit.rng;
 with toolkit.crc;
 with toolkit.rtclsi;
 with toolkit.i2c;
+with toolkit.memmap;
+with Ada.Real_Time;
+with System;
 
 package body toolkit.cli.cmd is
    pragma SPARK_Mode (Off);
@@ -68,7 +71,9 @@ package body toolkit.cli.cmd is
         or else Name = "time"
         or else Name = "led"
         or else Name = "crc"
-        or else Name = "i2c";
+        or else Name = "i2c"
+        or else Name = "memuse"
+        or else Name = "memcrc";
    end Is_Builtin;
 
    function Has_Space (Text : String) return Boolean is
@@ -223,6 +228,8 @@ package body toolkit.cli.cmd is
       Help ("led", "[blue|green|red|orange|ext] toggles the led");
       Help ("crc", "hex string or quoted string to compute and display CRC");
       Help ("i2c enum", "List the devices that answer on the I2C network");
+      Help ("memuse", "List memory segments of the running image");
+      Help ("memcrc", "[segment] [count] CRC and timing of memory segments");
       declare
          Name     : Name_String;
          Name_Len : Natural;
@@ -498,6 +505,323 @@ package body toolkit.cli.cmd is
       end if;
    end i2c;
    -- codemd: end
+
+   --  Formatting helpers for memuse and memcrc.
+
+   function Trim (Text : String) return String is
+     (if Text'Length > 0 and then Text (Text'First) = ' '
+      then Text (Text'First + 1 .. Text'Last)
+      else Text);
+
+   function Pad_Right (Text : String; Width : Natural) return String is
+      Result : String (1 .. Width) := (others => ' ');
+   begin
+      if Text'Length <= Width then
+         Result (1 .. Text'Length) := Text;
+      else
+         --  Never cut off part of a name or a number.
+         return Text & " ";
+      end if;
+      return Result;
+   end Pad_Right;
+
+   function Pad_Left (Text : String; Width : Natural) return String is
+      Result : String (1 .. Width) := (others => ' ');
+   begin
+      if Text'Length <= Width then
+         Result (Width - Text'Length + 1 .. Width) := Text;
+      else
+         --  Never cut off part of a number.
+         return Text;
+      end if;
+      return Result;
+   end Pad_Left;
+
+   function Hex32 (Value : Interfaces.Unsigned_32) return String is
+     ("0x" & hex.Image (Value));
+
+   function Commas (Value : Interfaces.Unsigned_64) return String is
+      Raw    : constant String := Trim (Value'Image);
+      Groups : constant Natural := (Raw'Length - 1) / 3;
+      Result : String (1 .. Raw'Length + Groups);
+      Src    : Natural := Raw'Last;
+      Dst    : Natural := Result'Last;
+      Count  : Natural := 0;
+   begin
+      while Src >= Raw'First loop
+         Result (Dst) := Raw (Src);
+         Count := Count + 1;
+         if Count mod 3 = 0 and then Src > Raw'First then
+            Dst := Dst - 1;
+            Result (Dst) := ',';
+         end if;
+         Dst := Dst - 1;
+         Src := Src - 1;
+      end loop;
+      return Result;
+   end Commas;
+
+   function Is_Number (Text : String) return Boolean is
+   begin
+      if Text'Length = 0 then
+         return False;
+      end if;
+      for C of Text loop
+         if C not in '0' .. '9' then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Is_Number;
+
+   -- codemd: begin segment=cmdmemuse caption="memuse : list memory segments of the running image"
+   procedure Memuse is
+      use toolkit.memmap;
+      use type Interfaces.Unsigned_32;
+      use type Interfaces.Unsigned_64;
+      Table : constant Segment_Table := Layout;
+      U     : constant Usage := Memory_Usage;
+
+      procedure Row (Item : Segment) is
+      begin
+         Put (Pad_Right (Item.Name (1 .. Max_Name), Max_Name + 1));
+         Put (Hex32 (Item.Start));
+         Put ("  ");
+         if Item.Size = 0 then
+            Put (Pad_Left ("-", 10));
+         else
+            Put (Hex32 (Last_Byte (Item)));
+         end if;
+         Put ("  ");
+         Put (Pad_Left (Commas (Interfaces.Unsigned_64 (Item.Size)), 10));
+         if Item.Has_Load then
+            Put ("   load " & Hex32 (Item.Load));
+         end if;
+         New_Line;
+      end Row;
+
+      function Percent
+        (Used, Limit : Interfaces.Unsigned_32) return String
+      is
+        (Trim (Interfaces.Unsigned_32'Image
+                 (Interfaces.Unsigned_32
+                    ((Interfaces.Unsigned_64 (Used) * 100)
+                     / Interfaces.Unsigned_64 (Limit)))));
+   begin
+      New_Line;
+      Put_Line ("Segment          Start       End               Size");
+      for I in 1 .. Table.Count loop
+         Row (Table.Items (I));
+      end loop;
+      Put_Line
+        ("Flash used "
+         & Commas (Interfaces.Unsigned_64 (U.Flash_Used))
+         & " of "
+         & Commas (Interfaces.Unsigned_64 (U.Flash_Limit))
+         & " (" & Percent (U.Flash_Used, U.Flash_Limit) & "%)   RAM used "
+         & Commas (Interfaces.Unsigned_64 (U.Ram_Used))
+         & " of "
+         & Commas (Interfaces.Unsigned_64 (U.Ram_Limit))
+         & " (" & Percent (U.Ram_Used, U.Ram_Limit) & "%)");
+      Put_Line ("CCM used "
+                & Commas (Interfaces.Unsigned_64 (U.Ccm_Used))
+                & " of "
+                & Commas (Interfaces.Unsigned_64 (U.Ccm_Limit)));
+      Put_Line ("Task stacks are included in .bss.");
+   end Memuse;
+   -- codemd: end
+
+   -- codemd: begin segment=cmdmemcrc caption="memcrc : CRC and timing of each memory segment"
+   --  memcrc uses toolkit.crc, the STM32 hardware CRC unit (CRC-32,
+   --  polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no reflection, no
+   --  final XOR, little-endian words, zero-padded tail). That unit is shared
+   --  with the crc command and toolkit.novram. memcrc does not lock it, so
+   --  its results are only valid while no other task uses toolkit.crc.
+   --  Compare flash rows on the host with the devops CRC tool.
+   procedure Memcrc (cmdline : String; work : in out SplitterType) is
+      use type Interfaces.Unsigned_32;
+      use type Interfaces.Unsigned_64;
+      use type Ada.Real_Time.Time;
+      package Memmap renames toolkit.memmap;
+
+      Table : constant Memmap.Segment_Table := Memmap.Crc_Layout;
+
+      From, To  : Integer;
+      Name      : String (1 .. 16) := (others => ' ');
+      Name_Len  : Natural := 0;
+      Count     : Positive := 1;
+      Have_Name : Boolean := False;
+      Have_Cnt  : Boolean := False;
+      Selected  : Natural := 0;  --  0 means all rows
+      Use_Code  : Boolean := False;
+
+      Total_Size : Interfaces.Unsigned_64 := 0;
+      Total_Us   : Interfaces.Unsigned_64 := 0;
+
+      procedure Usage_Error (Reason : String) is
+      begin
+         Put_Line (Reason);
+         Put_Line ("Usage: memcrc [segment] [count 1..100]");
+         Put ("Segments: code");
+         for I in 1 .. Table.Count loop
+            Put (" " & Memmap.Key (Table.Items (I).Id));
+         end loop;
+         New_Line;
+      end Usage_Error;
+
+      function Elapsed_Us
+        (First, Last : Ada.Real_Time.Time) return Interfaces.Unsigned_64
+      is
+         Seconds : constant Duration :=
+           Ada.Real_Time.To_Duration (Last - First);
+      begin
+         if Seconds <= 0.0 then
+            return 0;
+         end if;
+         return Interfaces.Unsigned_64 (Seconds * 1_000_000.0 + 0.5);
+      end Elapsed_Us;
+
+      procedure Crc_Row (Item : Memmap.Segment) is
+         Addr      : constant System.Address :=
+           System.Storage_Elements.To_Address
+             (System.Storage_Elements.Integer_Address (Item.Start));
+         First_Crc : Interfaces.Unsigned_32 := 0;
+         Crc       : Interfaces.Unsigned_32;
+         Changed   : Boolean := False;
+         Sum_Us    : Interfaces.Unsigned_64 := 0;
+         T0, T1    : Ada.Real_Time.Time;
+         Average   : Interfaces.Unsigned_64;
+      begin
+         Put (Pad_Right (Item.Name (1 .. Memmap.Max_Name),
+                        Memmap.Max_Name + 1));
+         Put (Hex32 (Item.Start));
+         Put ("  ");
+         Put (Pad_Left (Commas (Interfaces.Unsigned_64 (Item.Size)), 10));
+         Put ("  ");
+         Total_Size := Total_Size + Interfaces.Unsigned_64 (Item.Size);
+         if Item.Size = 0 then
+            --  Empty segments are skipped.
+            Put_Line (Pad_Left ("-", 10) & "  " & Pad_Left ("-", 10)
+                      & "  " & Pad_Left ("-", 9));
+            return;
+         end if;
+
+         for N in 1 .. Count loop
+            T0 := Ada.Real_Time.Clock;
+            Crc := toolkit.crc.Calculate (Addr, Positive (Item.Size));
+            T1 := Ada.Real_Time.Clock;
+            if N = 1 then
+               First_Crc := Crc;
+            elsif Crc /= First_Crc then
+               Changed := True;
+            end if;
+            Sum_Us := Sum_Us + Elapsed_Us (T0, T1);
+         end loop;
+
+         Average := (Sum_Us + Interfaces.Unsigned_64 (Count) / 2)
+           / Interfaces.Unsigned_64 (Count);
+         Total_Us := Total_Us + Average;
+         Put (Hex32 (First_Crc));
+         Put ("  ");
+         Put (Pad_Left (Commas (Average), 10));
+         Put ("  ");
+         if Average = 0 then
+            Put (Pad_Left ("-", 9));
+         else
+            Put (Pad_Left
+                   (Commas ((Interfaces.Unsigned_64 (Item.Size) * 1000)
+                            / Average),
+                    9));
+         end if;
+         if Changed then
+            Put ("  changed");
+         end if;
+         New_Line;
+      end Crc_Row;
+   begin
+      Split (cmdline, work, From, To);
+      while To >= From loop
+         declare
+            Token : constant String := cmdline (From .. To);
+         begin
+            if Is_Number (Token) then
+               if Have_Cnt or else Token'Length > 3 then
+                  Usage_Error ("Count must be 1..100, given once");
+                  return;
+               end if;
+               declare
+                  N : constant Integer := Integer'Value (Token);
+               begin
+                  if N < 1 or else N > 100 then
+                     Usage_Error ("Count must be 1..100");
+                     return;
+                  end if;
+                  Count := N;
+                  Have_Cnt := True;
+               end;
+            elsif not Have_Name and then not Have_Cnt
+              and then Token'Length <= Name'Length
+            then
+               Name_Len := Token'Length;
+               Name (1 .. Name_Len) := Token;
+               Have_Name := True;
+            else
+               Usage_Error ("Unexpected argument: " & Token);
+               return;
+            end if;
+         end;
+         Split (cmdline, work, From, To);
+      end loop;
+
+      if Have_Name then
+         if Name (1 .. Name_Len) = "code" then
+            Use_Code := True;
+         elsif Memmap.Find (Table, Name (1 .. Name_Len), Selected) then
+            null;
+         else
+            Usage_Error ("No segment named " & Name (1 .. Name_Len));
+            return;
+         end if;
+      end if;
+
+      New_Line;
+      Put_Line ("CRC: STM32 CRC-32 (0x04C11DB7), N=" & Trim (Count'Image));
+      Put_Line
+        ("Segment          Start       "
+         & "      Size  CRC          Time (us)   Bytes/ms");
+
+      if Use_Code then
+         Crc_Row (Memmap.Code_Range);
+      else
+         for I in 1 .. Table.Count loop
+            if Selected = 0 or else Selected = I then
+               Crc_Row (Table.Items (I));
+            end if;
+         end loop;
+      end if;
+
+      if Selected = 0 and then not Use_Code then
+         Put (Pad_Right ("Total", Memmap.Max_Name + 1));
+         Put (Pad_Right ("-", 10));
+         Put ("  ");
+         Put (Pad_Left (Commas (Total_Size), 10));
+         Put ("  ");
+         Put (Pad_Left ("-", 10));
+         Put ("  ");
+         Put (Pad_Left (Commas (Total_Us), 10));
+         Put ("  ");
+         if Total_Us = 0 then
+            Put (Pad_Left ("-", 9));
+         else
+            Put (Pad_Left (Commas ((Total_Size * 1000) / Total_Us), 9));
+         end if;
+         New_Line;
+      end if;
+      Put_Line ("Flash CRCs are stable; RAM CRCs are snapshots."
+                & " Times are approximate.");
+   end Memcrc;
+   -- codemd: end
+
    -----------------------------------------
    procedure Execute (Req : String) is
       from, to : Integer;
@@ -526,6 +850,10 @@ package body toolkit.cli.cmd is
          CRC (Req, splitter);
       elsif Req (from .. to) = "i2c" then
          I2C (Req, splitter);
+      elsif Req (from .. to) = "memuse" then
+         Memuse;
+      elsif Req (from .. to) = "memcrc" then
+         Memcrc (Req, splitter);
       else
          declare
             Action : constant Action_Procedure :=
