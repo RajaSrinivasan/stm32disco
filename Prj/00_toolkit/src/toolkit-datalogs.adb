@@ -73,15 +73,25 @@ package body toolkit.datalogs is
    end Sender_Service;
    myname   : toolkit.logs.Source_Name_Type := "......";
    procedure Processor( msg : toolkit.messages.BufferPtr ) is
-      mt, mlen : Storage_Element;
+      mt : Storage_Element;
+      payloadlen : Natural;
    begin
       mt := msg.Content (Integer (toolkit.messages.TYPE_IDX));
-      mlen := msg.Content (Integer (toolkit.messages.LEN_IDX));
+      payloadlen := toolkit.messages.Payload_Length (msg.all);
+      if msg.State = toolkit.messages.ChecksumError then
+         toolkit.logs.logger.Put_Line
+              ("Checksum Error Message Type : "
+               & hex.Image (Unsigned_8 (mt))
+               & " Length "
+               & hex.Image (Unsigned_8 (payloadlen)),
+               source => myname);
+         return;
+      end if;
       toolkit.logs.logger.Put_Line
            ("Message Type : "
             & hex.Image (Unsigned_8 (mt))
             & " Length "
-            & hex.Image (Unsigned_8 (mlen)),
+            & hex.Image (Unsigned_8 (payloadlen)),
             source => myname);
    end Processor ;
    msgproc : toolkit.messages.Message_Processor := Processor'access ;
@@ -102,6 +112,7 @@ package body toolkit.datalogs is
          Incoming.Clear;
          Serial_Io.Binary.Receive (DataLogCom, Incoming'access);
          Incoming.Await_Reception_Complete;
+         --  Processors see ChecksumError and must not apply the payload.
          msgproc( Incoming'access );
       end loop;
       --codemd: end

@@ -55,7 +55,7 @@ procedure LeanLight is
 
      now : Ada.Calendar.Time ;
    begin
-      Status := getset.GetLight (buffer(buffer'first)'Address , Int(pktlen) - 1 , ch0 , ch1 , lux , luxir ) ;
+      Status := getset.GetLight (buffer(buffer'first)'Address , Int(pktlen) , ch0 , ch1 , lux , luxir ) ;
       now := Ada.Calendar.Clock ;
       Put( logfile , gnat.Calendar.Time_Io.Image(now , "%Y-%m-%dT%H:%M:%S ; ") ); 
       if Status < 0
@@ -115,17 +115,22 @@ begin
    Create( logfile , Out_File , logfilebasename & hex.Image(logfileno)) ;
    loop
       services.InPacket.Get( mypkt );
-      pkts.Retrieve( mypkt , buffer , pktlen , mtype );
-      Put( "Mtype = "); Put( hex.Image( mtype )) ;
-      Put( " Len = ") ; Put( hex.Image( Unsigned_8( pktlen ))) ;
-      Put(" ");
-      for i in 1..pktlen
-      loop
-         put( hex.Image( buffer(Storage_Offset(i)))) ;
-      end loop ;      
-      New_Line;
-      Pragma Debug(Put_Line(" Another packet")) ;
-      Decode_Packet ;
+      if mypkt.Status = pkts.ChecksumError then
+         Put_Line("Checksum error; packet dropped");
+         pkts.Clear (mypkt);
+      else
+         pkts.Retrieve( mypkt , buffer , pktlen , mtype );
+         Put( "Mtype = "); Put( hex.Image( mtype )) ;
+         Put( " Len = ") ; Put( hex.Image( Unsigned_8( pktlen ))) ;
+         Put(" ");
+         for i in 1..pktlen
+         loop
+            put( hex.Image( buffer(Storage_Offset(i)))) ;
+         end loop ;
+         New_Line;
+         Pragma Debug(Put_Line(" Another packet")) ;
+         Decode_Packet ;
+      end if;
       pktcount := @ + 1 ;
       -- codemd: begin segment=timeupdper caption="Periodic Time Update"
       if pktcount mod 120 = 0

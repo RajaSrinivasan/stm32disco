@@ -22,7 +22,7 @@ package body services is
       hh, min, ss : int;
 
    begin
-         Status := getset.GetTimestamp( buffer(toolkit.Packets.PAYLOAD_IDX)'address , mlen , 
+         Status := getset.GetTimestamp( buffer(buffer'First)'address , mlen ,
                                      yy , mm , dd, hh , min , ss ) ;
       if Status < 0
       then
@@ -45,28 +45,37 @@ package body services is
    end DateTime;
 
    procedure processor( msg : toolkit.messages.BufferPtr ) is
-      mt, mlen : Storage_Element;
-      Stored : Natural ;
-      empty : boolean ;
+      mt : Storage_Element;
+      payloadlen : Storage_Count;
    begin
-      mt := msg.Content (Integer (toolkit.messages.TYPE_IDX));
-      mlen := msg.Content (Integer (toolkit.messages.LEN_IDX));
-      toolkit.messages.Get( msg.all , buffer , stored , empty );
-      if empty
-      then
+      if msg.State = toolkit.messages.ChecksumError then
+         toolkit.logs.logger.Put_Line
+           ("Checksum Error Message Type : "
+            & hex.Image (Unsigned_8 (msg.Content (Integer (toolkit.messages.TYPE_IDX))))
+            & " Length "
+            & hex.Image (Unsigned_8 (msg.Content (Integer (toolkit.messages.LEN_IDX)))),
+            source => myname );
+         return;
+      end if;
+
+      --  LENGTH counts the payload plus the checksum. Decoders see only the
+      --  payload bytes, which Retrieve copies without the trailing checksum.
+      toolkit.messages.Retrieve (msg.all, buffer, payloadlen, mt);
+      if payloadlen = 0 and then mt = 0 then
          toolkit.logs.logger.Put_Line
            ("Unpacking Error - Empty ",
             source => myname );
          return ;
       end if ;
       case mt is
-         when toolkit.Packets.Msg_DateTime => DateTime (Unsigned_8 (mt) , Int(mlen));
+         when toolkit.Packets.Msg_DateTime =>
+            DateTime (Unsigned_8 (mt) , Int(payloadlen));
          when others =>
                toolkit.logs.logger.Put_Line
                      ("Unsupported Message Type : "
             & hex.Image (Unsigned_8 (mt))
             & " Length "
-            & hex.Image (Unsigned_8 (mlen)),
+            & hex.Image (Unsigned_8 (payloadlen)),
             source => myname );
       end case ;
    end processor ;
